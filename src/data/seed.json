@@ -1,0 +1,654 @@
+[
+  {
+    "kec": "AMEN",
+    "target": 3757,
+    "pmls": [
+      {
+        "name": "Roy Murphy",
+        "target": 1948,
+        "ppls": [
+          {
+            "name": "Ars'y Ilahi",
+            "target": 270
+          },
+          {
+            "name": "Hana Suci Setia",
+            "target": 357
+          },
+          {
+            "name": "Patra Rahmayani Putri",
+            "target": 264
+          },
+          {
+            "name": "Silviana Pebriana Ansori",
+            "target": 351
+          },
+          {
+            "name": "Vita Alfina",
+            "target": 350
+          },
+          {
+            "name": "Yona Amelia",
+            "target": 356
+          }
+        ]
+      },
+      {
+        "name": "Yosep Depati Perbo",
+        "target": 1809,
+        "ppls": [
+          {
+            "name": "Acq Tanasia Audi Aulia",
+            "target": 344
+          },
+          {
+            "name": "Herfita Nurfidya",
+            "target": 354
+          },
+          {
+            "name": "Mezi Septa Pagita",
+            "target": 346
+          },
+          {
+            "name": "Muhammad Yusril Mahendra",
+            "target": 211
+          },
+          {
+            "name": "Ratih Purwasih",
+            "target": 341
+          },
+          {
+            "name": "Yosep Fahrul Razi",
+            "target": 213
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "BINGIN KUNING",
+    "target": 4059,
+    "pmls": [
+      {
+        "name": "Ari Andoni",
+        "target": 2137,
+        "ppls": [
+          {
+            "name": "Beta Aryonovita",
+            "target": 368
+          },
+          {
+            "name": "Joko Santoso",
+            "target": 363
+          },
+          {
+            "name": "Mila Yulianti",
+            "target": 321
+          },
+          {
+            "name": "Niko Daryanto",
+            "target": 347
+          },
+          {
+            "name": "Vivi Sumanti",
+            "target": 376
+          },
+          {
+            "name": "Wina Putri Lestari",
+            "target": 362
+          }
+        ]
+      },
+      {
+        "name": "Charles Bronson",
+        "target": 1922,
+        "ppls": [
+          {
+            "name": "Eliza",
+            "target": 375
+          },
+          {
+            "name": "Ghina Hanifah",
+            "target": 388
+          },
+          {
+            "name": "Pini Monika",
+            "target": 370
+          },
+          {
+            "name": "Reno Saputra",
+            "target": 409
+          },
+          {
+            "name": "Vika Anjelina",
+            "target": 380
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "LEBONG ATAS",
+    "target": 2303,
+    "pmls": [
+      {
+        "name": "Robetim Hayani",
+        "target": 2303,
+        "ppls": [
+          {
+            "name": "Alexander",
+            "target": 384
+          },
+          {
+            "name": "Angge Dian Anggela",
+            "target": 399
+          },
+          {
+            "name": "Feli Herlina",
+            "target": 374
+          },
+          {
+            "name": "Herniza Safitri",
+            "target": 390
+          },
+          {
+            "name": "Lusi Puspita",
+            "target": 377
+          },
+          {
+            "name": "Santri Kartika",
+            "target": 379
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "LEBONG SAKTI",
+    "target": 3568,
+    "pmls": [
+      {
+        "name": "Destri Lestari",
+        "target": 1590,
+        "ppls": [
+          {
+            "name": "Niken Ayu Pratiwi",
+            "target": 430
+          },
+          {
+            "name": "Nur Fitriani",
+            "target": 376
+          },
+          {
+            "name": "Rizki Ananda",
+            "target": 400
+          },
+          {
+            "name": "Yeli Astikaduri",
+            "target": 384
+          }
+        ]
+      },
+      {
+        "name": "Piter Gunawan",
+        "target": 1978,
+        "ppls": [
+          {
+            "name": "Eriska Victoria",
+            "target": 396
+          },
+          {
+            "name": "Fazi Artoni",
+            "target": 371
+          },
+          {
+            "name": "Mela Lusianti",
+            "target": 383
+          },
+          {
+            "name": "Rahmadiyanto",
+            "target": 453
+          },
+          {
+            "name": "Venti Anggraini",
+            "target": 375
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "LEBONG SELATAN",
+    "target": 5518,
+    "pmls": [
+      {
+        "name": "Hermansyah",
+        "target": 2816,
+        "ppls": [
+          {
+            "name": "Desi Nopita",
+            "target": 361
+          },
+          {
+            "name": "Elpiana",
+            "target": 348
+          },
+          {
+            "name": "Filian Perkasa",
+            "target": 353
+          },
+          {
+            "name": "Hariman Jayadi",
+            "target": 361
+          },
+          {
+            "name": "M.Prawiro Putra Arizahan",
+            "target": 336
+          },
+          {
+            "name": "Rilian Nugraha",
+            "target": 357
+          },
+          {
+            "name": "Silvi Dayang Sari",
+            "target": 346
+          },
+          {
+            "name": "Wilda dzuhriani",
+            "target": 354
+          }
+        ]
+      },
+      {
+        "name": "Pesi Julian Toni",
+        "target": 2702,
+        "ppls": [
+          {
+            "name": "Bayu Ahmad Hidayat",
+            "target": 349
+          },
+          {
+            "name": "Meliyan Putri Chairiah",
+            "target": 358
+          },
+          {
+            "name": "Muhammad Refnaldi",
+            "target": 362
+          },
+          {
+            "name": "Nike Tri Susilo Wati",
+            "target": 348
+          },
+          {
+            "name": "Padli Dwi Putra",
+            "target": 351
+          },
+          {
+            "name": "Resti Julianti",
+            "target": 348
+          },
+          {
+            "name": "Riska Dua Putra",
+            "target": 238
+          },
+          {
+            "name": "Yusra Nita",
+            "target": 348
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "LEBONG TENGAH",
+    "target": 4026,
+    "pmls": [
+      {
+        "name": "Edi Hantoni",
+        "target": 1994,
+        "ppls": [
+          {
+            "name": "Angga Prayose",
+            "target": 448
+          },
+          {
+            "name": "Bunarisno",
+            "target": 385
+          },
+          {
+            "name": "Kristian",
+            "target": 410
+          },
+          {
+            "name": "Sasmir Moneka",
+            "target": 346
+          },
+          {
+            "name": "Sheli Tri Oktora",
+            "target": 405
+          }
+        ]
+      },
+      {
+        "name": "Rahmat Hidayat",
+        "target": 2032,
+        "ppls": [
+          {
+            "name": "Elzah Harlenzah",
+            "target": 410
+          },
+          {
+            "name": "Frananda Kembara",
+            "target": 422
+          },
+          {
+            "name": "Jhopi Ofi Ransi",
+            "target": 440
+          },
+          {
+            "name": "Nawan Mahyudi",
+            "target": 383
+          },
+          {
+            "name": "Nelly Susanti",
+            "target": 377
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "LEBONG UTARA",
+    "target": 6702,
+    "pmls": [
+      {
+        "name": "Adi Saputra",
+        "target": 2037,
+        "ppls": [
+          {
+            "name": "Abd. Peido Giotta H",
+            "target": 385
+          },
+          {
+            "name": "Angga Priawan",
+            "target": 442
+          },
+          {
+            "name": "Azhiat Subha",
+            "target": 352
+          },
+          {
+            "name": "David Crissandy Penggabean",
+            "target": 411
+          },
+          {
+            "name": "Krisdayanti",
+            "target": 207
+          },
+          {
+            "name": "Refando Aldo",
+            "target": 240
+          }
+        ]
+      },
+      {
+        "name": "Ivani Febrianti",
+        "target": 1599,
+        "ppls": [
+          {
+            "name": "Delta Ulandari",
+            "target": 261
+          },
+          {
+            "name": "Evit Periska",
+            "target": 346
+          },
+          {
+            "name": "Handoko S",
+            "target": 362
+          },
+          {
+            "name": "Ranika Novilia",
+            "target": 375
+          },
+          {
+            "name": "Sasi Aprianti",
+            "target": 255
+          }
+        ]
+      },
+      {
+        "name": "Rani Alawiyah",
+        "target": 1484,
+        "ppls": [
+          {
+            "name": "Dio Saputra",
+            "target": 321
+          },
+          {
+            "name": "Hadi Prayoga",
+            "target": 307
+          },
+          {
+            "name": "Misnawati",
+            "target": 266
+          },
+          {
+            "name": "Sandra Safitri",
+            "target": 256
+          },
+          {
+            "name": "Sari Agraini",
+            "target": 334
+          }
+        ]
+      },
+      {
+        "name": "Wahdi Muhardi",
+        "target": 1582,
+        "ppls": [
+          {
+            "name": "Astri Hartati",
+            "target": 305
+          },
+          {
+            "name": "Prendi",
+            "target": 324
+          },
+          {
+            "name": "Senang Jayanti",
+            "target": 326
+          },
+          {
+            "name": "Shella Agustina",
+            "target": 321
+          },
+          {
+            "name": "Sukamdani",
+            "target": 306
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "PINANG BELAPIS",
+    "target": 2127,
+    "pmls": [
+      {
+        "name": "ARIAN SOPAN",
+        "target": 2127,
+        "ppls": [
+          {
+            "name": "ARINA SIFA ILHAMI",
+            "target": 352
+          },
+          {
+            "name": "LOLA  DELIA",
+            "target": 358
+          },
+          {
+            "name": "M YOZEN",
+            "target": 362
+          },
+          {
+            "name": "MARYALIZA",
+            "target": 350
+          },
+          {
+            "name": "MISYATI",
+            "target": 355
+          },
+          {
+            "name": "ROPITA PERMATA SARI",
+            "target": 350
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "RIMBO PENGADANG",
+    "target": 1667,
+    "pmls": [
+      {
+        "name": "Zantowi Prayuda",
+        "target": 1667,
+        "ppls": [
+          {
+            "name": "Asih Putri",
+            "target": 410
+          },
+          {
+            "name": "Finara Losari",
+            "target": 426
+          },
+          {
+            "name": "Hendri Saputra",
+            "target": 413
+          },
+          {
+            "name": "Kevin Dwi Apriandi",
+            "target": 418
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "TOPOS",
+    "target": 2062,
+    "pmls": [
+      {
+        "name": "Bambang Gunawan",
+        "target": 2062,
+        "ppls": [
+          {
+            "name": "Aisyah Amimi",
+            "target": 348
+          },
+          {
+            "name": "Andrefa Magri Tanjung",
+            "target": 339
+          },
+          {
+            "name": "Rabmaweti",
+            "target": 346
+          },
+          {
+            "name": "Sintia",
+            "target": 345
+          },
+          {
+            "name": "Suviani Mardiana",
+            "target": 341
+          },
+          {
+            "name": "Yuni Kartika",
+            "target": 343
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "TUBEI",
+    "target": 3060,
+    "pmls": [
+      {
+        "name": "Alinza",
+        "target": 3060,
+        "ppls": [
+          {
+            "name": "Ardo Febriansyah",
+            "target": 367
+          },
+          {
+            "name": "Arnosa Tri Falega",
+            "target": 387
+          },
+          {
+            "name": "Ayu Santika",
+            "target": 382
+          },
+          {
+            "name": "Ises Damayanti",
+            "target": 388
+          },
+          {
+            "name": "Nico Yolanda",
+            "target": 376
+          },
+          {
+            "name": "Rendra Pranata",
+            "target": 390
+          },
+          {
+            "name": "Wiwik Azyani",
+            "target": 381
+          },
+          {
+            "name": "Zarnubi",
+            "target": 389
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kec": "URAM JAYA",
+    "target": 2155,
+    "pmls": [
+      {
+        "name": "Maliki",
+        "target": 2155,
+        "ppls": [
+          {
+            "name": "DOSI ELYANA",
+            "target": 375
+          },
+          {
+            "name": "GIA TAMARA",
+            "target": 367
+          },
+          {
+            "name": "PUTRI LINGGA RAHMADIA",
+            "target": 322
+          },
+          {
+            "name": "ROZI LENTI",
+            "target": 353
+          },
+          {
+            "name": "SUBEKTI RAHAYU",
+            "target": 350
+          },
+          {
+            "name": "VIA NADILA",
+            "target": 388
+          }
+        ]
+      }
+    ]
+  }
+]
