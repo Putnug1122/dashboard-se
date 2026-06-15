@@ -102,12 +102,55 @@ drizzle.config.ts
 - `GET    /api/settings` — singleton settings (dailyPct, censusStart, censusEnd)
 - `PUT    /api/settings` — update one or more fields
 
-## Coolify deployment notes
+## Coolify deployment (Docker)
 
-- Run the API as a second service in the same app, exposing port 4000
-  (Coolify will give it a domain). Set `DATABASE_URL` and
-  `CORS_ORIGIN=https://<your-frontend-domain>` in its environment.
-- The frontend service only needs to be built (`pnpm build`) and served as
-  static files; the Vite dev proxy is not used in production.
-- To re-seed after editing `src/data/seed.json`, run `pnpm db:seed` either
-  locally with the same `DATABASE_URL` or as a one-off container command.
+The repo ships with a multi-stage `Dockerfile` and `docker-compose.yml` that
+build two services from a single image:
+
+- `web` — static SPA built with Vite, served by Caddy 2 (~30 MB).
+- `api` — Express API running under Node 22 + `tsx` (~150 MB, no TS compile).
+
+A `Caddyfile` reverse-proxies `/api/*` from `web` to `api` so the frontend can
+call `/api/...` same-origin.
+
+### One-time on Coolify
+
+1. Create a new **Docker Compose** resource in Coolify and point it at this
+   repo (or upload the `docker-compose.yml`).
+2. In the resource's **Environment Variables**, set:
+   - `DATABASE_URL` — connection string to your existing Postgres
+     (e.g. `postgres://user:pass@db-host:5432/dashboard_se?sslmode=require`).
+   - `CORS_ORIGIN` — the public URL of the `web` service, or `*` to allow all.
+3. Map the `web` service's `80` to a public domain in Coolify's "Domains" tab.
+   Coolify's Traefik will terminate HTTPS in front of Caddy.
+
+### First-time DB setup
+
+The api container only **runs** the server. To apply migrations and seed the
+structure, run the same scripts from your dev machine pointed at the prod
+`DATABASE_URL`:
+
+```bash
+DATABASE_URL='postgres://user:pass@db-host:5432/dashboard_se?sslmode=require' \
+  pnpm db:migrate
+DATABASE_URL='postgres://user:pass@db-host:5432/dashboard_se?sslmode=require' \
+  pnpm db:seed
+```
+
+`db:migrate` is idempotent; `db:seed` upserts kecamatan/PML/PPL and creates
+the singleton settings row without touching existing `daily_logs`.
+
+### Build only the image you need
+
+```bash
+docker build --target web -t dashboard-se-web .
+docker build --target api -t dashboard-se-api .
+```
+
+### Local smoke test
+
+```bash
+DATABASE_URL=postgres://... CORS_ORIGIN='*' docker compose up --build
+```
+
+Then open <http://localhost:80>.
