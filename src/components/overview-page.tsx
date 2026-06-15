@@ -15,7 +15,7 @@ import { KpiCard } from '@/components/kpi-card'
 import { store, useStore } from '@/lib/store'
 import { buildKecStats } from '@/lib/stats'
 import { fmtNum, pct as fmtPct } from '@/lib/format'
-import { SettingsDialog } from '@/components/settings'
+import { DAILY_TARGET_PCT } from '@/types'
 import {
   ChartContainer,
   ChartTooltip,
@@ -25,34 +25,15 @@ import {
   type ChartConfig,
 } from '@/components/ui/chart'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from 'recharts'
-import {
-  Calendar,
-  CheckCircle2,
-  Edit3,
-  RotateCcw,
-  Search,
-  Target,
-  Users,
-} from 'lucide-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Calendar, CheckCircle2, Search, Target, Users } from 'lucide-react'
 
 type View = 'overview' | `kec:${string}` | 'petunjuk'
 
 export function OverviewPage({ onNavigate }: { onNavigate: (v: View) => void }) {
   const logs = useStore((s) => s.logs)
-  const settings = useStore((s) => s.settings)
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<'name' | 'pct-asc' | 'pct-desc' | 'target-desc'>('pct-desc')
   const [filter, setFilter] = useState<'all' | 'done' | 'progress' | 'idle'>('all')
-  const [resetOpen, setResetOpen] = useState(false)
-  const [settingsOpen, setSettingsOpen] = useState(false)
 
   const { kecamatans } = useMemo(() => store.getSeed(), [])
 
@@ -114,14 +95,6 @@ export function OverviewPage({ onNavigate }: { onNavigate: (v: View) => void }) 
             {fmtNum(grand.pplCount)} PPL · {fmtNum(grand.pmlCount)} PML
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setSettingsOpen(true)}>
-            <Edit3 className="mr-1.5 size-3.5" /> Setelan
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setResetOpen(true)}>
-            <RotateCcw className="mr-1.5 size-3.5" /> Reset data
-          </Button>
-        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -157,18 +130,18 @@ export function OverviewPage({ onNavigate }: { onNavigate: (v: View) => void }) 
         <CardHeader className="pb-2">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="text-base">Progress per Kecamatan</CardTitle>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="relative w-full sm:w-44">
                 <Search className="text-muted-foreground absolute left-2 top-1/2 size-3.5 -translate-y-1/2" />
                 <Input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Cari kecamatan…"
-                  className="h-8 w-44 pl-7"
+                  className="h-9 w-full pl-7 sm:h-8 sm:w-44"
                 />
               </div>
               <Select value={filter} onValueChange={(v: typeof filter) => setFilter(v)}>
-                <SelectTrigger className="h-8 w-36">
+                <SelectTrigger className="h-9 w-full sm:h-8 sm:w-36">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -179,7 +152,7 @@ export function OverviewPage({ onNavigate }: { onNavigate: (v: View) => void }) 
                 </SelectContent>
               </Select>
               <Select value={sort} onValueChange={(v: typeof sort) => setSort(v)}>
-                <SelectTrigger className="h-8 w-44">
+                <SelectTrigger className="h-9 w-full sm:h-8 sm:w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -193,7 +166,51 @@ export function OverviewPage({ onNavigate }: { onNavigate: (v: View) => void }) 
           </div>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto rounded-md border">
+          {/* Mobile: stacked cards */}
+          <div className="space-y-2 sm:hidden">
+            {filtered.length === 0 && (
+              <div className="text-muted-foreground rounded-md border border-dashed px-3 py-8 text-center text-sm">
+                Tidak ada kecamatan yang cocok dengan filter.
+              </div>
+            )}
+            {filtered.map((k) => (
+              <button
+                key={k.kec}
+                type="button"
+                onClick={() => onNavigate(`kec:${k.kec}`)}
+                className="hover:bg-muted/40 active:bg-muted/60 block w-full rounded-md border p-3 text-left transition-colors"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold">{k.kec}</div>
+                    <div className="text-muted-foreground text-[11px] tabular-nums">
+                      {k.pplCount} PPL · {k.pmlCount} PML
+                    </div>
+                  </div>
+                  <StatusBadge pct={k.pct} />
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <Progress value={k.pct} className="flex-1" />
+                  <span className="w-14 text-right text-xs font-medium tabular-nums">
+                    {fmtPct(k.pct)}
+                  </span>
+                </div>
+                <div className="text-muted-foreground mt-2 flex items-center justify-between text-[11px] tabular-nums">
+                  <span>
+                    {fmtNum(k.realised)} / {fmtNum(k.target)} FASIH
+                  </span>
+                  <span className="text-primary font-medium">Buka →</span>
+                </div>
+              </button>
+            ))}
+            <div className="bg-muted/40 mt-2 flex items-center justify-between rounded-md border px-3 py-2 text-sm font-semibold">
+              <span>Total Kabupaten</span>
+              <span className="tabular-nums">{fmtPct(grand.pct)}</span>
+            </div>
+          </div>
+
+          {/* Desktop/tablet: table */}
+          <div className="hidden overflow-x-auto rounded-md border sm:block">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-muted-foreground text-xs uppercase">
                 <tr>
@@ -325,16 +342,13 @@ export function OverviewPage({ onNavigate }: { onNavigate: (v: View) => void }) 
             <div className="bg-muted/50 mt-2 rounded-md p-3 text-xs">
               <div className="text-foreground mb-1 font-medium">Target harian per PPL</div>
               <div className="text-muted-foreground tabular-nums">
-                {(settings.dailyPct * 100).toFixed(1)}% dari total target PPL.
-                Diubah di menu Setelan.
+                {(DAILY_TARGET_PCT * 100).toFixed(1)}% dari total target PPL per
+                hari (konstan).
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
-
-      <ResetDialog open={resetOpen} onOpenChange={setResetOpen} />
-      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
     </div>
   )
 }
@@ -366,41 +380,5 @@ function SummaryRow({
         {value} <span className="text-muted-foreground font-normal">/ {of}</span>
       </div>
     </div>
-  )
-}
-
-function ResetDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean
-  onOpenChange: (b: boolean) => void
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Reset semua data?</DialogTitle>
-          <DialogDescription>
-            Tindakan ini akan menghapus seluruh log realisasi dari browser. Data awal
-            (struktur kecamatan, PPL, PML, target) tetap dipertahankan.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Batal
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={() => {
-              store.reset()
-              onOpenChange(false)
-            }}
-          >
-            Ya, reset
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   )
 }

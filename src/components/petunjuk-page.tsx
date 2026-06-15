@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 
 export function PetunjukPage() {
   return (
@@ -31,8 +30,7 @@ export function PetunjukPage() {
             Setiap PPL diharapkan menyelesaikan{' '}
             <span className="text-foreground font-medium">1,5%</span> dari total
             target FASIH-nya per hari. Angka target harian dihitung otomatis di
-            header kecamatan dan dapat diubah di menu{' '}
-            <span className="text-foreground font-medium">Setelan</span>.
+            header setiap kecamatan.
           </CardContent>
         </Card>
 
@@ -52,7 +50,7 @@ export function PetunjukPage() {
               </li>
               <li>
                 Pilih <span className="text-foreground font-medium">tanggal</span> di
-                dropdown (tidak perlu scroll 77 baris lagi).
+                kalender (hanya 15 Juni – 31 Agustus 2026 yang dapat dipilih).
               </li>
               <li>
                 Masukkan jumlah FASIH yang selesai hari itu untuk tiap PPL, lalu
@@ -82,18 +80,14 @@ export function PetunjukPage() {
         <CardHeader className="pb-1">
           <CardTitle className="text-base">Penyimpanan</CardTitle>
         </CardHeader>
-        <CardContent className="text-muted-foreground space-y-2 text-sm leading-relaxed">
+        <CardContent className="text-muted-foreground text-sm leading-relaxed">
           <p>
-            Saat ini data tersimpan di{' '}
-            <span className="text-foreground font-medium">localStorage</span> browser
-            (tidak hilang saat refresh, tidak terkirim ke server). Tombol{' '}
-            <span className="text-foreground font-medium">Reset data</span> akan
-            menghapus semua log, tetapi struktur awal tetap dipertahankan.
-          </p>
-          <Separator />
-          <p>
-            Integrasi ke database (Supabase / Postgres) akan ditambahkan pada
-            iterasi berikutnya.
+            Data struktur (kecamatan, PML, PPL, target) dan log realisasi harian
+            tersimpan di database{' '}
+            <span className="text-foreground font-medium">PostgreSQL</span>.
+            Struktur dapat diperbarui dengan menjalankan{' '}
+            <code className="bg-muted rounded px-1 py-0.5 text-[12px] text-foreground">pnpm db:seed</code>{' '}
+            (idempotent).
           </p>
         </CardContent>
       </Card>

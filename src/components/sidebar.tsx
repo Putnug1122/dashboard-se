@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { store, useStore } from '@/lib/store'
 import { buildKecStats } from '@/lib/stats'
 import { pct, fmtNum } from '@/lib/format'
+import { DAILY_TARGET_PCT } from '@/types'
 import { Home, MapPinned, BookOpen } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 
@@ -16,7 +17,6 @@ type Props = {
 
 export function Sidebar({ current, onNavigate }: Props) {
   const logs = useStore((s) => s.logs)
-  const settings = useStore((s) => s.settings)
   const { kecamatans } = useMemo(() => store.getSeed(), [])
 
   const kecStats = useMemo(
@@ -116,7 +116,7 @@ export function Sidebar({ current, onNavigate }: Props) {
           {fmtNum(grand.realised)} / {fmtNum(grand.target)} FASIH
         </div>
         <div className="text-muted-foreground pt-1">
-          Target harian: {(settings.dailyPct * 100).toFixed(1)}% per PPL
+          Target harian: {(DAILY_TARGET_PCT * 100).toFixed(1)}% per PPL
         </div>
       </div>
     </aside>

@@ -5,6 +5,7 @@ import { OverviewPage } from '@/components/overview-page'
 import { KecamatanPage } from '@/components/kecamatan-page'
 import { PetunjukPage } from '@/components/petunjuk-page'
 import { Toaster } from '@/components/ui/sonner'
+import { loadFromServer, useStore } from '@/lib/store'
 
 type View = 'overview' | `kec:${string}` | 'petunjuk'
 
@@ -19,6 +20,27 @@ function parseHash(): View {
 
 export function App() {
   const [view, setView] = useState<View>(parseHash)
+  const logsKey = useStore((s) => s.logs.length)
+  void logsKey
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [loadError, setLoadError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    loadFromServer()
+      .then(() => {
+        if (!cancelled) setLoadState('ready')
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setLoadState('error')
+          setLoadError(err instanceof Error ? err.message : String(err))
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     const onHash = () => setView(parseHash())
@@ -31,6 +53,46 @@ export function App() {
     else if (v === 'petunjuk') window.location.hash = '#/petunjuk'
     else window.location.hash = `#/kec/${encodeURIComponent(v.slice(4))}`
     setView(v)
+  }
+
+  if (loadState === 'error') {
+    return (
+      <div className="bg-background text-foreground flex min-h-svh items-center justify-center p-6">
+        <div className="max-w-md space-y-2 text-center">
+          <h1 className="font-heading text-xl font-semibold">Gagal memuat data</h1>
+          <p className="text-muted-foreground text-sm">
+            Tidak dapat terhubung ke server. Pastikan API berjalan dan DATABASE_URL
+            valid.
+          </p>
+          <pre className="bg-muted text-muted-foreground overflow-auto rounded-md p-3 text-left text-xs">
+            {loadError}
+          </pre>
+          <button
+            className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm"
+            onClick={() => {
+              setLoadState('loading')
+              setLoadError(null)
+              loadFromServer()
+                .then(() => setLoadState('ready'))
+                .catch((err) => {
+                  setLoadState('error')
+                  setLoadError(err instanceof Error ? err.message : String(err))
+                })
+            }}
+          >
+            Coba lagi
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (loadState === 'loading') {
+    return (
+      <div className="bg-background text-foreground flex min-h-svh items-center justify-center text-sm text-muted-foreground">
+        Memuat data…
+      </div>
+    )
   }
 
   return (

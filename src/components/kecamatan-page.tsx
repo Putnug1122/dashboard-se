@@ -15,9 +15,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Progress } from '@/components/progress'
 import { StatusBadge } from '@/components/status-badge'
 import { KpiCard } from '@/components/kpi-card'
+import { DatePickerCalendar } from '@/components/date-picker'
 import { store, useStore } from '@/lib/store'
 import { buildKecStats } from '@/lib/stats'
-import { fmtNum, pct as fmtPct, fmtDateLong, eachDateInRange } from '@/lib/format'
+import { fmtNum, pct as fmtPct, fmtDateLong } from '@/lib/format'
+import { CENSUS_END, CENSUS_START, DAILY_TARGET_PCT } from '@/types'
 import {
   ChartContainer,
   ChartTooltip,
@@ -25,7 +27,7 @@ import {
   type ChartConfig,
 } from '@/components/ui/chart'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from 'recharts'
-import { ArrowLeft, Calendar, Edit3, ListChecks, Save, Trash2, User } from 'lucide-react'
+import { ArrowLeft, Calendar, ChevronDown, ListChecks, Save, User } from 'lucide-react'
 
 type View = 'overview' | `kec:${string}` | 'petunjuk'
 
@@ -37,7 +39,6 @@ export function KecamatanPage({
   onNavigate: (v: View) => void
 }) {
   const logs = useStore((s) => s.logs)
-  const settings = useStore((s) => s.settings)
   const { kecamatans } = useMemo(() => store.getSeed(), [])
   const kec = kecamatans.find((k) => k.kec === kecName)
   const stats = kec ? buildKecStats(kec, logs) : null
@@ -108,8 +109,12 @@ export function KecamatanPage({
         />
         <KpiCard
           title="Target harian / PPL"
-          value={fmtNum(Math.round((stats.target / Math.max(1, stats.pplCount)) * settings.dailyPct))}
-          hint={`${(settings.dailyPct * 100).toFixed(1)}% dari target`}
+          value={fmtNum(
+            Math.round(
+              (stats.target / Math.max(1, stats.pplCount)) * DAILY_TARGET_PCT,
+            ),
+          )}
+          hint={`${(DAILY_TARGET_PCT * 100).toFixed(1)}% dari target`}
           icon={<Calendar className="size-4" />}
         />
       </div>
@@ -234,7 +239,7 @@ function DetailTable({ stats }: { stats: ReturnType<typeof buildKecStats> }) {
   )
 }
 
-/** Clean daily input form: pick a date, then enter a value per PPL — no scrolling 15 Jun→31 Aug. */
+/** Daily input form: pick a date, then enter a value per PPL. */
 function DailyInputForm({
   kec,
   ppls,
@@ -242,26 +247,16 @@ function DailyInputForm({
   kec: string
   ppls: { id: string; name: string; target: number; pml: string }[]
 }) {
-  const settings = useStore((s) => s.settings)
-  const allDays = useMemo(
-    () => eachDateInRange(settings.censusStart, settings.censusEnd),
-    [settings.censusStart, settings.censusEnd],
-  )
-
-  // default to today if within range, otherwise first day
-  const todayIso = new Date().toISOString().slice(0, 10)
-  const initialDate = allDays.includes(todayIso) ? todayIso : allDays[0] ?? todayIso
-  const [date, setDate] = useState(initialDate)
+  const [date, setDate] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | 'remaining' | 'done'>('all')
   const [q, setQ] = useState('')
 
   return (
     <DailyInputFormBody
-      key={date}
+      key={date ?? 'none'}
       kec={kec}
       ppls={ppls}
       date={date}
-      allDays={allDays}
       onDateChange={setDate}
       filter={filter}
       onFilterChange={setFilter}
@@ -275,7 +270,6 @@ function DailyInputFormBody({
   kec,
   ppls,
   date,
-  allDays,
   onDateChange,
   filter,
   onFilterChange,
@@ -284,8 +278,7 @@ function DailyInputFormBody({
 }: {
   kec: string
   ppls: { id: string; name: string; target: number; pml: string }[]
-  date: string
-  allDays: string[]
+  date: string | null
   onDateChange: (d: string) => void
   filter: 'all' | 'remaining' | 'done'
   onFilterChange: (f: 'all' | 'remaining' | 'done') => void
@@ -294,6 +287,7 @@ function DailyInputFormBody({
 }) {
   const logs = useStore((s) => s.logs)
   const [draft, setDraft] = useState<Record<string, string>>(() => {
+    if (!date) return {}
     const init: Record<string, string> = {}
     for (const p of ppls) {
       const log = logs.find((l) => l.pplId === p.id && l.date === date)
@@ -305,6 +299,7 @@ function DailyInputFormBody({
 
   const logMap = useMemo(() => {
     const m = new Map<string, number>()
+    if (!date) return m
     for (const l of logs) {
       if (l.date !== date) continue
       m.set(l.pplId, (m.get(l.pplId) ?? 0) + l.amount)
@@ -336,16 +331,8 @@ function DailyInputFormBody({
     setDraft((d) => ({ ...d, [id]: v }))
   }
 
-  const fillAll = () => {
-    const next: Record<string, string> = {}
-    for (const p of ppls) {
-      const log = logs.find((l) => l.pplId === p.id && l.date === date)
-      next[p.id] = log ? String(log.amount) : ''
-    }
-    setDraft(next)
-  }
-
   const save = () => {
+    if (!date) return
     const entries: Array<{ pplId: string; date: string; amount: number }> = []
     for (const p of ppls) {
       const v = Number(draft[p.id] ?? '')
@@ -363,44 +350,51 @@ function DailyInputFormBody({
     setSavedAt(new Date().toLocaleTimeString('id-ID'))
   }
 
-  const clearAll = () => {
-    setDraft((d) => {
-      const next: Record<string, string> = {}
-      for (const k of Object.keys(d)) next[k] = ''
-      return next
-    })
-  }
-
   return (
     <Card>
       <CardHeader className="pb-2">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-3">
           <div>
             <CardTitle className="text-base">Input Harian — {kec}</CardTitle>
             <p className="text-muted-foreground text-xs">
-              Pilih tanggal, lalu masukkan jumlah FASIH yang selesai hari itu untuk
-              setiap PPL. Tidak perlu scroll dari 15 Juni – 31 Agustus.
+              Pilih tanggal sensus (15 Juni – 31 Agustus 2026), lalu masukkan
+              jumlah FASIH yang selesai hari itu untuk setiap PPL.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="space-y-1">
-              <Label htmlFor="day" className="text-xs">
-                Tanggal
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs">
+                Tanggal <span className="text-destructive">*</span>
               </Label>
-              <Select value={date} onValueChange={onDateChange}>
-                <SelectTrigger id="day" className="h-8 w-44">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="max-h-72">
-                  {allDays.map((d) => (
-                    <SelectItem key={d} value={d}>
-                      {fmtDateLong(d)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <DatePickerCalendar
+                value={date}
+                onChange={onDateChange}
+                min={CENSUS_START}
+                max={CENSUS_END}
+                align="start"
+              >
+                <Button
+                  type="button"
+                  variant={date ? 'outline' : 'default'}
+                  className="h-10 w-full justify-between text-left font-normal sm:h-9"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Calendar className="text-muted-foreground size-4 shrink-0" />
+                    <span
+                      className={
+                        date
+                          ? 'truncate text-foreground'
+                          : 'text-muted-foreground truncate'
+                      }
+                    >
+                      {date ? fmtDateLong(date) : 'Pilih tanggal sensus…'}
+                    </span>
+                  </span>
+                  <ChevronDown className="text-muted-foreground size-4 shrink-0" />
+                </Button>
+              </DatePickerCalendar>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label htmlFor="q" className="text-xs">
                 Cari PPL
               </Label>
@@ -408,17 +402,19 @@ function DailyInputFormBody({
                 id="q"
                 value={q}
                 onChange={(e) => onQChange(e.target.value)}
-                placeholder="Nama…"
-                className="h-8 w-36"
+                placeholder="Nama PPL…"
+                className="h-10 sm:h-9"
+                disabled={!date}
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label className="text-xs">Filter</Label>
               <Select
                 value={filter}
                 onValueChange={(v: typeof filter) => onFilterChange(v)}
+                disabled={!date}
               >
-                <SelectTrigger className="h-8 w-36">
+                <SelectTrigger className="h-10 sm:h-9">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -431,86 +427,175 @@ function DailyInputFormBody({
           </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="bg-muted/40 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-sm">
-          <div className="text-muted-foreground text-xs">
-            <span className="font-medium text-foreground">Tanggal dipilih:</span>{' '}
-            {fmtDateLong(date)}
-            {' · '}
-            <span className="font-medium text-foreground">Total hari ini:</span>{' '}
-            <span className="tabular-nums">{fmtNum(totalForDay)} FASIH</span>
-            {savedAt && (
-              <span className="text-emerald-600 dark:text-emerald-400 ml-2">
-                · Tersimpan {savedAt}
-              </span>
-            )}
+      <CardContent className="pb-24 sm:pb-6">
+        {!date ? (
+          <div className="bg-muted/40 text-muted-foreground rounded-md border border-dashed px-4 py-10 text-center text-sm">
+            <Calendar className="mx-auto mb-2 size-6" />
+            <p className="font-medium text-foreground">Pilih tanggal dulu</p>
+            <p className="mt-1 text-xs">
+              Pilih tanggal sensus di atas untuk mulai mengisi realisasi harian.
+              Hanya tanggal 15 Juni – 31 Agustus 2026 yang dapat dipilih.
+            </p>
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={fillAll}>
-              <Edit3 className="mr-1.5 size-3.5" /> Muat ulang
-            </Button>
-            <Button variant="outline" size="sm" onClick={clearAll}>
-              <Trash2 className="mr-1.5 size-3.5" /> Kosongkan
-            </Button>
-            <Button size="sm" onClick={save}>
-              <Save className="mr-1.5 size-3.5" /> Simpan
-            </Button>
-          </div>
-        </div>
+        ) : (
+          <>
+            <div className="bg-muted/40 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-sm">
+              <div className="text-muted-foreground text-xs">
+                <span className="text-foreground font-medium">Tanggal:</span>{' '}
+                {fmtDateLong(date)}
+                {' · '}
+                <span className="text-foreground font-medium">
+                  Total hari ini:
+                </span>{' '}
+                <span className="tabular-nums">{fmtNum(totalForDay)} FASIH</span>
+                {savedAt && (
+                  <span className="text-emerald-600 dark:text-emerald-400 ml-2">
+                    · Tersimpan {savedAt}
+                  </span>
+                )}
+              </div>
+              <div className="hidden gap-2 sm:flex">
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={save}
+                  disabled={!date}
+                >
+                  <Save className="mr-1.5 size-3.5" /> Simpan
+                </Button>
+              </div>
+            </div>
 
-        <div className="overflow-x-auto rounded-md border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-muted-foreground text-xs uppercase">
-              <tr>
-                <th className="px-3 py-2 text-left font-medium">PPL</th>
-                <th className="px-3 py-2 text-left font-medium">PML</th>
-                <th className="px-3 py-2 text-right font-medium">Target</th>
-                <th className="px-3 py-2 text-right font-medium">Sudah Tercatat</th>
-                <th className="px-3 py-2 text-left font-medium">Input Hari Ini</th>
-              </tr>
-            </thead>
-            <tbody>
+            {/* Mobile: stacked cards (one per PPL) */}
+            <div className="space-y-2 sm:hidden">
               {visible.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="text-muted-foreground px-3 py-6 text-center">
-                    Tidak ada PPL yang cocok.
-                  </td>
-                </tr>
+                <div className="text-muted-foreground rounded-md border border-dashed px-3 py-6 text-center text-sm">
+                  Tidak ada PPL yang cocok.
+                </div>
               )}
               {visible.map((p) => {
                 const realised = logMap.get(p.id) ?? 0
+                const pct = p.target > 0 ? realised / p.target : 0
                 return (
-                  <tr key={p.id} className="hover:bg-muted/30 border-t">
-                    <td className="px-3 py-2 font-medium">{p.name}</td>
-                    <td className="text-muted-foreground px-3 py-2 text-xs">{p.pml}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{fmtNum(p.target)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      {fmtNum(realised)}
-                    </td>
-                    <td className="px-3 py-2">
+                  <div key={p.id} className="rounded-md border p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-medium">{p.name}</div>
+                        <div className="text-muted-foreground text-[11px]">
+                          PML {p.pml}
+                        </div>
+                      </div>
+                      <div className="text-right text-[11px] tabular-nums">
+                        <div className="text-muted-foreground">Sudah</div>
+                        <div className="font-semibold">
+                          {fmtNum(realised)} / {fmtNum(p.target)}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex items-center gap-2">
+                      <Progress value={pct} className="flex-1" />
+                      <span className="text-muted-foreground w-12 text-right text-[11px] tabular-nums">
+                        {fmtPct(pct)}
+                      </span>
+                    </div>
+                    <div className="mt-3">
+                      <Label className="text-muted-foreground text-[11px]">
+                        FASIH selesai hari ini
+                      </Label>
                       <Input
                         type="text"
                         inputMode="numeric"
                         value={draft[p.id] ?? ''}
                         onChange={(e) => setVal(p.id, e.target.value)}
                         placeholder="0"
-                        className="h-8 w-28"
+                        className="mt-1 h-11 text-base"
                       />
-                    </td>
-                  </tr>
+                    </div>
+                  </div>
                 )
               })}
-            </tbody>
-          </table>
-        </div>
+            </div>
 
-        <p className="text-muted-foreground mt-3 text-xs">
-          💡 <span className="font-medium">Tips:</span> gunakan{' '}
-          <span className="bg-muted rounded px-1 py-0.5 text-[11px]">Muat ulang</span>{' '}
-          untuk mengambil nilai yang sudah tersimpan, lalu edit hanya baris yang
-          berubah. Penyimpanan terjadi per-kecamatan & per-tanggal, menggantikan
-          nilai sebelumnya.
-        </p>
+            {/* Desktop/tablet: table */}
+            <div className="hidden overflow-x-auto rounded-md border sm:block">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50 text-muted-foreground text-xs uppercase">
+                  <tr>
+                    <th className="px-3 py-2 text-left font-medium">PPL</th>
+                    <th className="px-3 py-2 text-left font-medium">PML</th>
+                    <th className="px-3 py-2 text-right font-medium">Target</th>
+                    <th className="px-3 py-2 text-right font-medium">
+                      Sudah Tercatat
+                    </th>
+                    <th className="px-3 py-2 text-left font-medium">
+                      Input Hari Ini
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="text-muted-foreground px-3 py-6 text-center"
+                      >
+                        Tidak ada PPL yang cocok.
+                      </td>
+                    </tr>
+                  )}
+                  {visible.map((p) => {
+                    const realised = logMap.get(p.id) ?? 0
+                    return (
+                      <tr key={p.id} className="hover:bg-muted/30 border-t">
+                        <td className="px-3 py-2 font-medium">{p.name}</td>
+                        <td className="text-muted-foreground px-3 py-2 text-xs">
+                          {p.pml}
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {fmtNum(p.target)}
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {fmtNum(realised)}
+                        </td>
+                        <td className="px-3 py-2">
+                          <Input
+                            type="text"
+                            inputMode="numeric"
+                            value={draft[p.id] ?? ''}
+                            onChange={(e) => setVal(p.id, e.target.value)}
+                            placeholder="0"
+                            className="h-9 w-28"
+                          />
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Sticky save bar on mobile */}
+            <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-popover/95 px-4 py-3 backdrop-blur sm:hidden">
+              <div className="mx-auto flex max-w-6xl items-center gap-2">
+                <div className="min-w-0 flex-1 text-xs">
+                  <div className="truncate font-medium">{fmtDateLong(date)}</div>
+                  <div className="text-muted-foreground truncate">
+                    {fmtNum(totalForDay)} FASIH tercatat ·{' '}
+                    {visible.length} PPL terlihat
+                  </div>
+                </div>
+                <Button
+                  size="lg"
+                  onClick={save}
+                  disabled={!date}
+                  className="h-11 px-5"
+                >
+                  <Save className="mr-1.5 size-4" /> Simpan
+                </Button>
+              </div>
+            </div>
+          </>
+        )}
       </CardContent>
     </Card>
   )

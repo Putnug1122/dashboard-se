@@ -6,10 +6,16 @@ export type PPL = {
   kec: string
 }
 
+/** PPL as it appears in the seed file / API seed response (no derived id/pml/kec). */
+export type SeedPpl = {
+  name: string
+  target: number
+}
+
 export type PML = {
   name: string
   target: number
-  ppls: PPL[]
+  ppls: SeedPpl[]
 }
 
 export type Kecamatan = {
@@ -43,6 +49,13 @@ export const DEFAULT_SETTINGS: Settings = {
   censusStart: '2026-06-15',
   censusEnd: '2026-08-31',
 }
+
+/** Hardcoded daily target per PPL (1,5% of total target). */
+export const DAILY_TARGET_PCT = 0.015
+
+/** Hardcoded census window — only these dates are valid for daily inputs. */
+export const CENSUS_START = '2026-06-15'
+export const CENSUS_END = '2026-08-31'
 
 export function statusFor(pct: number): {
   key: 'selesai' | 'hampir' | 'setengah' | 'berjalan' | 'belum'
