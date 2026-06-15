@@ -4,16 +4,18 @@
 # (api) cross-origin, so the API enables CORS for the web origin via the
 # CORS_ORIGIN env var.
 #
-# Required env (set in Coolify's "Environment Variables" tab on the api
-# service, or in a .env file next to this compose file):
-#   DATABASE_URL     postgres://USER:PASS@HOST:PORT/DBNAME?sslmode=require
-#   CORS_ORIGIN      https://monitoring.example.com  (frontend origin)
-#   WEB_PORT         80                              (public port of web)
-#   API_PORT         80                              (public port of api)
-#
-# In Coolify, map each service to its own subdomain:
+# In Coolify, neither service binds a host port directly. Coolify's Traefik
+# (in front of every container) handles HTTPS and routes traffic to each
+# service by the configured domain — so you can have many apps on the same
+# VPS without port conflicts. Just map a domain in the "Domains" tab:
 #   web  → https://monitoring.example.com
 #   api  → https://api.example.com
+#
+# Required env (set in Coolify's "Environment Variables" tab, or in a .env
+# file next to this compose file):
+#   DATABASE_URL       postgres://USER:PASS@HOST:PORT/DBNAME?sslmode=require
+#   CORS_ORIGIN        https://monitoring.example.com  (frontend origin)
+#   VITE_API_BASE_URL  https://api.example.com/api     (public api origin)
 
 services:
   api:
@@ -29,7 +31,10 @@ services:
       PORT: 4000
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       DB_SSL_REJECT_UNAUTHORIZED: ${DB_SSL_REJECT_UNAUTHORIZED:-false}
-      CORS_ORIGIN: ${CORS_ORIGIN:?CORS_ORIGIN is required (e.g. https://monitoring-se.detagraha.dev)}
+      CORS_ORIGIN: ${CORS_ORIGIN:?CORS_ORIGIN is required (e.g. https://monitoring.example.com)}
+    # Container port only — Coolify's Traefik reaches us via the
+    # `coolify-fqdn` label. Do NOT add `ports:` here; that would try to
+    # bind host ports and clash with every other app on the VPS.
     expose:
       - "4000"
     healthcheck:
@@ -48,24 +53,25 @@ services:
       target: web
       args:
         # Public origin of the api service, baked into the SPA at build time.
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:?VITE_API_BASE_URL is required (e.g. https://api-se.detagraha.dev)}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:?VITE_API_BASE_URL is required (e.g. https://api.example.com/api)}
     image: dashboard-se-web:latest
     container_name: dashboard-se-web
     restart: unless-stopped
     depends_on:
       api:
         condition: service_healthy
-    ports:
-      - "${WEB_PORT:-80}:80"
-    networks:
-      - app
+    expose:
+      - "80"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
       interval: 30s
       timeout: 3s
       start_period: 5s
       retries: 3
+    networks:
+      - app
 
 networks:
   app:
     driver: bridge
+

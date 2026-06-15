@@ -113,10 +113,16 @@ subdomains, with the API enabling CORS for the frontend origin.
 
 Recommended layout:
 
-| Service | Subdomain                | Public port (env) | Notes                                          |
-| ------- | ------------------------ | ----------------- | ---------------------------------------------- |
-| `web`   | `monitoring.example.com` | `WEB_PORT=80`     | Serves the SPA                                 |
-| `api`   | `api.example.com`        | `API_PORT=80`     | JSON API; CORS-allowed for `monitoring.…`      |
+| Service | Subdomain                | Container port | Notes                                          |
+| ------- | ------------------------ | -------------- | ---------------------------------------------- |
+| `web`   | `monitoring.example.com` | `80` (exposed) | Serves the SPA                                 |
+| `api`   | `api.example.com`        | `4000` (exposed) | JSON API; CORS-allowed for `monitoring.…`    |
+
+**No host port is bound by the compose file.** Coolify's Traefik (running in
+front of every container) routes traffic to the right service by Host header,
+so you can run hundreds of apps on the same VPS without `:80` collisions.
+Just map a domain in Coolify's "Domains" tab — Traefik handles HTTPS and
+the port mapping for you.
 
 The frontend's API origin is **baked into the SPA at build time** via the
 `VITE_API_BASE_URL` build arg (default `/api`, which means same-origin). For
@@ -135,7 +141,6 @@ subdomain deploys, set it to the **public** API URL, e.g.
      requests from this host (or a comma-separated list, or `*` to allow all).
    - `VITE_API_BASE_URL` — the **public** URL of the API, e.g.
      `https://api.example.com/api`. Trailing `/api` is required.
-   - `WEB_PORT` / `API_PORT` — leave at `80` unless you have a conflict.
 3. Map domains in Coolify's **Domains** tab:
    - `web` service → `monitoring.example.com`
    - `api` service → `api.example.com`
@@ -167,16 +172,23 @@ docker build --target api -t dashboard-se-api .
 
 ### Local smoke test
 
-Two origins on `localhost`:
+Two origins on `localhost` (bind to non-privileged host ports to avoid `:80` collisions):
 
 ```bash
+# Override the docker-compose port mappings for local testing
+cat > docker-compose.local.yml <<'YAML'
+services:
+  api:
+    ports: ["4000:4000"]
+  web:
+    ports: ["5173:80"]
+YAML
+
 DATABASE_URL=postgres://... \
 CORS_ORIGIN='http://localhost:5173' \
 VITE_API_BASE_URL='http://localhost:4000/api' \
-WEB_PORT=5173 API_PORT=4000 \
-  docker compose up --build
+  docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 ```
 
-Then open <http://localhost:5173>. (Vite still has its dev proxy for local
-dev, but the built SPA in the web container calls the API cross-origin to
-`http://localhost:4000`.)
+Then open <http://localhost:5173>. The built SPA in the web container calls
+the API cross-origin to `http://localhost:4000`.
