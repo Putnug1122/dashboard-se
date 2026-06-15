@@ -22,7 +22,9 @@ let loaded = false
 let inflight: Promise<void> | null = null
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const base = import.meta.env.VITE_API_BASE_URL ?? ''
+  const url = base ? base.replace(/\/$/, '') + path : path
+  const res = await fetch(url, {
     ...init,
     headers: {
       'content-type': 'application/json',

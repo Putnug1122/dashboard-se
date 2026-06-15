@@ -102,16 +102,26 @@ drizzle.config.ts
 - `GET    /api/settings` — singleton settings (dailyPct, censusStart, censusEnd)
 - `PUT    /api/settings` — update one or more fields
 
-## Coolify deployment (Docker)
+## Coolify deployment (Docker, subdomains)
 
 The repo ships with a multi-stage `Dockerfile` and `docker-compose.yml` that
-build two services from a single image:
+build two services from a single image. They are deployed on separate
+subdomains, with the API enabling CORS for the frontend origin.
 
-- `web` — static SPA built with Vite, served by Caddy 2 (~30 MB).
-- `api` — Express API running under Node 22 + `tsx` (~150 MB, no TS compile).
+- `web` — static SPA built with Vite, served by Caddy 2 (~50 MB).
+- `api` — Express API running under Node 22 + `tsx` (~210 MB, no TS compile).
 
-A `Caddyfile` reverse-proxies `/api/*` from `web` to `api` so the frontend can
-call `/api/...` same-origin.
+Recommended layout:
+
+| Service | Subdomain                | Public port (env) | Notes                                          |
+| ------- | ------------------------ | ----------------- | ---------------------------------------------- |
+| `web`   | `monitoring.example.com` | `WEB_PORT=80`     | Serves the SPA                                 |
+| `api`   | `api.example.com`        | `API_PORT=80`     | JSON API; CORS-allowed for `monitoring.…`      |
+
+The frontend's API origin is **baked into the SPA at build time** via the
+`VITE_API_BASE_URL` build arg (default `/api`, which means same-origin). For
+subdomain deploys, set it to the **public** API URL, e.g.
+`https://api.example.com/api`. Changing it later requires a rebuild.
 
 ### One-time on Coolify
 
@@ -120,9 +130,16 @@ call `/api/...` same-origin.
 2. In the resource's **Environment Variables**, set:
    - `DATABASE_URL` — connection string to your existing Postgres
      (e.g. `postgres://user:pass@db-host:5432/dashboard_se?sslmode=require`).
-   - `CORS_ORIGIN` — the public URL of the `web` service, or `*` to allow all.
-3. Map the `web` service's `80` to a public domain in Coolify's "Domains" tab.
-   Coolify's Traefik will terminate HTTPS in front of Caddy.
+   - `CORS_ORIGIN` — the **frontend** origin, e.g.
+     `https://monitoring.example.com`. The API will only accept cross-origin
+     requests from this host (or a comma-separated list, or `*` to allow all).
+   - `VITE_API_BASE_URL` — the **public** URL of the API, e.g.
+     `https://api.example.com/api`. Trailing `/api` is required.
+   - `WEB_PORT` / `API_PORT` — leave at `80` unless you have a conflict.
+3. Map domains in Coolify's **Domains** tab:
+   - `web` service → `monitoring.example.com`
+   - `api` service → `api.example.com`
+   Coolify's Traefik terminates HTTPS in front of each container.
 
 ### First-time DB setup
 
@@ -143,14 +160,23 @@ the singleton settings row without touching existing `daily_logs`.
 ### Build only the image you need
 
 ```bash
-docker build --target web -t dashboard-se-web .
+VITE_API_BASE_URL=https://api.example.com/api \
+  docker build --target web -t dashboard-se-web .
 docker build --target api -t dashboard-se-api .
 ```
 
 ### Local smoke test
 
+Two origins on `localhost`:
+
 ```bash
-DATABASE_URL=postgres://... CORS_ORIGIN='*' docker compose up --build
+DATABASE_URL=postgres://... \
+CORS_ORIGIN='http://localhost:5173' \
+VITE_API_BASE_URL='http://localhost:4000/api' \
+WEB_PORT=5173 API_PORT=4000 \
+  docker compose up --build
 ```
 
-Then open <http://localhost:80>.
+Then open <http://localhost:5173>. (Vite still has its dev proxy for local
+dev, but the built SPA in the web container calls the API cross-origin to
+`http://localhost:4000`.)

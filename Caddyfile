@@ -1,9 +1,12 @@
-# Caddyfile — serves the built SPA and reverse-proxies /api/* to the api
-# service. Same-origin, so the frontend's fetch("/api/...") just works.
+# Caddyfile — serves the built SPA as static files.
 #
-# In Coolify the public domain is injected as the ${SITE_DOMAIN} placeholder
-# when you wire the Caddyfile to a custom domain; if you don't, Caddy serves
-# over plain HTTP on :80.
+# In production, the API is on a different subdomain (api.example.com) and
+# is reached cross-origin. CORS is handled by the API's Express middleware
+# (CORS_ORIGIN env var). This file only needs to serve the SPA + cache
+# its hashed assets.
+#
+# Coolify terminates HTTPS via Traefik in front of Caddy, so we listen on
+# plain HTTP :80.
 
 {
     admin off
@@ -13,18 +16,7 @@
 :80 {
     encode zstd gzip
 
-    # API → backend service. The service name in docker-compose is "api".
-    @api path /api/*
-    handle @api {
-        reverse_proxy api:4000 {
-            header_up Host {host}
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
-        }
-    }
-
-    # Static SPA assets — Vite's manifest uses /assets/* for hashed files.
+    # Hashed Vite assets — cache forever (filename changes on rebuild).
     @assets path /assets/*
     handle @assets {
         root * /srv/dist

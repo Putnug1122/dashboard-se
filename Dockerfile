@@ -2,13 +2,16 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Multi-stage build for Dashboard SE 2026.
 #
-#   target `api`  →  Node 22 alpine + tsx, runs the Express API
-#   target `web`  →  Caddy 2 alpine, serves the Vite SPA and reverse-proxies
-#                    /api/* to the api service
+#   target `api`  →  Node 22 alpine + tsx, runs the Express API on :4000
+#   target `web`  →  Caddy 2 alpine, serves the built SPA on :80
+#
+# Each target is a self-contained image; deploy them on separate subdomains
+# (see docker-compose.yml) and configure CORS via env.
 #
 # Build one or both:
+#   VITE_API_BASE_URL=https://api.example.com/api \
+#     docker build --target web -t dashboard-se-web .
 #   docker build --target api -t dashboard-se-api .
-#   docker build --target web -t dashboard-se-web .
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── base: pnpm-enabled node image used by every JS stage ─────────────────────
@@ -28,8 +31,12 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
  && pnpm install --frozen-lockfile
 
 # ── web build: produce the static SPA ───────────────────────────────────────
+# Vite bakes VITE_* env vars into the bundle at build time. We pass the
+# public API origin so the built SPA knows where to call /api/*.
 FROM deps AS web-build
 WORKDIR /app
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 COPY . .
 RUN pnpm build
 
