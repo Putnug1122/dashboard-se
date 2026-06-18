@@ -9,7 +9,28 @@ import { purgeExpiredSessions } from './auth'
 
 const app = express()
 
-app.use(cors({ origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(',') }))
+/**
+ * The admin panel sends its session cookie cross-origin via `credentials:
+ * 'include'`, so the API must explicitly opt in:
+ *   - `credentials: true` → Access-Control-Allow-Credentials: true
+ *   - a specific Origin in the response (no `*` allowed with credentials)
+ *
+ * `CORS_ORIGIN` is the comma-separated list of allowed frontend origins
+ * (e.g. `https://monitoring.example.com`). When set to `*` we reflect the
+ * request's `Origin` header so credentialed calls still pass.
+ */
+const allowedOrigins =
+  env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean)
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['content-type'],
+    maxAge: 86400,
+  }),
+)
 app.use(express.json({ limit: '1mb' }))
 
 app.get('/api/health', (_req, res) => {

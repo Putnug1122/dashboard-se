@@ -160,8 +160,11 @@ subdomain deploys, set it to the **public** API URL, e.g.
    - `DATABASE_URL` — connection string to your existing Postgres
      (e.g. `postgres://user:pass@db-host:5432/dashboard_se?sslmode=require`).
    - `CORS_ORIGIN` — the **frontend** origin, e.g.
-     `https://monitoring.example.com`. The API will only accept cross-origin
-     requests from this host (or a comma-separated list, or `*` to allow all).
+     `https://monitoring.example.com`. The API only accepts cross-origin
+     requests from this host (or a comma-separated list, or `*` to allow
+     all). Must match the SPA origin exactly (no trailing slash) — the
+     admin panel uses credentialed cookies, which browsers refuse to send
+     when the response uses a wildcard origin.
    - `VITE_API_BASE_URL` — the **public** URL of the API, e.g.
      `https://api.example.com/api`. Trailing `/api` is required.
 3. Map domains in Coolify's **Domains** tab:

@@ -48,9 +48,16 @@ authRouter.post('/login', async (req, res, next) => {
 
     const { token, expiresAt } = await createSession(admin.id)
 
+    /**
+     * In production the SPA is served from a different subdomain than the
+     * API, so every fetch is cross-site. Browsers will only attach the
+     * session cookie on cross-site POSTs when it has
+     * `SameSite=None; Secure`, so we use that in production and fall back
+     * to `Lax` for local dev (where both run on the same origin).
+     */
     res.cookie(ADMIN_COOKIE, token, {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
       secure: env.NODE_ENV === 'production',
       maxAge: SESSION_TTL_MS,
       path: '/',
@@ -66,7 +73,11 @@ authRouter.post('/logout', async (req, res, next) => {
   try {
     const token = getCookie(req, ADMIN_COOKIE)
     await destroySession(token)
-    res.clearCookie(ADMIN_COOKIE, { path: '/' })
+    res.clearCookie(ADMIN_COOKIE, {
+      path: '/',
+      sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
+      secure: env.NODE_ENV === 'production',
+    })
     res.status(204).end()
   } catch (err) {
     next(err)
