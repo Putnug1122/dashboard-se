@@ -18,6 +18,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx server/scripts/seed.ts",
+    "db:seed:admin": "tsx server/scripts/seed-admin.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

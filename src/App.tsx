@@ -4,16 +4,21 @@ import { Sidebar } from '@/components/sidebar'
 import { OverviewPage } from '@/components/overview-page'
 import { KecamatanPage } from '@/components/kecamatan-page'
 import { PetunjukPage } from '@/components/petunjuk-page'
+import { AdminLogin } from '@/components/admin-login'
+import { AdminPage } from '@/components/admin-page'
 import { Toaster } from '@/components/ui/sonner'
 import { loadFromServer, useStore } from '@/lib/store'
+import { loadCurrentAdmin } from '@/lib/admin'
 
-type View = 'overview' | `kec:${string}` | 'petunjuk'
+type View = 'overview' | `kec:${string}` | 'petunjuk' | 'admin' | 'admin/login'
 
 function parseHash(): View {
   if (typeof window === 'undefined') return 'overview'
   const h = window.location.hash.replace(/^#\/?/, '')
   if (!h || h === 'overview') return 'overview'
   if (h === 'petunjuk') return 'petunjuk'
+  if (h === 'admin') return 'admin'
+  if (h === 'admin/login' || h === 'admin/login/') return 'admin/login'
   if (h.startsWith('kec/')) return `kec:${decodeURIComponent(h.slice(4))}` as View
   return 'overview'
 }
@@ -24,6 +29,9 @@ export function App() {
   void logsKey
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [adminState, setAdminState] = useState<'checking' | 'in' | 'out' | 'login'>(
+    'checking',
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -43,6 +51,22 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    if (view !== 'admin' && view !== 'admin/login') return
+    let cancelled = false
+    loadCurrentAdmin()
+      .then((me) => {
+        if (cancelled) return
+        setAdminState(me ? 'in' : 'login')
+      })
+      .catch(() => {
+        if (!cancelled) setAdminState('login')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [view])
+
+  useEffect(() => {
     const onHash = () => setView(parseHash())
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -51,6 +75,8 @@ export function App() {
   const navigate = (v: View) => {
     if (v === 'overview') window.location.hash = '#/overview'
     else if (v === 'petunjuk') window.location.hash = '#/petunjuk'
+    else if (v === 'admin') window.location.hash = '#/admin'
+    else if (v === 'admin/login') window.location.hash = '#/admin/login'
     else window.location.hash = `#/kec/${encodeURIComponent(v.slice(4))}`
     setView(v)
   }
@@ -92,6 +118,30 @@ export function App() {
       <div className="bg-background text-foreground flex min-h-svh items-center justify-center text-sm text-muted-foreground">
         Memuat data…
       </div>
+    )
+  }
+
+  if (view === 'admin' || view === 'admin/login') {
+    if (view === 'admin/login' || adminState === 'login' || adminState === 'checking') {
+      if (adminState === 'checking' && view === 'admin') {
+        return (
+          <div className="bg-background text-foreground flex min-h-svh items-center justify-center text-sm text-muted-foreground">
+            Memeriksa sesi…
+          </div>
+        )
+      }
+      return (
+        <>
+          <AdminLogin onNavigate={navigate} />
+          <Toaster richColors position="top-right" />
+        </>
+      )
+    }
+    return (
+      <>
+        <AdminPage onNavigate={navigate} />
+        <Toaster richColors position="top-right" />
+      </>
     )
   }
 

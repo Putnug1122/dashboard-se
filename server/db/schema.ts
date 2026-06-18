@@ -7,6 +7,7 @@ import {
   primaryKey,
   uniqueIndex,
   smallint,
+  uuid,
 } from 'drizzle-orm/pg-core'
 
 /** Stable ppl id used by the frontend: `${kec}::${pplName}`. */
@@ -93,3 +94,29 @@ export type DailyLog = typeof dailyLogs.$inferSelect
 export type NewDailyLog = typeof dailyLogs.$inferInsert
 export type Settings = typeof settings.$inferSelect
 export type NewSettings = typeof settings.$inferInsert
+
+/** Admin user — owns the back-office. Logged in via email + password. */
+export const adminUsers = pgTable('admin_users', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  email: text('email').notNull().unique(),
+  name: text('name').notNull(),
+  passwordHash: text('password_hash').notNull(),
+  passwordSalt: text('password_salt').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** Long-lived session token (kept server-side so it can be revoked). */
+export const adminSessions = pgTable('admin_sessions', {
+  token: text('token').primaryKey(),
+  adminId: uuid('admin_id')
+    .notNull()
+    .references(() => adminUsers.id, { onDelete: 'cascade' }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export type AdminUser = typeof adminUsers.$inferSelect
+export type NewAdminUser = typeof adminUsers.$inferInsert
+export type AdminSession = typeof adminSessions.$inferSelect
+export type NewAdminSession = typeof adminSessions.$inferInsert

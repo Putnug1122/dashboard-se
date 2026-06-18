@@ -63,6 +63,18 @@ drizzle.config.ts
    The seeder upserts kecamatans / pmls / ppls and creates the singleton
    `settings` row. Existing `daily_logs` are never touched.
 
+5. **(Optional) Create the admin login** used by the back-office:
+
+   ```bash
+   ADMIN_EMAIL=admin@lebong.go.id \
+   ADMIN_PASSWORD='change-me-now' \
+   ADMIN_NAME='Admin Lebong' \
+     pnpm db:seed:admin
+   ```
+
+   Re-running the script rotates the password for the matching email. The
+   admin panel lives at `#/admin` (hidden from the sidebar — no nav button).
+
 5. **Start the dev environment** (Vite + API together):
 
    ```bash
@@ -88,6 +100,7 @@ drizzle.config.ts
 | `pnpm db:migrate`  | Apply pending migrations                                  |
 | `pnpm db:push`     | Push the schema directly (no migration file)             |
 | `pnpm db:seed`     | Idempotent seeder (kecamatan/pml/ppl from `seed.json`)   |
+| `pnpm db:seed:admin` | Create/rotate the admin login (`ADMIN_EMAIL`/`ADMIN_PASSWORD` env) |
 | `pnpm db:studio`   | Open Drizzle Studio                                      |
 
 ## API
@@ -101,6 +114,16 @@ drizzle.config.ts
 - `DELETE /api/seed/logs` — wipe all logs
 - `GET    /api/settings` — singleton settings (dailyPct, censusStart, censusEnd)
 - `PUT    /api/settings` — update one or more fields
+- `POST   /api/auth/login` — admin login (email + password) → sets `admin_token` HttpOnly cookie
+- `POST   /api/auth/logout` — clear the admin session
+- `GET    /api/auth/me` — current admin (401 if not signed in)
+- `GET    /api/admin/structure` — kecamatans + pmls (for admin form dropdowns)
+- `GET    /api/admin/stats` — top-level counts (userCount, target, realised)
+- `GET    /api/admin/users` — list PPLs (filter `?q=`, `?kec=`, `?pml=`)
+- `GET    /api/admin/users/:id` — single PPL
+- `POST   /api/admin/users` — create PPL `{kec, pml, name, target}`
+- `PUT    /api/admin/users/:id` — update / replace (transfers daily logs on rename)
+- `DELETE /api/admin/users/:id` — delete PPL and their daily logs
 
 ## Coolify deployment (Docker, subdomains)
 
