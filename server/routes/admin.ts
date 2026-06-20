@@ -1,9 +1,9 @@
-import { Router } from 'express'
-import { and, asc, eq, like, or, sql } from 'drizzle-orm'
-import { z } from 'zod'
-import { db } from '../db/client'
-import { dailyLogs, kecamatans, pmls, ppls, type Ppl } from '../db/schema'
-import { requireAuth } from '../middleware'
+import { Router } from "express"
+import { and, asc, eq, like, or, sql } from "drizzle-orm"
+import { z } from "zod"
+import { db } from "../db/client"
+import { dailyLogs, kecamatans, pmls, ppls, type Ppl } from "../db/schema"
+import { requireAuth } from "../middleware"
 
 export const adminRouter = Router()
 adminRouter.use(requireAuth)
@@ -36,16 +36,21 @@ const listQuerySchema = z.object({
 /*  Static structure (for the form's kecamatan & PML dropdowns)              */
 /* -------------------------------------------------------------------------- */
 
-adminRouter.get('/structure', async (_req, res, next) => {
+adminRouter.get("/structure", async (_req, res, next) => {
   try {
-    const k = await db
+    const k = await db.select().from(kecamatans).orderBy(asc(kecamatans.kec))
+    const p = await db
       .select()
-      .from(kecamatans)
-      .orderBy(asc(kecamatans.kec))
-    const p = await db.select().from(pmls).orderBy(asc(pmls.kec), asc(pmls.name))
+      .from(pmls)
+      .orderBy(asc(pmls.kec), asc(pmls.name))
     res.json({
       kecamatans: k.map((row) => ({ kec: row.kec, target: row.target })),
-      pmls: p.map((row) => ({ id: row.id, kec: row.kec, name: row.name, target: row.target })),
+      pmls: p.map((row) => ({
+        id: row.id,
+        kec: row.kec,
+        name: row.name,
+        target: row.target,
+      })),
     })
   } catch (err) {
     next(err)
@@ -56,7 +61,7 @@ adminRouter.get('/structure', async (_req, res, next) => {
 /*  List PPLs with their current realised total                                */
 /* -------------------------------------------------------------------------- */
 
-adminRouter.get('/users', async (req, res, next) => {
+adminRouter.get("/users", async (req, res, next) => {
   try {
     const parsed = listQuerySchema.safeParse(req.query)
     if (!parsed.success) {
@@ -68,7 +73,12 @@ adminRouter.get('/users', async (req, res, next) => {
     if (pml) conds.push(eq(ppls.pml, pml))
     if (q) {
       const term = `%${q.toLowerCase()}%`
-      conds.push(or(like(sql`lower(${ppls.name})`, term), like(sql`lower(${ppls.pml})`, term)))
+      conds.push(
+        or(
+          like(sql`lower(${ppls.name})`, term),
+          like(sql`lower(${ppls.pml})`, term)
+        )
+      )
     }
     const where = conds.length > 0 ? and(...conds) : undefined
 
@@ -102,7 +112,7 @@ adminRouter.get('/users', async (req, res, next) => {
         pct: r.target > 0 ? (Number(r.realised) || 0) / r.target : 0,
         createdAt: r.createdAt.toISOString(),
         updatedAt: r.updatedAt.toISOString(),
-      })),
+      }))
     )
   } catch (err) {
     next(err)
@@ -113,10 +123,10 @@ adminRouter.get('/users', async (req, res, next) => {
 /*  Single PPL                                                                 */
 /* -------------------------------------------------------------------------- */
 
-adminRouter.get('/users/:id', async (req, res, next) => {
+adminRouter.get("/users/:id", async (req, res, next) => {
   try {
     const [p] = await db.select().from(ppls).where(eq(ppls.id, req.params.id))
-    if (!p) return res.status(404).json({ error: 'PPL tidak ditemukan.' })
+    if (!p) return res.status(404).json({ error: "PPL tidak ditemukan." })
 
     const [agg] = await db
       .select({
@@ -137,13 +147,16 @@ adminRouter.get('/users/:id', async (req, res, next) => {
 /* -------------------------------------------------------------------------- */
 
 const createSchema = z.object({
-  kec: z.string().min(1, 'Kecamatan wajib diisi.'),
-  pml: z.string().min(1, 'PML wajib diisi.'),
-  name: z.string().trim().min(1, 'Nama wajib diisi.').max(200),
-  target: z.coerce.number().int('Target harus bilangan bulat.').min(0, 'Target minimal 0.'),
+  kec: z.string().min(1, "Kecamatan wajib diisi."),
+  pml: z.string().min(1, "PML wajib diisi."),
+  name: z.string().trim().min(1, "Nama wajib diisi.").max(200),
+  target: z.coerce
+    .number()
+    .int("Target harus bilangan bulat.")
+    .min(0, "Target minimal 0."),
 })
 
-adminRouter.post('/users', async (req, res, next) => {
+adminRouter.post("/users", async (req, res, next) => {
   try {
     const parsed = createSchema.safeParse(req.body)
     if (!parsed.success) {
@@ -170,10 +183,10 @@ adminRouter.post('/users', async (req, res, next) => {
       res.status(201).json(pplToDto(row, 0))
     } catch (e) {
       if (
-        typeof e === 'object' &&
+        typeof e === "object" &&
         e !== null &&
-        'code' in e &&
-        (e as { code?: string }).code === '23505'
+        "code" in e &&
+        (e as { code?: string }).code === "23505"
       ) {
         return res.status(409).json({
           error: `PPL "${name}" sudah ada di kecamatan "${kec}".`,
@@ -204,7 +217,7 @@ const updateSchema = z.object({
   target: z.coerce.number().int().min(0).optional(),
 })
 
-adminRouter.put('/users/:id', async (req, res, next) => {
+adminRouter.put("/users/:id", async (req, res, next) => {
   try {
     const parsed = updateSchema.safeParse(req.body)
     if (!parsed.success) {
@@ -212,14 +225,15 @@ adminRouter.put('/users/:id', async (req, res, next) => {
     }
     const updates = parsed.data
     if (Object.keys(updates).length === 0) {
-      return res.status(400).json({ error: 'Tidak ada perubahan.' })
+      return res.status(400).json({ error: "Tidak ada perubahan." })
     }
 
     const [existing] = await db
       .select()
       .from(ppls)
       .where(eq(ppls.id, req.params.id))
-    if (!existing) return res.status(404).json({ error: 'PPL tidak ditemukan.' })
+    if (!existing)
+      return res.status(404).json({ error: "PPL tidak ditemukan." })
 
     const newKec = updates.kec ?? existing.kec
     const newPml = updates.pml ?? existing.pml
@@ -234,9 +248,9 @@ adminRouter.put('/users/:id', async (req, res, next) => {
         .from(pmls)
         .where(and(eq(pmls.kec, newKec), eq(pmls.name, newPml)))
       if (!pmlRow) {
-        return res
-          .status(400)
-          .json({ error: `PML "${newPml}" tidak ditemukan di kecamatan "${newKec}".` })
+        return res.status(400).json({
+          error: `PML "${newPml}" tidak ditemukan di kecamatan "${newKec}".`,
+        })
       }
     }
 
@@ -296,13 +310,14 @@ adminRouter.put('/users/:id', async (req, res, next) => {
 /*  Delete PPL (cascades to their daily logs)                                  */
 /* -------------------------------------------------------------------------- */
 
-adminRouter.delete('/users/:id', async (req, res, next) => {
+adminRouter.delete("/users/:id", async (req, res, next) => {
   try {
     const [existing] = await db
       .select()
       .from(ppls)
       .where(eq(ppls.id, req.params.id))
-    if (!existing) return res.status(404).json({ error: 'PPL tidak ditemukan.' })
+    if (!existing)
+      return res.status(404).json({ error: "PPL tidak ditemukan." })
 
     let logsDeleted = 0
     await db.transaction(async (tx) => {
@@ -323,7 +338,7 @@ adminRouter.delete('/users/:id', async (req, res, next) => {
 /*  Top-level stats for the admin dashboard header                            */
 /* -------------------------------------------------------------------------- */
 
-adminRouter.get('/stats', async (_req, res, next) => {
+adminRouter.get("/stats", async (_req, res, next) => {
   try {
     const [agg] = await db
       .select({

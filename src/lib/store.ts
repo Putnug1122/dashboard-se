@@ -1,5 +1,5 @@
-import type { DailyLog, Kecamatan, PPL, Settings } from '@/types'
-import { CENSUS_END, CENSUS_START, DEFAULT_SETTINGS } from '@/types'
+import type { DailyLog, Kecamatan, PPL, Settings } from "@/types"
+import { CENSUS_END, CENSUS_START, DEFAULT_SETTINGS } from "@/types"
 
 export type StoreState = {
   settings: Settings
@@ -22,17 +22,17 @@ let loaded = false
 let inflight: Promise<void> | null = null
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const base = import.meta.env.VITE_API_BASE_URL ?? ''
-  const url = base ? base.replace(/\/$/, '') + path : path
+  const base = import.meta.env.VITE_API_BASE_URL ?? ""
+  const url = base ? base.replace(/\/$/, "") + path : path
   const res = await fetch(url, {
     ...init,
     headers: {
-      'content-type': 'application/json',
+      "content-type": "application/json",
       ...(init?.headers ?? {}),
     },
   })
   if (!res.ok) {
-    const body = await res.text().catch(() => '')
+    const body = await res.text().catch(() => "")
     throw new Error(`API ${path} failed (${res.status}): ${body}`)
   }
   if (res.status === 204) return undefined as T
@@ -70,8 +70,8 @@ export async function loadFromServer(): Promise<void> {
   if (inflight) return inflight
   inflight = (async () => {
     const [kecs, logs] = await Promise.all([
-      api<Kecamatan[]>('/api/seed'),
-      api<Array<Omit<DailyLog, 'key'>>>(`/api/seed/logs`),
+      api<Kecamatan[]>("/api/seed"),
+      api<Array<Omit<DailyLog, "key">>>(`/api/seed/logs`),
     ])
     kecamatansCache = kecs
     pplsCache = buildPpls(kecs)
@@ -112,7 +112,7 @@ export const store = {
     loaded = false
     await loadFromServer()
   },
-  async upsertLog(input: Omit<DailyLog, 'key'> & { key?: string }) {
+  async upsertLog(input: Omit<DailyLog, "key"> & { key?: string }) {
     const key = input.key ?? buildKey(input.kec, input.pplId, input.date)
     const optimistic: DailyLog = { ...input, key }
     const logs = state.logs.filter((l) => l.key !== key).concat(optimistic)
@@ -120,7 +120,7 @@ export const store = {
     emit()
     try {
       await api(`/api/seed/logs`, {
-        method: 'POST',
+        method: "POST",
         body: JSON.stringify({
           pplId: input.pplId,
           kec: input.kec,
@@ -159,7 +159,7 @@ export const store = {
     emit()
     try {
       await api(`/api/seed/logs`, {
-        method: 'POST',
+        method: "POST",
         body: JSON.stringify({
           pplId,
           kec: ppl.kec,
@@ -181,13 +181,15 @@ export const store = {
     try {
       await api(
         `/api/seed/logs/${encodeURIComponent(existing.pplId)}/${encodeURIComponent(existing.date)}`,
-        { method: 'DELETE' },
+        { method: "DELETE" }
       )
     } catch (err) {
       console.error(err)
     }
   },
-  async bulkSetLogs(entries: Array<{ pplId: string; date: string; amount: number }>) {
+  async bulkSetLogs(
+    entries: Array<{ pplId: string; date: string; amount: number }>
+  ) {
     const seed = this.getSeed()
     const pplMap = new Map(seed.ppls.map((p) => [p.id, p]))
     let logs = [...state.logs]
@@ -214,7 +216,7 @@ export const store = {
     emit()
     try {
       await api(`/api/seed/logs/bulk`, {
-        method: 'POST',
+        method: "POST",
         body: JSON.stringify({ entries }),
       })
     } catch (err) {
@@ -223,12 +225,12 @@ export const store = {
   },
 }
 
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from "react"
 
 export function useStore<T>(selector: (s: StoreState) => T): T {
   return useSyncExternalStore(
     (l) => store.subscribe(l),
     () => selector(store.getState()),
-    () => selector({ settings: DEFAULT_SETTINGS, logs: [] }),
+    () => selector({ settings: DEFAULT_SETTINGS, logs: [] })
   )
 }

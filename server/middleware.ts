@@ -1,6 +1,6 @@
-import type { NextFunction, Request, Response } from 'express'
-import { ADMIN_COOKIE, adminFromToken, getCookie } from './auth'
-import type { AdminUser } from './db/schema'
+import type { NextFunction, Request, Response } from "express"
+import { ADMIN_COOKIE, adminFromToken, getCookie } from "./auth"
+import type { AdminUser } from "./db/schema"
 
 export type AuthedRequest = Request & { admin?: AdminUser }
 
@@ -8,12 +8,12 @@ export type AuthedRequest = Request & { admin?: AdminUser }
 export async function requireAuth(
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> {
   const token = getCookie(req, ADMIN_COOKIE)
   const admin = await adminFromToken(token)
   if (!admin) {
-    res.status(401).json({ error: 'Belum masuk.' })
+    res.status(401).json({ error: "Belum masuk." })
     return
   }
   ;(req as AuthedRequest).admin = admin

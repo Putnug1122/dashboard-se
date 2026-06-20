@@ -11,10 +11,10 @@
  *   ADMIN_NAME='Admin Lebong' \
  *   pnpm db:seed:admin
  */
-import { eq } from 'drizzle-orm'
-import { db, pool } from '../db/client'
-import { adminUsers } from '../db/schema'
-import { hashPassword } from '../auth'
+import { eq } from "drizzle-orm"
+import { db, pool } from "../db/client"
+import { adminUsers } from "../db/schema"
+import { hashPassword } from "../auth"
 
 function required(name: string, fallback?: string): string {
   const v = process.env[name] ?? fallback
@@ -25,12 +25,14 @@ function required(name: string, fallback?: string): string {
 }
 
 async function run() {
-  const email = required('ADMIN_EMAIL', 'admin@lebong.go.id').trim().toLowerCase()
-  const password = required('ADMIN_PASSWORD')
-  const name = (process.env.ADMIN_NAME ?? 'Admin Lebong').trim() || 'Admin'
+  const email = required("ADMIN_EMAIL", "admin@lebong.go.id")
+    .trim()
+    .toLowerCase()
+  const password = required("ADMIN_PASSWORD")
+  const name = (process.env.ADMIN_NAME ?? "Admin Lebong").trim() || "Admin"
 
   if (password.length < 8) {
-    throw new Error('ADMIN_PASSWORD must be at least 8 characters.')
+    throw new Error("ADMIN_PASSWORD must be at least 8 characters.")
   }
 
   const { hash, salt } = hashPassword(password)
@@ -43,9 +45,16 @@ async function run() {
   if (existing) {
     await db
       .update(adminUsers)
-      .set({ name, passwordHash: hash, passwordSalt: salt, updatedAt: new Date() })
+      .set({
+        name,
+        passwordHash: hash,
+        passwordSalt: salt,
+        updatedAt: new Date(),
+      })
       .where(eq(adminUsers.id, existing.id))
-    console.log(`[seed-admin] rotated password for ${email} (id=${existing.id})`)
+    console.log(
+      `[seed-admin] rotated password for ${email} (id=${existing.id})`
+    )
   } else {
     const [inserted] = await db
       .insert(adminUsers)
@@ -55,14 +64,13 @@ async function run() {
   }
 }
 
-const isMain =
-  process.argv[1] && process.argv[1].endsWith('seed-admin.ts')
+const isMain = process.argv[1] && process.argv[1].endsWith("seed-admin.ts")
 if (isMain) {
   run()
     .then(() => pool.end())
     .then(() => process.exit(0))
     .catch((err) => {
-      console.error('[seed-admin] failed', err)
+      console.error("[seed-admin] failed", err)
       pool.end().finally(() => process.exit(1))
     })
 }

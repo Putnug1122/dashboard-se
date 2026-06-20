@@ -1,0 +1,1280 @@
+import { useMemo, useState } from "react"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Progress } from "@/components/progress"
+import { KpiCard } from "@/components/kpi-card"
+import { fmtNum, pct as fmtPct } from "@/lib/format"
+import pengawasPages from "@/data/data/raw/pengawas.json"
+import pencacahPages from "@/data/data/raw/pencacah.json"
+import progressData from "@/data/data/progress.json"
+import regionCsv from "@/data/17.csv?raw"
+import {
+  aggregateStatuses,
+  flattenPages,
+  normalizeStatus,
+  type RawUser,
+  type StatusKey,
+} from "@/lib/assignment-data"
+import { parseRegionCsv, type RegionName } from "@/lib/region-csv"
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart"
+import { Cell, Legend, Pie, PieChart, ResponsiveContainer } from "recharts"
+import {
+  Activity,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ClipboardList,
+  Search,
+  Users,
+} from "lucide-react"
+
+type RegionRow = {
+  regionCode: string
+  region: RegionName | undefined
+  total: number
+  byStatus: Record<StatusKey, number>
+}
+
+type PplRow = {
+  id: string
+  userId: string
+  name: string
+  email: string
+  pmlName: string
+  pmlEmail: string
+  total: number
+  byStatus: Record<StatusKey, number>
+  regions: RegionRow[]
+  kecamatanSet: string[]
+}
+
+type PmlRow = {
+  id: string
+  userId: string
+  name: string
+  email: string
+  total: number
+  byStatus: Record<StatusKey, number>
+  regions: RegionRow[]
+  kecamatanSet: string[]
+}
+
+const PAGE_SIZE = 15
+
+type Tab = "ppl" | "pml"
+
+export function ProgresFasihPage() {
+  const regionMap = useMemo(() => parseRegionCsv(regionCsv), [])
+
+  const pengawasList = useMemo(
+    () => flattenPages(pengawasPages as never) as RawUser[],
+    []
+  )
+  const pencacahList = useMemo(
+    () => flattenPages(pencacahPages as never) as RawUser[],
+    []
+  )
+
+  const names = useMemo(() => buildNames(progressData), [])
+
+  const pplGroups = useMemo(
+    () => buildPplGroups(pencacahList, names, regionMap),
+    [pencacahList, names, regionMap]
+  )
+
+  const pmlGroups = useMemo(
+    () => buildPmlGroups(pengawasList, names, regionMap),
+    [pengawasList, names, regionMap]
+  )
+
+  const [tab, setTab] = useState<Tab>("ppl")
+  const [status, setStatus] = useState<StatusKey | "all">("all")
+  const [kec, setKec] = useState<string>("all")
+  const [pml, setPml] = useState<string>("all")
+  const [query, setQuery] = useState("")
+  const [page, setPage] = useState(1)
+  const [expanded, setExpanded] = useState<Set<string>>(new Set())
+
+  const toggle = (id: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 className="font-heading text-2xl font-semibold tracking-tight">
+              Progres FASIH
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Status penugasan per petugas & lokasi —{" "}
+              <span className="tabular-nums">
+                {fmtNum(pplGroups.length)} PPL
+              </span>{" "}
+              di bawah{" "}
+              <span className="tabular-nums">
+                {fmtNum(pmlGroups.length)} PML
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <Tabs
+        value={tab}
+        onValueChange={(v: string) => {
+          setTab(v as Tab)
+          setPage(1)
+          setExpanded(new Set())
+        }}
+      >
+        <TabsList>
+          <TabsTrigger value="ppl">PPL (Pencacah)</TabsTrigger>
+          <TabsTrigger value="pml">PML (Pengawas)</TabsTrigger>
+        </TabsList>
+        <TabsContent value="ppl" className="space-y-4">
+          <PplTab
+            groups={pplGroups}
+            pmlOptions={pmlGroups.map((g) => g.name).sort()}
+            status={status}
+            onStatusChange={(v) => {
+              setStatus(v)
+              setPage(1)
+            }}
+            kec={kec}
+            onKecChange={(v) => {
+              setKec(v)
+              setPage(1)
+            }}
+            pml={pml}
+            onPmlChange={(v) => {
+              setPml(v)
+              setPage(1)
+            }}
+            query={query}
+            onQueryChange={(v) => {
+              setQuery(v)
+              setPage(1)
+            }}
+            page={page}
+            onPageChange={setPage}
+            expanded={expanded}
+            onToggle={toggle}
+          />
+        </TabsContent>
+        <TabsContent value="pml" className="space-y-4">
+          <PmlTab
+            groups={pmlGroups}
+            status={status}
+            onStatusChange={(v) => {
+              setStatus(v)
+              setPage(1)
+            }}
+            kec={kec}
+            onKecChange={(v) => {
+              setKec(v)
+              setPage(1)
+            }}
+            query={query}
+            onQueryChange={(v) => {
+              setQuery(v)
+              setPage(1)
+            }}
+            page={page}
+            onPageChange={setPage}
+            expanded={expanded}
+            onToggle={toggle}
+          />
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+}
+
+type FilterProps = {
+  status: StatusKey | "all"
+  onStatusChange: (v: StatusKey | "all") => void
+  kec: string
+  onKecChange: (v: string) => void
+  pml?: string
+  onPmlChange?: (v: string) => void
+  query: string
+  onQueryChange: (v: string) => void
+  page: number
+  onPageChange: (p: number) => void
+  expanded: Set<string>
+  onToggle: (id: string) => void
+}
+
+function PplTab({
+  groups,
+  pmlOptions,
+  pml,
+  onPmlChange,
+  ...fp
+}: Omit<FilterProps, "pml" | "onPmlChange"> & {
+  groups: PplRow[]
+  pmlOptions: string[]
+  pml: string
+  onPmlChange: (v: string) => void
+}) {
+  const kecOptions = useMemo(
+    () => Array.from(new Set(groups.flatMap((g) => g.kecamatanSet))).sort(),
+    [groups]
+  )
+
+  const filtered = useMemo(
+    () => filterPpl(groups, { ...fp, pml, query: fp.query }),
+    [groups, fp.status, fp.kec, pml, fp.query]
+  )
+
+  const paged = useMemo(() => paginate(filtered, fp.page), [filtered, fp.page])
+
+  return (
+    <TabShell
+      filtered={filtered}
+      paged={paged}
+      page={fp.page}
+      onPageChange={fp.onPageChange}
+      renderTable={(rows) => (
+        <PplTable
+          rows={rows as PplRow[]}
+          query={fp.query.trim().toLowerCase()}
+          expanded={fp.expanded}
+          onToggle={fp.onToggle}
+        />
+      )}
+      filters={
+        <PplFilterBar
+          {...fp}
+          pml={pml}
+          onPmlChange={onPmlChange}
+          kecOptions={kecOptions}
+          pmlOptions={pmlOptions}
+        />
+      }
+    />
+  )
+}
+
+function PmlTab({ groups, ...fp }: FilterProps & { groups: PmlRow[] }) {
+  const kecOptions = useMemo(
+    () => Array.from(new Set(groups.flatMap((g) => g.kecamatanSet))).sort(),
+    [groups]
+  )
+
+  const filtered = useMemo(
+    () => filterPml(groups, fp),
+    // fp is captured as the source of truth; we list the leaves we read
+    [groups, fp.status, fp.kec, fp.query]
+  )
+
+  const paged = useMemo(() => paginate(filtered, fp.page), [filtered, fp.page])
+
+  return (
+    <TabShell
+      filtered={filtered}
+      paged={paged}
+      page={fp.page}
+      onPageChange={fp.onPageChange}
+      renderTable={(rows) => (
+        <PmlTable
+          rows={rows as PmlRow[]}
+          query={fp.query.trim().toLowerCase()}
+          expanded={fp.expanded}
+          onToggle={fp.onToggle}
+        />
+      )}
+      filters={<PmlFilterBar {...fp} kecOptions={kecOptions} />}
+    />
+  )
+}
+
+function TabShell<
+  T extends { id: string; total: number; byStatus: Record<StatusKey, number> },
+>({
+  filtered,
+  paged,
+  page,
+  onPageChange,
+  renderTable,
+  filters,
+}: {
+  filtered: T[]
+  paged: T[]
+  page: number
+  onPageChange: (p: number) => void
+  renderTable: (rows: T[]) => React.ReactNode
+  filters: React.ReactNode
+}) {
+  const summary = useMemo(() => {
+    const acc = {
+      total: 0,
+      open: 0,
+      submitted: 0,
+      rejected: 0,
+      approved: 0,
+      draft: 0,
+      revoked: 0,
+    }
+    for (const r of filtered) {
+      acc.total += r.total
+      acc.open += r.byStatus.open
+      acc.submitted += r.byStatus.submitted
+      acc.rejected += r.byStatus.rejected
+      acc.approved += r.byStatus.approved
+      acc.draft += r.byStatus.draft
+      acc.revoked += r.byStatus.revoked
+    }
+    return acc
+  }, [filtered])
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard
+          title="Total Assignment"
+          value={fmtNum(summary.total)}
+          hint={`${fmtNum(filtered.length)} petugas terlihat`}
+          icon={<ClipboardList className="size-4" />}
+        />
+        <KpiCard
+          title="OPEN"
+          value={fmtNum(summary.open)}
+          hint={`${fmtPct(summary.total > 0 ? summary.open / summary.total : 0)} dari baris terlihat`}
+          tone="primary"
+          icon={<Activity className="size-4" />}
+        />
+        <KpiCard
+          title="SUBMITTED + APPROVED"
+          value={fmtNum(summary.submitted + summary.approved)}
+          hint={`${fmtNum(summary.approved)} approved · ${fmtNum(summary.submitted)} submitted`}
+          tone="success"
+          icon={<CheckCircle2 className="size-4" />}
+        />
+        <KpiCard
+          title="REJECTED + DRAFT"
+          value={fmtNum(summary.rejected + summary.draft)}
+          hint={`${fmtNum(summary.rejected)} rejected · ${fmtNum(summary.draft)} draft`}
+          tone="danger"
+          icon={<Users className="size-4" />}
+        />
+      </div>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex flex-col gap-3">
+            <div>
+              <CardTitle className="text-base">Filter Penugasan</CardTitle>
+              <CardDescription>
+                Saring berdasarkan status, kecamatan, PML, atau cari
+                nama/email/lokasi.
+              </CardDescription>
+            </div>
+            {filters}
+          </div>
+        </CardHeader>
+        <CardContent>
+          {renderTable(paged)}
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            totalRows={filtered.length}
+            onPageChange={onPageChange}
+          />
+        </CardContent>
+      </Card>
+
+      <SummaryCharts summary={summary} />
+    </>
+  )
+}
+
+function Pagination({
+  page,
+  totalPages,
+  totalRows,
+  onPageChange,
+}: {
+  page: number
+  totalPages: number
+  totalRows: number
+  onPageChange: (p: number) => void
+}) {
+  return (
+    <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+      <span className="text-muted-foreground">
+        Halaman{" "}
+        <span className="font-semibold text-foreground tabular-nums">
+          {page}
+        </span>{" "}
+        dari <span className="tabular-nums">{totalPages}</span> —{" "}
+        <span className="tabular-nums">{fmtNum(totalRows)}</span> baris
+      </span>
+      <div className="flex items-center gap-1">
+        <Button
+          variant="outline"
+          size="icon-sm"
+          onClick={() => onPageChange(page - 1)}
+          disabled={page <= 1}
+          aria-label="Halaman sebelumnya"
+        >
+          <ChevronLeft className="size-3.5" />
+        </Button>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          onClick={() => onPageChange(page + 1)}
+          disabled={page >= totalPages}
+          aria-label="Halaman berikutnya"
+        >
+          <ChevronRight className="size-3.5" />
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function paginate<T>(rows: T[], page: number): T[] {
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const safe = Math.min(Math.max(1, page), totalPages)
+  return rows.slice((safe - 1) * PAGE_SIZE, safe * PAGE_SIZE)
+}
+
+function filterPpl(
+  groups: PplRow[],
+  fp: { status: StatusKey | "all"; kec: string; pml: string; query: string }
+): PplRow[] {
+  const q = fp.query.trim().toLowerCase()
+  return groups.filter((g) => {
+    if (fp.kec !== "all" && !g.kecamatanSet.includes(fp.kec)) return false
+    if (fp.pml !== "all" && g.pmlName !== fp.pml) return false
+    if (fp.status !== "all" && !g.byStatus[fp.status]) return false
+    if (q) {
+      const hay = [
+        g.name,
+        g.email,
+        g.pmlName,
+        g.pmlEmail,
+        ...g.regions.map(
+          (r) =>
+            `${r.region?.nmkec ?? ""} ${r.region?.nmdesa ?? ""} ${r.region?.nmsls ?? ""} ${r.region?.nmsubsls ?? ""} ${r.regionCode}`
+        ),
+      ]
+      if (!hay.join(" ").toLowerCase().includes(q)) return false
+    }
+    return true
+  })
+}
+
+function filterPml(
+  groups: PmlRow[],
+  fp: { status: StatusKey | "all"; kec: string; query: string }
+): PmlRow[] {
+  const q = fp.query.trim().toLowerCase()
+  return groups.filter((g) => {
+    if (fp.kec !== "all" && !g.kecamatanSet.includes(fp.kec)) return false
+    if (fp.status !== "all" && !g.byStatus[fp.status]) return false
+    if (q) {
+      const hay = [
+        g.name,
+        g.email,
+        ...g.regions.map(
+          (r) =>
+            `${r.region?.nmkec ?? ""} ${r.region?.nmdesa ?? ""} ${r.region?.nmsls ?? ""} ${r.region?.nmsubsls ?? ""} ${r.regionCode}`
+        ),
+      ]
+      if (!hay.join(" ").toLowerCase().includes(q)) return false
+    }
+    return true
+  })
+}
+
+function PplFilterBar({
+  status,
+  onStatusChange,
+  kec,
+  onKecChange,
+  pml,
+  onPmlChange,
+  query,
+  onQueryChange,
+  kecOptions,
+  pmlOptions,
+}: {
+  status: StatusKey | "all"
+  onStatusChange: (v: StatusKey | "all") => void
+  kec: string
+  onKecChange: (v: string) => void
+  pml: string
+  onPmlChange: (v: string) => void
+  query: string
+  onQueryChange: (v: string) => void
+  kecOptions: string[]
+  pmlOptions: string[]
+}) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <SearchInput
+        value={query}
+        onChange={onQueryChange}
+        placeholder="Nama PPL, desa, SLS…"
+      />
+      <FilterSelect
+        label="Status"
+        value={status}
+        onChange={(v) => onStatusChange(v as StatusKey | "all")}
+        options={[
+          { value: "all", label: "Semua status" },
+          { value: "open", label: "OPEN" },
+          { value: "submitted", label: "SUBMITTED" },
+          { value: "rejected", label: "REJECTED" },
+          { value: "approved", label: "APPROVED" },
+          { value: "draft", label: "DRAFT" },
+        ]}
+      />
+      <FilterSelect
+        label="Kecamatan"
+        value={kec}
+        onChange={onKecChange}
+        options={[
+          { value: "all", label: "Semua kecamatan" },
+          ...kecOptions.map((k) => ({ value: k, label: k })),
+        ]}
+      />
+      <FilterSelect
+        label="PML"
+        value={pml}
+        onChange={onPmlChange}
+        options={[
+          { value: "all", label: "Semua PML" },
+          ...pmlOptions.map((p) => ({ value: p, label: p })),
+        ]}
+      />
+    </div>
+  )
+}
+
+function PmlFilterBar({
+  status,
+  onStatusChange,
+  kec,
+  onKecChange,
+  query,
+  onQueryChange,
+  kecOptions,
+}: {
+  status: StatusKey | "all"
+  onStatusChange: (v: StatusKey | "all") => void
+  kec: string
+  onKecChange: (v: string) => void
+  query: string
+  onQueryChange: (v: string) => void
+  kecOptions: string[]
+}) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <SearchInput
+        value={query}
+        onChange={onQueryChange}
+        placeholder="Nama PML, desa, SLS…"
+      />
+      <FilterSelect
+        label="Status"
+        value={status}
+        onChange={(v) => onStatusChange(v as StatusKey | "all")}
+        options={[
+          { value: "all", label: "Semua status" },
+          { value: "open", label: "OPEN" },
+          { value: "submitted", label: "SUBMITTED" },
+          { value: "rejected", label: "REJECTED" },
+          { value: "approved", label: "APPROVED" },
+          { value: "draft", label: "DRAFT" },
+        ]}
+      />
+      <FilterSelect
+        label="Kecamatan"
+        value={kec}
+        onChange={onKecChange}
+        options={[
+          { value: "all", label: "Semua kecamatan" },
+          ...kecOptions.map((k) => ({ value: k, label: k })),
+        ]}
+      />
+    </div>
+  )
+}
+
+function SearchInput({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string
+  onChange: (v: string) => void
+  placeholder: string
+}) {
+  return (
+    <div className="space-y-1.5 sm:col-span-2 lg:col-span-2">
+      <label className="text-xs font-medium">Cari</label>
+      <div className="relative">
+        <Search className="absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className="h-9 w-full pl-7"
+        />
+      </div>
+    </div>
+  )
+}
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  options: { value: string; label: string }[]
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-xs font-medium">{label}</label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger className="h-9 w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+
+function PplTable({
+  rows,
+  query,
+  expanded,
+  onToggle,
+}: {
+  rows: PplRow[]
+  query: string
+  expanded: Set<string>
+  onToggle: (id: string) => void
+}) {
+  if (rows.length === 0) {
+    return (
+      <div className="rounded-md border border-dashed px-3 py-10 text-center text-sm text-muted-foreground">
+        Tidak ada PPL yang cocok dengan filter saat ini.
+      </div>
+    )
+  }
+  return (
+    <div className="overflow-hidden rounded-md border">
+      <table className="w-full text-sm">
+        <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
+          <tr>
+            <th className="w-8" />
+            <th className="px-3 py-2 text-left font-medium">PPL</th>
+            <th className="px-3 py-2 text-left font-medium">PML</th>
+            <th className="px-3 py-2 text-left font-medium">Kecamatan</th>
+            <th className="px-3 py-2 text-right font-medium">Total</th>
+            <th className="px-3 py-2 text-right font-medium">OPEN</th>
+            <th className="px-3 py-2 text-right font-medium">SUB</th>
+            <th className="px-3 py-2 text-right font-medium">REJ</th>
+            <th className="px-3 py-2 text-right font-medium">APR</th>
+            <th className="px-3 py-2 text-right font-medium">DRF</th>
+            <th className="px-3 py-2 text-left font-medium">Progress</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((g) => (
+            <RoleTableRows
+              key={g.id}
+              name={g.name}
+              email={g.email}
+              metaName={g.pmlName}
+              metaFallback="—"
+              kecamatanSet={g.kecamatanSet}
+              total={g.total}
+              byStatus={g.byStatus}
+              regions={g.regions}
+              query={query}
+              expanded={expanded.has(g.id)}
+              onToggle={() => onToggle(g.id)}
+              matchCheck={(g, q) =>
+                g.name.toLowerCase().includes(q) ||
+                (g.pmlName ?? "").toLowerCase().includes(q) ||
+                g.kecamatanSet.some((k) => k.toLowerCase().includes(q))
+              }
+            />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function PmlTable({
+  rows,
+  query,
+  expanded,
+  onToggle,
+}: {
+  rows: PmlRow[]
+  query: string
+  expanded: Set<string>
+  onToggle: (id: string) => void
+}) {
+  if (rows.length === 0) {
+    return (
+      <div className="rounded-md border border-dashed px-3 py-10 text-center text-sm text-muted-foreground">
+        Tidak ada PML yang cocok dengan filter saat ini.
+      </div>
+    )
+  }
+  return (
+    <div className="overflow-hidden rounded-md border">
+      <table className="w-full text-sm">
+        <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
+          <tr>
+            <th className="w-8" />
+            <th className="px-3 py-2 text-left font-medium">PML</th>
+            <th className="px-3 py-2 text-left font-medium">Kecamatan</th>
+            <th className="px-3 py-2 text-right font-medium">Total</th>
+            <th className="px-3 py-2 text-right font-medium">OPEN</th>
+            <th className="px-3 py-2 text-right font-medium">SUB</th>
+            <th className="px-3 py-2 text-right font-medium">REJ</th>
+            <th className="px-3 py-2 text-right font-medium">APR</th>
+            <th className="px-3 py-2 text-right font-medium">DRF</th>
+            <th className="px-3 py-2 text-left font-medium">Progress</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((g) => (
+            <RoleTableRows
+              key={g.id}
+              name={g.name}
+              email={g.email}
+              metaName={undefined}
+              metaFallback="—"
+              kecamatanSet={g.kecamatanSet}
+              total={g.total}
+              byStatus={g.byStatus}
+              regions={g.regions}
+              query={query}
+              expanded={expanded.has(g.id)}
+              onToggle={() => onToggle(g.id)}
+              matchCheck={(g, q) => g.name.toLowerCase().includes(q)}
+              hideMetaCol
+            />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function RoleTableRows({
+  name,
+  email,
+  metaName,
+  metaFallback,
+  kecamatanSet,
+  total,
+  byStatus,
+  regions,
+  query,
+  expanded,
+  onToggle,
+  matchCheck,
+  hideMetaCol,
+}: {
+  name: string
+  email: string
+  metaName: string | undefined
+  metaFallback: string
+  kecamatanSet: string[]
+  total: number
+  byStatus: Record<StatusKey, number>
+  regions: RegionRow[]
+  query: string
+  expanded: boolean
+  onToggle: () => void
+  matchCheck: (
+    g: { name: string; pmlName?: string; kecamatanSet: string[] },
+    q: string
+  ) => boolean
+  hideMetaCol?: boolean
+}) {
+  const matched =
+    !!query && matchCheck({ name, pmlName: metaName, kecamatanSet }, query)
+  return (
+    <>
+      <tr
+        className={
+          matched
+            ? "border-t bg-amber-50/60 hover:bg-amber-50 dark:bg-amber-950/20 dark:hover:bg-amber-950/30"
+            : "border-t hover:bg-muted/30"
+        }
+      >
+        <td className="px-2 py-2 align-middle">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onToggle}
+            aria-label={expanded ? "Tutup detail" : "Buka detail"}
+            className="size-7"
+          >
+            {expanded ? (
+              <ChevronUp className="size-3.5" />
+            ) : (
+              <ChevronDown className="size-3.5" />
+            )}
+          </Button>
+        </td>
+        <td className="px-3 py-2">
+          <div className="font-medium">{name}</div>
+          <div className="truncate text-[11px] text-muted-foreground">
+            {email}
+          </div>
+        </td>
+        {hideMetaCol ? null : (
+          <td className="px-3 py-2 text-xs text-muted-foreground">
+            {metaName ?? metaFallback}
+          </td>
+        )}
+        <td className="px-3 py-2 text-xs text-muted-foreground">
+          {kecamatanSet.length > 0 ? (
+            <span>
+              {kecamatanSet.slice(0, 2).join(", ")}
+              {kecamatanSet.length > 2 ? (
+                <span className="text-muted-foreground/70">
+                  {" "}
+                  +{kecamatanSet.length - 2}
+                </span>
+              ) : null}
+            </span>
+          ) : (
+            "—"
+          )}
+        </td>
+        <td className="px-3 py-2 text-right font-semibold tabular-nums">
+          {fmtNum(total)}
+        </td>
+        <td className="px-3 py-2 text-right tabular-nums">
+          {fmtNum(byStatus.open)}
+        </td>
+        <td className="px-3 py-2 text-right tabular-nums">
+          {fmtNum(byStatus.submitted)}
+        </td>
+        <td className="px-3 py-2 text-right tabular-nums">
+          {fmtNum(byStatus.rejected)}
+        </td>
+        <td className="px-3 py-2 text-right tabular-nums">
+          {fmtNum(byStatus.approved)}
+        </td>
+        <td className="px-3 py-2 text-right tabular-nums">
+          {fmtNum(byStatus.draft)}
+        </td>
+        <td className="px-3 py-2">
+          <Progress
+            value={
+              total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
+            }
+            showLabel
+            className="min-w-28"
+          />
+        </td>
+      </tr>
+      {expanded ? (
+        <tr className="border-t bg-muted/30">
+          <td colSpan={hideMetaCol ? 10 : 11} className="px-3 py-3">
+            <RegionTable regions={regions} />
+          </td>
+        </tr>
+      ) : null}
+    </>
+  )
+}
+
+function RegionTable({ regions }: { regions: RegionRow[] }) {
+  if (regions.length === 0) {
+    return (
+      <div className="rounded-md border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
+        Tidak ada region assignment.
+      </div>
+    )
+  }
+  return (
+    <div className="rounded-md border bg-background">
+      <table className="w-full text-xs">
+        <thead className="bg-muted/40 text-[10px] text-muted-foreground uppercase">
+          <tr>
+            <th className="px-3 py-1.5 text-left font-medium">Kecamatan</th>
+            <th className="px-3 py-1.5 text-left font-medium">Desa</th>
+            <th className="px-3 py-1.5 text-left font-medium">SLS</th>
+            <th className="px-3 py-1.5 text-left font-medium">Sub-SLS</th>
+            <th className="px-3 py-1.5 text-left font-medium">Kode SLS</th>
+            <th className="px-3 py-1.5 text-right font-medium">Total</th>
+            <th className="px-3 py-1.5 text-right font-medium">OPEN</th>
+            <th className="px-3 py-1.5 text-right font-medium">SUB</th>
+            <th className="px-3 py-1.5 text-right font-medium">REJ</th>
+            <th className="px-3 py-1.5 text-right font-medium">APR</th>
+            <th className="px-3 py-1.5 text-right font-medium">DRF</th>
+            <th className="px-3 py-1.5 text-left font-medium">Progress</th>
+          </tr>
+        </thead>
+        <tbody>
+          {regions.map((r, i) => (
+            <tr key={r.regionCode + i} className="border-t hover:bg-muted/20">
+              <td className="px-3 py-1.5 text-muted-foreground">
+                {r.region?.nmkec ?? "—"}
+              </td>
+              <td className="px-3 py-1.5 text-muted-foreground">
+                {r.region?.nmdesa ?? "—"}
+              </td>
+              <td className="px-3 py-1.5 text-muted-foreground">
+                {r.region?.nmsls ?? "—"}
+              </td>
+              <td className="px-3 py-1.5 text-muted-foreground">
+                {r.region?.nmsubsls && r.region.nmsubsls !== r.region.nmsls
+                  ? r.region.nmsubsls
+                  : "—"}
+              </td>
+              <td className="px-3 py-1.5 text-muted-foreground tabular-nums">
+                {r.regionCode}
+              </td>
+              <td className="px-3 py-1.5 text-right font-semibold tabular-nums">
+                {fmtNum(r.total)}
+              </td>
+              <td className="px-3 py-1.5 text-right tabular-nums">
+                {fmtNum(r.byStatus.open)}
+              </td>
+              <td className="px-3 py-1.5 text-right tabular-nums">
+                {fmtNum(r.byStatus.submitted)}
+              </td>
+              <td className="px-3 py-1.5 text-right tabular-nums">
+                {fmtNum(r.byStatus.rejected)}
+              </td>
+              <td className="px-3 py-1.5 text-right tabular-nums">
+                {fmtNum(r.byStatus.approved)}
+              </td>
+              <td className="px-3 py-1.5 text-right tabular-nums">
+                {fmtNum(r.byStatus.draft)}
+              </td>
+              <td className="px-3 py-1.5">
+                <Progress
+                  value={
+                    r.total > 0
+                      ? (r.byStatus.approved + r.byStatus.submitted) / r.total
+                      : 0
+                  }
+                  showLabel
+                  className="min-w-24"
+                />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function SummaryCharts({
+  summary,
+}: {
+  summary: {
+    total: number
+    open: number
+    submitted: number
+    rejected: number
+    approved: number
+    draft: number
+  }
+}) {
+  const statusPie = useMemo(
+    () => [
+      {
+        name: "OPEN",
+        value: summary.open,
+        color: "oklch(0.685 0.169 237.323)",
+      },
+      {
+        name: "SUBMITTED",
+        value: summary.submitted,
+        color: "oklch(0.769 0.188 70.08)",
+      },
+      {
+        name: "REJECTED",
+        value: summary.rejected,
+        color: "oklch(0.645 0.246 16.439)",
+      },
+      {
+        name: "APPROVED",
+        value: summary.approved,
+        color: "oklch(0.696 0.17 162.48)",
+      },
+      { name: "DRAFT", value: summary.draft, color: "oklch(0.6 0.01 250)" },
+    ],
+    [summary]
+  )
+
+  const pieConfig: ChartConfig = {
+    OPEN: { label: "OPEN", color: "oklch(0.685 0.169 237.323)" },
+    SUBMITTED: { label: "SUBMITTED", color: "oklch(0.769 0.188 70.08)" },
+    APPROVED: { label: "APPROVED", color: "oklch(0.696 0.17 162.48)" },
+    REJECTED: { label: "REJECTED", color: "oklch(0.645 0.246 16.439)" },
+    DRAFT: { label: "DRAFT", color: "oklch(0.6 0.01 250)" },
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <Card>
+        <CardHeader className="pb-1">
+          <CardTitle className="text-base">Komposisi Status</CardTitle>
+          <CardDescription>
+            Persentase tiap status (filter aktif)
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {summary.total === 0 ? (
+            <div className="rounded-md border border-dashed px-3 py-10 text-center text-sm text-muted-foreground">
+              Tidak ada data.
+            </div>
+          ) : (
+            <ChartContainer config={pieConfig} className="mx-auto h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                  <Pie
+                    data={statusPie}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={50}
+                    outerRadius={90}
+                    strokeWidth={2}
+                  >
+                    {statusPie.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          )}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="pb-1">
+          <CardTitle className="text-base">Catatan</CardTitle>
+          <CardDescription>
+            Total assignment adalah jumlah baris SLS unik
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
+            Data per petugas diambil dari masing-masing sumber (
+            <code className="rounded bg-muted px-1 py-0.5 text-xs">
+              pencacah.json
+            </code>{" "}
+            untuk PPL,{" "}
+            <code className="rounded bg-muted px-1 py-0.5 text-xs">
+              pengawas.json
+            </code>{" "}
+            untuk PML). Klik tombol panah pada baris petugas untuk membuka
+            rincian per SLS.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+type NameLookup = {
+  pplName: Map<string, string>
+  pmlName: Map<string, { name: string; email: string }>
+  pmlToPpl: Map<string, string>
+}
+
+function buildNames(progress: unknown): NameLookup {
+  const out: NameLookup = {
+    pplName: new Map(),
+    pmlName: new Map(),
+    pmlToPpl: new Map(),
+  }
+  const p = progress as {
+    pengawas: Array<{
+      userId: string
+      name: string
+      email: string
+      pencacah: Array<{ userId: string; name: string; email: string }>
+    }>
+    unmatched: {
+      pencacah: Array<{ userId: string; name?: string; email: string }>
+    }
+  }
+  for (const pml of p.pengawas) {
+    out.pmlName.set(pml.userId, { name: pml.name, email: pml.email })
+    for (const ppl of pml.pencacah) {
+      out.pplName.set(ppl.userId, ppl.name)
+      out.pmlToPpl.set(ppl.userId, pml.userId)
+    }
+  }
+  for (const u of p.unmatched.pencacah) {
+    if (u.name && !out.pplName.has(u.userId)) out.pplName.set(u.userId, u.name)
+  }
+  return out
+}
+
+function buildRegionsFor(
+  regions: {
+    regionCode: string
+    total: number
+    statusBreakdown: { status: string; count: number }[]
+  }[],
+  regionMap: Map<string, RegionName>
+): { regions: RegionRow[]; kecamatanSet: string[] } {
+  const out: RegionRow[] = []
+  const kecSet = new Set<string>()
+  for (const r of regions) {
+    const byStatus: Record<StatusKey, number> = {
+      open: 0,
+      submitted: 0,
+      rejected: 0,
+      approved: 0,
+      draft: 0,
+      revoked: 0,
+    }
+    for (const s of r.statusBreakdown) {
+      byStatus[normalizeStatus(s.status)] += s.count
+    }
+    const region = regionMap.get(r.regionCode)
+    if (region?.nmkec) kecSet.add(region.nmkec)
+    out.push({
+      regionCode: r.regionCode,
+      region,
+      total: r.total,
+      byStatus,
+    })
+  }
+  return {
+    regions: out,
+    kecamatanSet: Array.from(kecSet).sort(),
+  }
+}
+
+function buildPplGroups(
+  pencacahList: RawUser[],
+  names: NameLookup,
+  regionMap: Map<string, RegionName>
+): PplRow[] {
+  const out: PplRow[] = []
+  for (const ppl of pencacahList) {
+    const pmlId = names.pmlToPpl.get(ppl.userId)
+    const pmlInfo = pmlId ? names.pmlName.get(pmlId) : undefined
+    const realName = names.pplName.get(ppl.userId) ?? ppl.username
+    const { regions, kecamatanSet } = buildRegionsFor(
+      ppl.regionSummary,
+      regionMap
+    )
+    const byStatus: Record<StatusKey, number> = {
+      open: 0,
+      submitted: 0,
+      rejected: 0,
+      approved: 0,
+      draft: 0,
+      revoked: 0,
+    }
+    let total = 0
+    for (const r of regions) {
+      total += r.total
+      for (const k of Object.keys(byStatus) as StatusKey[]) {
+        byStatus[k] += r.byStatus[k]
+      }
+    }
+    out.push({
+      id: `ppl:${ppl.userId}`,
+      userId: ppl.userId,
+      name: realName,
+      email: ppl.email,
+      pmlName: pmlInfo?.name ?? "—",
+      pmlEmail: pmlInfo?.email ?? "",
+      total,
+      byStatus,
+      regions,
+      kecamatanSet,
+    })
+  }
+  return out
+}
+
+function buildPmlGroups(
+  pengawasList: RawUser[],
+  names: NameLookup,
+  regionMap: Map<string, RegionName>
+): PmlRow[] {
+  const out: PmlRow[] = []
+  for (const pml of pengawasList) {
+    if (pml.isPencacah) continue
+    const realName = names.pmlName.get(pml.userId)?.name ?? pml.username
+    const email = names.pmlName.get(pml.userId)?.email ?? pml.email
+    const { regions, kecamatanSet } = buildRegionsFor(
+      pml.regionSummary,
+      regionMap
+    )
+    out.push({
+      id: `pml:${pml.userId}`,
+      userId: pml.userId,
+      name: realName,
+      email,
+      total: pml.total,
+      byStatus: aggregateStatuses(pml.regionSummary),
+      regions,
+      kecamatanSet,
+    })
+  }
+  return out
+}

@@ -1,12 +1,12 @@
-import { store } from './store'
-import type { Kecamatan, PML, PPL } from '@/types'
-import { statusFor } from '@/types'
+import { store } from "./store"
+import type { Kecamatan, PML, PPL } from "@/types"
+import { statusFor } from "@/types"
 
 export type PplStats = {
   ppl: PPL
   realised: number
   pct: number
-  statusKey: ReturnType<typeof statusFor>['key']
+  statusKey: ReturnType<typeof statusFor>["key"]
   status: ReturnType<typeof statusFor>
 }
 
@@ -28,7 +28,10 @@ export type KecStats = {
   pmls: PmlStats[]
 }
 
-export function buildKecStats(kec: Kecamatan, logs: { pplId: string; amount: number }[]): KecStats {
+export function buildKecStats(
+  kec: Kecamatan,
+  logs: { pplId: string; amount: number }[]
+): KecStats {
   const logMap = new Map<string, number>()
   for (const l of logs) {
     logMap.set(l.pplId, (logMap.get(l.pplId) ?? 0) + l.amount)

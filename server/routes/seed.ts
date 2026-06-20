@@ -1,8 +1,8 @@
-import { Router } from 'express'
-import { eq, asc, inArray, and } from 'drizzle-orm'
-import { z } from 'zod'
-import { db } from '../db/client'
-import { kecamatans, pmls, ppls, type Ppl } from '../db/schema'
+import { Router } from "express"
+import { eq, asc, inArray, and } from "drizzle-orm"
+import { z } from "zod"
+import { db } from "../db/client"
+import { kecamatans, pmls, ppls, type Ppl } from "../db/schema"
 
 type SeedPpl = { name: string; target: number }
 type SeedPml = { name: string; target: number; ppls: SeedPpl[] }
@@ -11,9 +11,12 @@ type SeedKecamatan = { kec: string; target: number; pmls: SeedPml[] }
 export const seedRouter = Router()
 
 /** Build the same shape the frontend used to build from seed.json. */
-seedRouter.get('/', async (_req, res, next) => {
+seedRouter.get("/", async (_req, res, next) => {
   try {
-    const kecRows = await db.select().from(kecamatans).orderBy(asc(kecamatans.kec))
+    const kecRows = await db
+      .select()
+      .from(kecamatans)
+      .orderBy(asc(kecamatans.kec))
     const pmlRows = await db.select().from(pmls)
     const pplRows = await db.select().from(ppls)
 
@@ -62,18 +65,23 @@ const logQuerySchema = z.object({
   kec: z.string().optional(),
 })
 
-seedRouter.get('/logs', async (req, res, next) => {
+seedRouter.get("/logs", async (req, res, next) => {
   try {
     const parsed = logQuerySchema.safeParse(req.query)
-    if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() })
+    if (!parsed.success)
+      return res.status(400).json({ error: parsed.error.flatten() })
     const { pplId, date, kec } = parsed.data
-    const { dailyLogs } = await import('../db/schema')
+    const { dailyLogs } = await import("../db/schema")
     const conds = []
     if (pplId) conds.push(eq(dailyLogs.pplId, pplId))
     if (date) conds.push(eq(dailyLogs.date, date))
     if (kec) conds.push(eq(dailyLogs.kec, kec))
     const where = conds.length > 0 ? and(...conds) : undefined
-    const rows = await db.select().from(dailyLogs).where(where).orderBy(asc(dailyLogs.date))
+    const rows = await db
+      .select()
+      .from(dailyLogs)
+      .where(where)
+      .orderBy(asc(dailyLogs.date))
     res.json(rows)
   } catch (err) {
     next(err)
@@ -90,12 +98,13 @@ const upsertLogSchema = z.object({
   note: z.string().optional(),
 })
 
-seedRouter.post('/logs', async (req, res, next) => {
+seedRouter.post("/logs", async (req, res, next) => {
   try {
     const parsed = upsertLogSchema.safeParse(req.body)
-    if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() })
-    const { dailyLogs } = await import('../db/schema')
-    const { sql } = await import('drizzle-orm')
+    if (!parsed.success)
+      return res.status(400).json({ error: parsed.error.flatten() })
+    const { dailyLogs } = await import("../db/schema")
+    const { sql } = await import("drizzle-orm")
     const v = parsed.data
     if (v.amount === 0) {
       await db
@@ -131,17 +140,18 @@ const bulkSchema = z.object({
         pplId: z.string().min(1),
         date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         amount: z.number().int().min(0),
-      }),
+      })
     )
     .min(1),
 })
 
-seedRouter.post('/logs/bulk', async (req, res, next) => {
+seedRouter.post("/logs/bulk", async (req, res, next) => {
   try {
     const parsed = bulkSchema.safeParse(req.body)
-    if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() })
-    const { dailyLogs } = await import('../db/schema')
-    const { sql } = await import('drizzle-orm')
+    if (!parsed.success)
+      return res.status(400).json({ error: parsed.error.flatten() })
+    const { dailyLogs } = await import("../db/schema")
+    const { sql } = await import("drizzle-orm")
 
     const pplIds = Array.from(new Set(parsed.data.entries.map((e) => e.pplId)))
     const pplRows = pplIds.length
@@ -189,16 +199,16 @@ seedRouter.post('/logs/bulk', async (req, res, next) => {
   }
 })
 
-seedRouter.delete('/logs/:pplId/:date', async (req, res, next) => {
+seedRouter.delete("/logs/:pplId/:date", async (req, res, next) => {
   try {
-    const { dailyLogs } = await import('../db/schema')
+    const { dailyLogs } = await import("../db/schema")
     const r = await db
       .delete(dailyLogs)
       .where(
         and(
           eq(dailyLogs.pplId, req.params.pplId),
-          eq(dailyLogs.date, req.params.date),
-        ),
+          eq(dailyLogs.date, req.params.date)
+        )
       )
     res.json({ deleted: r.rowCount ?? 0 })
   } catch (err) {
@@ -206,9 +216,9 @@ seedRouter.delete('/logs/:pplId/:date', async (req, res, next) => {
   }
 })
 
-seedRouter.delete('/logs', async (_req, res, next) => {
+seedRouter.delete("/logs", async (_req, res, next) => {
   try {
-    const { sql } = await import('drizzle-orm')
+    const { sql } = await import("drizzle-orm")
     await db.execute(sql`truncate table daily_logs`)
     res.status(204).end()
   } catch (err) {

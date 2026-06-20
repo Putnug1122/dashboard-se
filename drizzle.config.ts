@@ -1,5 +1,5 @@
-import 'dotenv/config'
-import { defineConfig } from 'drizzle-kit'
+import "dotenv/config"
+import { defineConfig } from "drizzle-kit"
 
 /**
  * pg-connection-string v2.x treats sslmode=require as an alias for verify-full,
@@ -9,15 +9,15 @@ import { defineConfig } from 'drizzle-kit'
  */
 function buildUrl(): string {
   const raw = process.env.DATABASE_URL
-  if (!raw) throw new Error('DATABASE_URL is required')
+  if (!raw) throw new Error("DATABASE_URL is required")
   const wantVerify =
-    (process.env.DB_SSL_REJECT_UNAUTHORIZED ?? '').toLowerCase() === 'true'
+    (process.env.DB_SSL_REJECT_UNAUTHORIZED ?? "").toLowerCase() === "true"
   if (wantVerify) return raw
   try {
     const url = new URL(raw)
-    if (url.searchParams.get('sslmode')?.toLowerCase() === 'require') {
-      if (!url.searchParams.has('uselibpqcompat')) {
-        url.searchParams.set('uselibpqcompat', 'true')
+    if (url.searchParams.get("sslmode")?.toLowerCase() === "require") {
+      if (!url.searchParams.has("uselibpqcompat")) {
+        url.searchParams.set("uselibpqcompat", "true")
       }
     }
     return url.toString()
@@ -27,9 +27,9 @@ function buildUrl(): string {
 }
 
 export default defineConfig({
-  schema: './server/db/schema.ts',
-  out: './server/db/migrations',
-  dialect: 'postgresql',
+  schema: "./server/db/schema.ts",
+  out: "./server/db/migrations",
+  dialect: "postgresql",
   dbCredentials: {
     url: buildUrl(),
   },

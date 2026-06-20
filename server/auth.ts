@@ -1,45 +1,51 @@
-import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
-import { eq, lt } from 'drizzle-orm'
-import type { Request } from 'express'
-import { db } from './db/client'
-import { adminSessions, adminUsers, type AdminUser } from './db/schema'
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto"
+import { eq, lt } from "drizzle-orm"
+import type { Request } from "express"
+import { db } from "./db/client"
+import { adminSessions, adminUsers, type AdminUser } from "./db/schema"
 
 const SCRYPT_KEYLEN = 64
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000
-export const ADMIN_COOKIE = 'admin_token'
+export const ADMIN_COOKIE = "admin_token"
 
 /** Hash a plaintext password with a fresh random salt. */
 export function hashPassword(password: string): { hash: string; salt: string } {
-  const salt = randomBytes(16).toString('hex')
-  const hash = scryptSync(password, salt, SCRYPT_KEYLEN).toString('hex')
+  const salt = randomBytes(16).toString("hex")
+  const hash = scryptSync(password, salt, SCRYPT_KEYLEN).toString("hex")
   return { hash, salt }
 }
 
 /** Constant-time comparison so we don't leak timing info on bad logins. */
-export function verifyPassword(password: string, hash: string, salt: string): boolean {
+export function verifyPassword(
+  password: string,
+  hash: string,
+  salt: string
+): boolean {
   let candidate: Buffer
   try {
     candidate = scryptSync(password, salt, SCRYPT_KEYLEN)
   } catch {
     return false
   }
-  const stored = Buffer.from(hash, 'hex')
+  const stored = Buffer.from(hash, "hex")
   if (candidate.length !== stored.length) return false
   return timingSafeEqual(candidate, stored)
 }
 
 /** Issue a new session token and persist it. */
 export async function createSession(
-  adminId: string,
+  adminId: string
 ): Promise<{ token: string; expiresAt: Date }> {
-  const token = randomBytes(32).toString('hex')
+  const token = randomBytes(32).toString("hex")
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS)
   await db.insert(adminSessions).values({ token, adminId, expiresAt })
   return { token, expiresAt }
 }
 
 /** Look up the admin behind a token, or null if the session is invalid/expired. */
-export async function adminFromToken(token: string | undefined): Promise<AdminUser | null> {
+export async function adminFromToken(
+  token: string | undefined
+): Promise<AdminUser | null> {
   if (!token) return null
   const [session] = await db
     .select()
@@ -58,8 +64,8 @@ export async function adminFromToken(token: string | undefined): Promise<AdminUs
 function parseCookies(header: string | undefined): Record<string, string> {
   if (!header) return {}
   const out: Record<string, string> = {}
-  for (const part of header.split(';')) {
-    const eq = part.indexOf('=')
+  for (const part of header.split(";")) {
+    const eq = part.indexOf("=")
     if (eq < 0) continue
     const k = part.slice(0, eq).trim()
     const v = part.slice(eq + 1).trim()
@@ -87,12 +93,14 @@ export async function destroySession(token: string | undefined): Promise<void> {
 /** Drop every expired session row. Cheap maintenance; safe to ignore failures. */
 export async function purgeExpiredSessions(): Promise<void> {
   try {
-    await db.delete(adminSessions).where(lt(adminSessions.expiresAt, new Date()))
+    await db
+      .delete(adminSessions)
+      .where(lt(adminSessions.expiresAt, new Date()))
   } catch {
     /* best effort */
   }
 }
 
-export function publicAdmin(a: Pick<AdminUser, 'id' | 'email' | 'name'>) {
+export function publicAdmin(a: Pick<AdminUser, "id" | "email" | "name">) {
   return { id: a.id, email: a.email, name: a.name }
 }

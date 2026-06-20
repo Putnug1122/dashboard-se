@@ -11,23 +11,23 @@
  *
  * Run with: `pnpm db:seed`
  */
-import { readFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
-import { dirname, resolve } from 'node:path'
-import { db, pool } from '../db/client'
-import { kecamatans, pmls, ppls, settings } from '../db/schema'
-import { sql } from 'drizzle-orm'
-import type { Kecamatan as SeedKecamatan } from '../../src/types'
+import { readFile } from "node:fs/promises"
+import { fileURLToPath } from "node:url"
+import { dirname, resolve } from "node:path"
+import { db, pool } from "../db/client"
+import { kecamatans, pmls, ppls, settings } from "../db/schema"
+import { sql } from "drizzle-orm"
+import type { Kecamatan as SeedKecamatan } from "../../src/types"
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const SEED_PATH = resolve(__dirname, '../../src/data/seed.json')
+const SEED_PATH = resolve(__dirname, "../../src/data/seed.json")
 
 function nowExpr() {
   return sql`now()`
 }
 
 async function loadSeed(): Promise<SeedKecamatan[]> {
-  const raw = await readFile(SEED_PATH, 'utf-8')
+  const raw = await readFile(SEED_PATH, "utf-8")
   return JSON.parse(raw) as SeedKecamatan[]
 }
 
@@ -87,9 +87,9 @@ async function seedPpls(rows: SeedKecamatan[]) {
 async function ensureSettings() {
   const defaults = {
     id: 1 as const,
-    dailyPct: '0.015',
-    censusStart: '2026-06-15',
-    censusEnd: '2026-08-31',
+    dailyPct: "0.015",
+    censusStart: "2026-06-15",
+    censusEnd: "2026-08-31",
   }
   await db
     .insert(settings)
@@ -106,21 +106,30 @@ export async function runSeed() {
   await seedPpls(seed)
   await ensureSettings()
 
-  const totalKec = await db.execute<{ count: string }>(sql`select count(*)::text as count from kecamatans`)
-  const totalPml = await db.execute<{ count: string }>(sql`select count(*)::text as count from pmls`)
-  const totalPpl = await db.execute<{ count: string }>(sql`select count(*)::text as count from ppls`)
+  const totalKec = await db.execute<{ count: string }>(
+    sql`select count(*)::text as count from kecamatans`
+  )
+  const totalPml = await db.execute<{ count: string }>(
+    sql`select count(*)::text as count from pmls`
+  )
+  const totalPpl = await db.execute<{ count: string }>(
+    sql`select count(*)::text as count from ppls`
+  )
 
-  console.log(`[seed] ok · kecamatans=${totalKec.rows[0]?.count} pmls=${totalPml.rows[0]?.count} ppls=${totalPpl.rows[0]?.count}`)
+  console.log(
+    `[seed] ok · kecamatans=${totalKec.rows[0]?.count} pmls=${totalPml.rows[0]?.count} ppls=${totalPpl.rows[0]?.count}`
+  )
 }
 
 const isMain =
-  process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))
+  process.argv[1] &&
+  resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))
 if (isMain) {
   runSeed()
     .then(() => pool.end())
     .then(() => process.exit(0))
     .catch((err) => {
-      console.error('[seed] failed', err)
+      console.error("[seed] failed", err)
       pool.end().finally(() => process.exit(1))
     })
 }

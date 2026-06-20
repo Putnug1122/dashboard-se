@@ -46,25 +46,25 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   dailyPct: 0.015,
-  censusStart: '2026-06-15',
-  censusEnd: '2026-08-31',
+  censusStart: "2026-06-15",
+  censusEnd: "2026-08-31",
 }
 
 /** Hardcoded daily target per PPL (1,5% of total target). */
 export const DAILY_TARGET_PCT = 0.015
 
 /** Hardcoded census window — only these dates are valid for daily inputs. */
-export const CENSUS_START = '2026-06-15'
-export const CENSUS_END = '2026-08-31'
+export const CENSUS_START = "2026-06-15"
+export const CENSUS_END = "2026-08-31"
 
 export function statusFor(pct: number): {
-  key: 'selesai' | 'hampir' | 'setengah' | 'berjalan' | 'belum'
+  key: "selesai" | "hampir" | "setengah" | "berjalan" | "belum"
   label: string
   emoji: string
 } {
-  if (pct >= 1) return { key: 'selesai', label: 'Selesai', emoji: '✅' }
-  if (pct >= 0.75) return { key: 'hampir', label: 'Hampir', emoji: '🔄' }
-  if (pct >= 0.5) return { key: 'setengah', label: 'Setengah', emoji: '🟡' }
-  if (pct > 0) return { key: 'berjalan', label: 'Berjalan', emoji: '🔵' }
-  return { key: 'belum', label: 'Belum', emoji: '⚪' }
+  if (pct >= 1) return { key: "selesai", label: "Selesai", emoji: "✅" }
+  if (pct >= 0.75) return { key: "hampir", label: "Hampir", emoji: "🔄" }
+  if (pct >= 0.5) return { key: "setengah", label: "Setengah", emoji: "🟡" }
+  if (pct > 0) return { key: "berjalan", label: "Berjalan", emoji: "🔵" }
+  return { key: "belum", label: "Belum", emoji: "⚪" }
 }

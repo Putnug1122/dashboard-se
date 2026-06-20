@@ -1,11 +1,15 @@
 "use client"
 
-import { useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-import { fmtDateLong } from '@/lib/format'
+import { useMemo, useState } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import { fmtDateLong } from "@/lib/format"
 
 type Props = {
   value: string | null
@@ -19,34 +23,34 @@ type Props = {
   /** Optional class for the trigger wrapper. */
   className?: string
   /** Alignment of the popover relative to the trigger. */
-  align?: 'start' | 'center' | 'end'
+  align?: "start" | "center" | "end"
 }
 
 const MONTHS_ID = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
 ]
 
-const DAYS_ID_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
+const DAYS_ID_SHORT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"]
 
 function parseISO(iso: string): Date {
-  return new Date(iso + 'T00:00:00')
+  return new Date(iso + "T00:00:00")
 }
 
 function toISO(d: Date): string {
   const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
+  const m = String(d.getMonth() + 1).padStart(2, "0")
+  const day = String(d.getDate()).padStart(2, "0")
   return `${y}-${m}-${day}`
 }
 
@@ -73,7 +77,7 @@ export function DatePickerCalendar({
   max,
   children,
   className,
-  align = 'start',
+  align = "start",
 }: Props) {
   const minDate = useMemo(() => parseISO(min), [min])
   const maxDate = useMemo(() => parseISO(max), [max])
@@ -99,7 +103,7 @@ export function DatePickerCalendar({
     const daysInMonth = new Date(
       viewMonth.getFullYear(),
       viewMonth.getMonth() + 1,
-      0,
+      0
     ).getDate()
     const cells: Array<{ date: Date | null; iso: string | null }> = []
     for (let i = 0; i < startWeekday; i++) cells.push({ date: null, iso: null })
@@ -191,7 +195,7 @@ export function DatePickerCalendar({
                   const m = Number(e.target.value)
                   setViewMonth(new Date(viewYear, m, 1))
                 }}
-                className="bg-background h-8 rounded-md border px-2 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="h-8 rounded-md border bg-background px-2 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {monthOptions.map((m) => (
                   <option key={m.value} value={m.value} disabled={m.disabled}>
@@ -207,7 +211,7 @@ export function DatePickerCalendar({
                   setViewYear(y)
                   setViewMonth(new Date(y, viewMonth.getMonth(), 1))
                 }}
-                className="bg-background h-8 rounded-md border px-2 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="h-8 rounded-md border bg-background px-2 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {yearOptions.map((y) => (
                   <option key={y} value={y}>
@@ -235,7 +239,7 @@ export function DatePickerCalendar({
             {DAYS_ID_SHORT.map((d) => (
               <div
                 key={d}
-                className="text-muted-foreground py-1 text-[11px] font-medium tracking-wide uppercase"
+                className="py-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase"
               >
                 {d}
               </div>
@@ -259,14 +263,17 @@ export function DatePickerCalendar({
                     setOpen(false)
                   }}
                   className={cn(
-                    'mx-auto flex size-9 items-center justify-center rounded-md text-sm transition-colors sm:size-10',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                    "mx-auto flex size-9 items-center justify-center rounded-md text-sm transition-colors sm:size-10",
+                    "focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
                     disabled
-                      ? 'text-muted-foreground/40 cursor-not-allowed line-through'
-                      : 'hover:bg-accent hover:text-accent-foreground cursor-pointer',
+                      ? "cursor-not-allowed text-muted-foreground/40 line-through"
+                      : "cursor-pointer hover:bg-accent hover:text-accent-foreground",
                     isSelected &&
-                      'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground font-semibold',
-                    !isSelected && isToday && !disabled && 'ring-1 ring-primary/40',
+                      "bg-primary font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground",
+                    !isSelected &&
+                      isToday &&
+                      !disabled &&
+                      "ring-1 ring-primary/40"
                   )}
                   aria-label={fmtDateLong(cell.iso)}
                   aria-pressed={isSelected}
@@ -277,7 +284,7 @@ export function DatePickerCalendar({
             })}
           </div>
 
-          <div className="text-muted-foreground flex items-center justify-between border-t pt-2 text-[11px]">
+          <div className="flex items-center justify-between border-t pt-2 text-[11px] text-muted-foreground">
             <span>
               Periode: {fmtDateLong(min)} – {fmtDateLong(max)}
             </span>
@@ -287,7 +294,7 @@ export function DatePickerCalendar({
                 onClick={() => {
                   setOpen(false)
                 }}
-                className="text-primary font-medium hover:underline"
+                className="font-medium text-primary hover:underline"
               >
                 Pilih
               </button>

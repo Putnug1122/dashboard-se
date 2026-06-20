@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import "dotenv/config"
 
 function required(name: string, fallback?: string): string {
   const v = process.env[name] ?? fallback
@@ -17,13 +17,13 @@ function required(name: string, fallback?: string): string {
  */
 function normalizeDatabaseUrl(raw: string): string {
   const wantVerify =
-    (process.env.DB_SSL_REJECT_UNAUTHORIZED ?? '').toLowerCase() === 'true'
+    (process.env.DB_SSL_REJECT_UNAUTHORIZED ?? "").toLowerCase() === "true"
   if (wantVerify) return raw
   try {
     const url = new URL(raw)
-    if (url.searchParams.get('sslmode')?.toLowerCase() === 'require') {
-      if (!url.searchParams.has('uselibpqcompat')) {
-        url.searchParams.set('uselibpqcompat', 'true')
+    if (url.searchParams.get("sslmode")?.toLowerCase() === "require") {
+      if (!url.searchParams.has("uselibpqcompat")) {
+        url.searchParams.set("uselibpqcompat", "true")
       }
       return url.toString()
     }
@@ -34,11 +34,11 @@ function normalizeDatabaseUrl(raw: string): string {
 }
 
 export const env = {
-  DATABASE_URL: normalizeDatabaseUrl(required('DATABASE_URL')),
+  DATABASE_URL: normalizeDatabaseUrl(required("DATABASE_URL")),
   PORT: Number(process.env.PORT ?? 4000),
-  NODE_ENV: process.env.NODE_ENV ?? 'development',
-  CORS_ORIGIN: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+  NODE_ENV: process.env.NODE_ENV ?? "development",
+  CORS_ORIGIN: process.env.CORS_ORIGIN ?? "http://localhost:5173",
   DB_SSL_REJECT_UNAUTHORIZED:
-    (process.env.DB_SSL_REJECT_UNAUTHORIZED ?? 'false').toLowerCase() === 'true',
+    (process.env.DB_SSL_REJECT_UNAUTHORIZED ?? "false").toLowerCase() ===
+    "true",
 }
-

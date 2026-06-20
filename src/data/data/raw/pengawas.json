@@ -1,0 +1,6522 @@
+[
+  {
+    "success": true,
+    "message": "Progress by responsibility retrieved",
+    "data": {
+      "content": [
+        {
+          "userId": "37c8a6e2-6f6d-493a-b3a8-f782f6d91ec7",
+          "username": "dutaikan2@gmail.com",
+          "email": "dutaikan2@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 1940,
+          "regionSummary": [
+            {
+              "regionCode": "1707021004000200",
+              "total": 203,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 203
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021007000101",
+              "total": 199,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 199
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021001000100",
+              "total": 181,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 172
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 7
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021001000300",
+              "total": 176,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 160
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 15
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021006000300",
+              "total": 151,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 117
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 23
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 11
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021003000300",
+              "total": 142,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 142
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021004000301",
+              "total": 123,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 123
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021007000301",
+              "total": 116,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 116
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021007000302",
+              "total": 109,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 109
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021007000102",
+              "total": 107,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 107
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021005000100",
+              "total": 88,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 88
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021005000300",
+              "total": 82,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 72
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 5
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 3
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021005000200",
+              "total": 78,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 78
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021004000302",
+              "total": 73,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 73
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021002000200",
+              "total": 53,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 40
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 13
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021002000100",
+              "total": 51,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 51
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021005100100",
+              "total": 2,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021001100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021003100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021004100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021004100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021006100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021007100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "bc2cc584-e958-4b34-ab1f-09c602acb7f6",
+          "username": "zekoze175@gmail.com",
+          "email": "zekoze175@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 2161,
+          "regionSummary": [
+            {
+              "regionCode": "1707021009000300",
+              "total": 220,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 178
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 30
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 3
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021008000100",
+              "total": 182,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 144
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 19
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 15
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021008000200",
+              "total": 156,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 128
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 22
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 5
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021009000100",
+              "total": 148,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 148
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021004000101",
+              "total": 138,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 137
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021009000200",
+              "total": 127,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 127
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021006000200",
+              "total": 122,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 122
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021006000100",
+              "total": 117,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 107
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 6
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021004000102",
+              "total": 116,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 95
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 7
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 7
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 5
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021003000100",
+              "total": 110,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 110
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021003000200",
+              "total": 108,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 108
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021001000201",
+              "total": 107,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 107
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021007000201",
+              "total": 106,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 106
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021008000301",
+              "total": 101,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 95
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021008000302",
+              "total": 93,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 77
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 9
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 2
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021007000202",
+              "total": 85,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 85
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021001000202",
+              "total": 82,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 82
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021002000300",
+              "total": 38,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 38
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021002100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021002100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021008100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021009100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707021009300100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "bdb77681-31d7-46c3-995d-aee37157e4e3",
+          "username": "gunawanbambang988@gmail.com",
+          "email": "gunawanbambang988@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 2098,
+          "regionSummary": [
+            {
+              "regionCode": "1707011003000300",
+              "total": 186,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 186
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011003000200",
+              "total": 183,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 183
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011004000100",
+              "total": 118,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 99
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 19
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011003000100",
+              "total": 106,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 106
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011006000100",
+              "total": 90,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 90
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011007000300",
+              "total": 89,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 89
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011008000300",
+              "total": 88,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 88
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011008000100",
+              "total": 80,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 80
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011001001000",
+              "total": 78,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 78
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011001000900",
+              "total": 75,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 75
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011007000100",
+              "total": 74,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 61
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 3
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011007000200",
+              "total": 71,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 71
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011002000200",
+              "total": 66,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 66
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011005000100",
+              "total": 62,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 40
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 15
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 7
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011006000300",
+              "total": 60,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 60
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011002000100",
+              "total": 59,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 59
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011005000300",
+              "total": 58,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 58
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011001000300",
+              "total": 56,
+              "statusBreakdown": [
+                {
+                  "status": "DRAFT",
+                  "count": 27
+                },
+                {
+                  "status": "OPEN",
+                  "count": 22
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 2
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011001000600",
+              "total": 55,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 32
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 16
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 6
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011002000300",
+              "total": 55,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 55
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011006000200",
+              "total": 52,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 52
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011004000200",
+              "total": 48,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 48
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011008000200",
+              "total": 46,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 46
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011001000800",
+              "total": 42,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 42
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011001000500",
+              "total": 34,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 19
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 11
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                },
+                {
+                  "status": "REVOKED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011005000200",
+              "total": 34,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 34
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011001000100",
+              "total": 33,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 33
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011001000700",
+              "total": 30,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 30
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011001000400",
+              "total": 27,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 27
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011001000200",
+              "total": 22,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 22
+                }
+              ]
+            },
+            {
+              "regionCode": "1707011004000300",
+              "total": 21,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 21
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "fd65a10f-72ba-47f3-a9a5-3b56670daa03",
+          "username": "edwardisk7@gmail.com",
+          "email": "edwardisk7@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 1618,
+          "regionSummary": [
+            {
+              "regionCode": "1707050013000100",
+              "total": 157,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 144
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 13
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050033000402",
+              "total": 146,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 108
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 25
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 13
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050031000300",
+              "total": 130,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 130
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050033000102",
+              "total": 129,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 129
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050033000301",
+              "total": 122,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 122
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050031000202",
+              "total": 121,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 121
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050033000201",
+              "total": 113,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 66
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 33
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 14
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050033000302",
+              "total": 113,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 113
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050033000502",
+              "total": 106,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 106
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050013000202",
+              "total": 87,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 87
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050033000401",
+              "total": 86,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 86
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050013000201",
+              "total": 85,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 85
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050033000202",
+              "total": 80,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 64
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 15
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050033000101",
+              "total": 72,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 72
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050031000201",
+              "total": 71,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 58
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 9
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "88e0d692-9d4a-4934-86b2-631847792229",
+          "username": "ivanifebrianti@gmail.com",
+          "email": "ivanifebrianti@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 1633,
+          "regionSummary": [
+            {
+              "regionCode": "1707050014000302",
+              "total": 145,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 145
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050014000101",
+              "total": 140,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 117
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 13
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 5
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 3
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050030000100",
+              "total": 139,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 138
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050014000102",
+              "total": 134,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 123
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 6
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 5
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050014000301",
+              "total": 124,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 124
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050030000200",
+              "total": 123,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 114
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 8
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050014000201",
+              "total": 115,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 115
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050043000201",
+              "total": 115,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 115
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050031000101",
+              "total": 111,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 86
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 15
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 6
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 3
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050014000202",
+              "total": 103,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 81
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 7
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 6
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050043000102",
+              "total": 101,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 83
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 12
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 3
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050043000101",
+              "total": 88,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 87
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050031000102",
+              "total": 78,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 78
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034000500",
+              "total": 66,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 66
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050043000202",
+              "total": 51,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 51
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "6f242c2e-4acc-461c-8ac2-7f6a3c664263",
+          "username": "raniketiga28@gmail.com",
+          "email": "raniketiga28@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 1527,
+          "regionSummary": [
+            {
+              "regionCode": "1707050032000200",
+              "total": 168,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 168
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050032000100",
+              "total": 148,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 105
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 18
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 9
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 8
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034000900",
+              "total": 133,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 109
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 11
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 7
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 3
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050035000100",
+              "total": 123,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 89
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 19
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 7
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 6
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050035000200",
+              "total": 123,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 123
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034000200",
+              "total": 99,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 97
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034000100",
+              "total": 89,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 89
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034000300",
+              "total": 86,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 50
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 19
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 11
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034000700",
+              "total": 86,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 86
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050035000300",
+              "total": 86,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 86
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034000600",
+              "total": 82,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 82
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034000400",
+              "total": 68,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 68
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034000800",
+              "total": 64,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 64
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034001300",
+              "total": 54,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 54
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034001100",
+              "total": 44,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 44
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034001000",
+              "total": 43,
+              "statusBreakdown": [
+                {
+                  "status": "DRAFT",
+                  "count": 16
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 15
+                },
+                {
+                  "status": "OPEN",
+                  "count": 10
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050034001200",
+              "total": 31,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 31
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "70f81cc8-62b0-43d9-8c45-961b3e3c7b1a",
+          "username": "adisaputralebong2@gmail.com",
+          "email": "adisaputralebong2@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 2087,
+          "regionSummary": [
+            {
+              "regionCode": "1707050036000301",
+              "total": 213,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 213
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050036000101",
+              "total": 182,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 167
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050036000200",
+              "total": 145,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 145
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050028000200",
+              "total": 143,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 143
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050029000100",
+              "total": 140,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 111
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 19
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 5
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 5
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050036000302",
+              "total": 122,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 63
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 44
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 13
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050029000602",
+              "total": 115,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 115
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050028000102",
+              "total": 109,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 70
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 30
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 9
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050028000101",
+              "total": 107,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 107
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050029000601",
+              "total": 103,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 103
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050028000300",
+              "total": 93,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 93
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050029000400",
+              "total": 93,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 93
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050029000300",
+              "total": 87,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 87
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050036000102",
+              "total": 87,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 87
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050029000500",
+              "total": 83,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 57
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 13
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 9
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050029000200",
+              "total": 69,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 35
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 17
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 11
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 4
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050033000501",
+              "total": 67,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 67
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050036000303",
+              "total": 65,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 65
+                }
+              ]
+            },
+            {
+              "regionCode": "1707050029000700",
+              "total": 64,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 64
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "cb3b75fb-2464-45b5-958e-8fedfa6298c6",
+          "username": "edylebong6@gmail.com",
+          "email": "edylebong6@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 2006,
+          "regionSummary": [
+            {
+              "regionCode": "1707030005000300",
+              "total": 165,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 165
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030004000200",
+              "total": 163,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 144
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 13
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030004000100",
+              "total": 137,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 137
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030003000100",
+              "total": 133,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 124
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 6
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030005000200",
+              "total": 130,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 130
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030001000300",
+              "total": 128,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 108
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 13
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                },
+                {
+                  "status": "REVOKED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030001000200",
+              "total": 126,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 126
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030001000100",
+              "total": 108,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 108
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030004000302",
+              "total": 103,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 103
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030016000100",
+              "total": 101,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 79
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 15
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 5
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030005000100",
+              "total": 93,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 73
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 13
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 6
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030001000400",
+              "total": 91,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 91
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030015000300",
+              "total": 90,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 90
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030004000301",
+              "total": 82,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 82
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030003000300",
+              "total": 74,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 74
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030016000200",
+              "total": 63,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 63
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030003000200",
+              "total": 61,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 61
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030015000100",
+              "total": 61,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 61
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030015000200",
+              "total": 53,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 53
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030016000300",
+              "total": 42,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 42
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030001100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030015100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "f1242191-6b95-4eaa-9cc1-e2de90f15df0",
+          "username": "zantowiprayuda29031996@gmail.com",
+          "email": "zantowiprayuda29031996@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 1684,
+          "regionSummary": [
+            {
+              "regionCode": "1707010001000100",
+              "total": 127,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 99
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 17
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 7
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010002000500",
+              "total": 124,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 124
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010011000100",
+              "total": 122,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 122
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010009000200",
+              "total": 107,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 86
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 11
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 7
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010001000200",
+              "total": 102,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 102
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010001000300",
+              "total": 102,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 102
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010002000100",
+              "total": 96,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 96
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010009000300",
+              "total": 89,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 89
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010002000200",
+              "total": 76,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 76
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010002000600",
+              "total": 68,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 68
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010001000400",
+              "total": 65,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 65
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010002000400",
+              "total": 64,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 64
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010002000300",
+              "total": 62,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 48
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 8
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010012000300",
+              "total": 61,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 61
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010009000100",
+              "total": 58,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 58
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010003000100",
+              "total": 56,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 56
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010003000200",
+              "total": 56,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 56
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010012000100",
+              "total": 56,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 35
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 14
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 7
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010003000300",
+              "total": 55,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 55
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010009000400",
+              "total": 52,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 52
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010012000200",
+              "total": 44,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 44
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010011000200",
+              "total": 34,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 34
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010011000300",
+              "total": 7,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 7
+                }
+              ]
+            },
+            {
+              "regionCode": "1707010009200100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "d1febd69-e8af-4455-867f-2809de6a8532",
+          "username": "dgghermansyah@gmail.com",
+          "email": "dgghermansyah@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 2850,
+          "regionSummary": [
+            {
+              "regionCode": "1707020026000200",
+              "total": 188,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 186
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013000900",
+              "total": 183,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 172
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 9
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020014000500",
+              "total": 167,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 151
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 16
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020016000700",
+              "total": 149,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 149
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020027000300",
+              "total": 143,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 126
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 14
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020014000200",
+              "total": 131,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 131
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020010000200",
+              "total": 129,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 129
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020027000100",
+              "total": 126,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 126
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020026000101",
+              "total": 124,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 106
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 16
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020010000100",
+              "total": 119,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 101
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 14
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                },
+                {
+                  "status": "REVOKED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013000400",
+              "total": 113,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 113
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020027000200",
+              "total": 102,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 102
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013000700",
+              "total": 100,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 100
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020016000200",
+              "total": 99,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 81
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 12
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020015000300",
+              "total": 98,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 98
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020010000300",
+              "total": 93,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 93
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020015000100",
+              "total": 81,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 62
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 17
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020017000300",
+              "total": 80,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 80
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013000300",
+              "total": 76,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 76
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020015000200",
+              "total": 76,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 76
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013001000",
+              "total": 75,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 75
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020017000200",
+              "total": 71,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 71
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020014000400",
+              "total": 66,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 66
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013000500",
+              "total": 61,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 48
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 10
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020026000102",
+              "total": 50,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 50
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020016000300",
+              "total": 41,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 41
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020016000500",
+              "total": 38,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 38
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020017000500",
+              "total": 37,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 37
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020016000600",
+              "total": 33,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 33
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020015100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "totalElements": 20,
+      "page": 0,
+      "size": 10,
+      "last": false
+    }
+  },
+  {
+    "success": true,
+    "message": "Progress by responsibility retrieved",
+    "data": {
+      "content": [
+        {
+          "userId": "f103c32a-07c7-403f-8a79-5ac1f8b22b87",
+          "username": "julianpesi59@gmail.com",
+          "email": "julianpesi59@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 2849,
+          "regionSummary": [
+            {
+              "regionCode": "1707020012000100",
+              "total": 188,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 181
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020011000100",
+              "total": 169,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 169
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013000100",
+              "total": 165,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 129
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 18
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 8
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                },
+                {
+                  "status": "SUBMITTED RESPONDENT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020014000601",
+              "total": 154,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 137
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 12
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 4
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020017000400",
+              "total": 152,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 152
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020011000201",
+              "total": 135,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 135
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020026000300",
+              "total": 132,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 132
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020014000101",
+              "total": 128,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 128
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020014000602",
+              "total": 122,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 121
+                },
+                {
+                  "status": "SUBMITTED RESPONDENT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020017000100",
+              "total": 120,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 83
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 20
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 14
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013001100",
+              "total": 114,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 95
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 7
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 5
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 4
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                },
+                {
+                  "status": "SUBMITTED RESPONDENT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020012000300",
+              "total": 113,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 113
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020016000800",
+              "total": 112,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 98
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 14
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020011000202",
+              "total": 102,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 102
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020014000102",
+              "total": 99,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 99
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020014000603",
+              "total": 95,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 95
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020012000201",
+              "total": 92,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 86
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020014000300",
+              "total": 84,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 84
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020012000202",
+              "total": 81,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 81
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013000200",
+              "total": 80,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 79
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020017000700",
+              "total": 62,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 62
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013000600",
+              "total": 61,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 61
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013000800",
+              "total": 58,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 58
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020013001200",
+              "total": 50,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 50
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020016000100",
+              "total": 50,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 49
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020017000600",
+              "total": 43,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 43
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020016000400",
+              "total": 40,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 33
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 5
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020011000300",
+              "total": 21,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 21
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020014000700",
+              "total": 16,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 16
+                }
+              ]
+            },
+            {
+              "regionCode": "1707020012100100",
+              "total": 11,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 11
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "ee74f839-18b1-4498-afea-f5c2f1f2dbfb",
+          "username": "zaalin985@gmail.com",
+          "email": "zaalin985@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 3112,
+          "regionSummary": [
+            {
+              "regionCode": "1707042005000300",
+              "total": 171,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 130
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 27
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 14
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042001001300",
+              "total": 164,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 164
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042002000100",
+              "total": 164,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 164
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042005000100",
+              "total": 140,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 108
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 32
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042005000200",
+              "total": 136,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 135
+                },
+                {
+                  "status": "SUBMITTED RESPONDENT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042002000300",
+              "total": 128,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 128
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042008000200",
+              "total": 121,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 121
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042003000100",
+              "total": 116,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 86
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 23
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 7
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042008000300",
+              "total": 116,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 116
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042001001800",
+              "total": 114,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 114
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042003000300",
+              "total": 110,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 110
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042007000300",
+              "total": 109,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 109
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042007000200",
+              "total": 107,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 107
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042003000200",
+              "total": 106,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 106
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042002000400",
+              "total": 105,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 74
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 18
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 12
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042008000100",
+              "total": 102,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 102
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042006000200",
+              "total": 93,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 69
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 21
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042006000300",
+              "total": 93,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 93
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042004000200",
+              "total": 92,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 89
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 2
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042004000100",
+              "total": 91,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 81
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 10
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042008000400",
+              "total": 90,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 90
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042004000400",
+              "total": 88,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 88
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042001001600",
+              "total": 87,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 87
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042007000100",
+              "total": 82,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 82
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042001001400",
+              "total": 72,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 72
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042002000200",
+              "total": 70,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 31
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 22
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 17
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042006000100",
+              "total": 64,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 33
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 20
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042004000300",
+              "total": 61,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 61
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042001001500",
+              "total": 57,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 57
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042001001700",
+              "total": 52,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 50
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042004100100",
+              "total": 5,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 5
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042006100100",
+              "total": 2,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042002100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042003100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042007100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707042008100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "ec5ec946-62e1-42a8-b939-40c5beb9a378",
+          "username": "nestamarley136@gmail.com",
+          "email": "nestamarley136@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 2075,
+          "regionSummary": [
+            {
+              "regionCode": "1707030017000200",
+              "total": 168,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 168
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030002000300",
+              "total": 154,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 120
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 23
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 7
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030014000200",
+              "total": 153,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 152
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030002000100",
+              "total": 148,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 148
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030017000100",
+              "total": 142,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 116
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 11
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 10
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 4
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030013000100",
+              "total": 135,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 97
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 28
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 10
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030017000300",
+              "total": 135,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 135
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030013000200",
+              "total": 133,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 133
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030002000200",
+              "total": 127,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 127
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030014000400",
+              "total": 112,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 112
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030013000300",
+              "total": 95,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 95
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030014000100",
+              "total": 89,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 45
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 29
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 9
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030014000300",
+              "total": 69,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 69
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030006000100",
+              "total": 66,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 49
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 13
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 3
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030006000900",
+              "total": 58,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 58
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030006000200",
+              "total": 51,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 51
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030006000700",
+              "total": 47,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 47
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030006000800",
+              "total": 43,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 43
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030006000600",
+              "total": 39,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 39
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030006000300",
+              "total": 38,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 38
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030006000500",
+              "total": 37,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 37
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030006000400",
+              "total": 33,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 33
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030002100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030014100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707030014200200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "0d2c7db6-1844-4e17-88e5-550e18c5051d",
+          "username": "destrilestari9@gmail.com",
+          "email": "destrilestari9@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 1602,
+          "regionSummary": [
+            {
+              "regionCode": "1707031003000200",
+              "total": 189,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 189
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031005000300",
+              "total": 155,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 155
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031001000100",
+              "total": 150,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 132
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 8
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031009000300",
+              "total": 147,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 144
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031009000101",
+              "total": 133,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 107
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 21
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 3
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031001000300",
+              "total": 131,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 131
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031003000100",
+              "total": 125,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 95
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 12
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 10
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 7
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031003000400",
+              "total": 121,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 121
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031001000200",
+              "total": 105,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 104
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031008000200",
+              "total": 94,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 94
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031008000100",
+              "total": 92,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 69
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 20
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 2
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031009000102",
+              "total": 90,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 90
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031008000300",
+              "total": 57,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 57
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031003200200",
+              "total": 6,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031008100200",
+              "total": 3,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031001100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031001100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031003100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031008100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "418529db-03fc-4846-a2d7-268aa1e7c0d2",
+          "username": "pitergunawan87@gmail.com",
+          "email": "pitergunawan87@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 2020,
+          "regionSummary": [
+            {
+              "regionCode": "1707031005000100",
+              "total": 196,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 166
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 24
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 3
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031005000200",
+              "total": 186,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 186
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031002000100",
+              "total": 166,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 125
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 18
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 15
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 7
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031003000300",
+              "total": 158,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 157
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031006000100",
+              "total": 148,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 135
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 10
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031001000400",
+              "total": 132,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 90
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 17
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 15
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 10
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031006000300",
+              "total": 132,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 132
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031004000300",
+              "total": 131,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 131
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031006000200",
+              "total": 120,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 120
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031009000200",
+              "total": 118,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 109
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 8
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031002000300",
+              "total": 96,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 96
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031007000300",
+              "total": 91,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 91
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031007000100",
+              "total": 87,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 44
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 25
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 12
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "REVOKED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031002000200",
+              "total": 85,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 85
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031004000200",
+              "total": 76,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 76
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031007000200",
+              "total": 53,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 51
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031004000100",
+              "total": 25,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 25
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031002100100",
+              "total": 11,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 11
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031004100100",
+              "total": 3,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031002100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031004100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031005100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031005100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031007100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707031007200200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "898d5d64-a603-4001-8a28-91c8c9a86197",
+          "username": "roymurphy801@gmail.com",
+          "email": "roymurphy801@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 1994,
+          "regionSummary": [
+            {
+              "regionCode": "1707051004000100",
+              "total": 154,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 154
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051009000100",
+              "total": 154,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 154
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051001000200",
+              "total": 146,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 146
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051001000100",
+              "total": 138,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 138
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051004000300",
+              "total": 135,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 135
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051007000200",
+              "total": 130,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 130
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051004000200",
+              "total": 117,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 117
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051008000100",
+              "total": 113,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 106
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 6
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051002000100",
+              "total": 107,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 81
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 11
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 5
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051009000600",
+              "total": 105,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 104
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051002000200",
+              "total": 102,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 102
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051002000300",
+              "total": 94,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 69
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 16
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 7
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051009000500",
+              "total": 90,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 54
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 23
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 12
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051001000300",
+              "total": 88,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 48
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 19
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 15
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 3
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051009000300",
+              "total": 78,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 78
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051007000100",
+              "total": 67,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 57
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051009000400",
+              "total": 66,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 66
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051009000801",
+              "total": 57,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 32
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 15
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 7
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 2
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051007000300",
+              "total": 52,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 52
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051001100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "02fb68e7-e549-4c32-900d-43af60969e82",
+          "username": "sopanarian@gmail.com",
+          "email": "sopanarian@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 2146,
+          "regionSummary": [
+            {
+              "regionCode": "1707053005000300",
+              "total": 192,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 175
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 14
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053005000101",
+              "total": 159,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 159
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053005000200",
+              "total": 145,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 125
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 13
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 6
+                },
+                {
+                  "status": "SUBMITTED RESPONDENT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053005000102",
+              "total": 129,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 129
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053006000100",
+              "total": 126,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 126
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053004000100",
+              "total": 114,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 114
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053003000200",
+              "total": 107,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 89
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 6
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 5
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 4
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053004000200",
+              "total": 107,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 107
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053002000100",
+              "total": 95,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 77
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 13
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 5
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053002000200",
+              "total": 92,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 91
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053006000300",
+              "total": 92,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 92
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053001000100",
+              "total": 84,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 53
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 25
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 5
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053001000300",
+              "total": 81,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 81
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053001000200",
+              "total": 79,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 79
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053003000300",
+              "total": 79,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 79
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053006000200",
+              "total": 75,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 75
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053007000200",
+              "total": 66,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 66
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053003000100",
+              "total": 62,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 61
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053004000300",
+              "total": 62,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 62
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053002000300",
+              "total": 59,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 59
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053007000100",
+              "total": 47,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 47
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053008000100",
+              "total": 45,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 45
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053008000200",
+              "total": 29,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 29
+                }
+              ]
+            },
+            {
+              "regionCode": "1707053008000300",
+              "total": 20,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 20
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "e5e5ee91-1ed0-428d-9f55-79ac5748b6e6",
+          "username": "yosepdepati40@gmail.com",
+          "email": "yosepdepati40@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 1865,
+          "regionSummary": [
+            {
+              "regionCode": "1707051009000702",
+              "total": 168,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 168
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051009000701",
+              "total": 148,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 148
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051010000200",
+              "total": 144,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 144
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051010000100",
+              "total": 136,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 136
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051003000100",
+              "total": 126,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 99
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 15
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 5
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051008000200",
+              "total": 126,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 92
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 14
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 9
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 8
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051003000300",
+              "total": 113,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 113
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051010000300",
+              "total": 112,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 112
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051008000300",
+              "total": 106,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 87
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 13
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 5
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051003000200",
+              "total": 105,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 105
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051006000300",
+              "total": 85,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 85
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051009000200",
+              "total": 79,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 26
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 26
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 21
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 4
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051006000100",
+              "total": 77,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 77
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051005000100",
+              "total": 75,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 72
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 2
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051006000200",
+              "total": 70,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 70
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051005000200",
+              "total": 67,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 41
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 21
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 5
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051009000802",
+              "total": 61,
+              "statusBreakdown": [
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 32
+                },
+                {
+                  "status": "OPEN",
+                  "count": 20
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 5
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051005000300",
+              "total": 59,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 58
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051004100100",
+              "total": 7,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 7
+                }
+              ]
+            },
+            {
+              "regionCode": "1707051004100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "0466561f-90ff-46b7-98a3-0841deea5b16",
+          "username": "m3285535@gmail.com",
+          "email": "m3285535@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 2189,
+          "regionSummary": [
+            {
+              "regionCode": "1707052004000300",
+              "total": 225,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 200
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 13
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 10
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052005000200",
+              "total": 170,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 142
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 19
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 8
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052005000100",
+              "total": 169,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 169
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052004000200",
+              "total": 168,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 168
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052007000300",
+              "total": 112,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 112
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052003000300",
+              "total": 105,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 87
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 11
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 2
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052001000100",
+              "total": 104,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 104
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052005000301",
+              "total": 103,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 103
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052005000302",
+              "total": 92,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 92
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052001000200",
+              "total": 86,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 63
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 11
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 8
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 3
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052003000100",
+              "total": 86,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 86
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052007000200",
+              "total": 83,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 83
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052007000100",
+              "total": 82,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 82
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052002000300",
+              "total": 78,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 46
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 22
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 7
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052006000200",
+              "total": 74,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 74
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052001000300",
+              "total": 68,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 68
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052006000300",
+              "total": 68,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 68
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052006000100",
+              "total": 67,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 48
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 14
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 3
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052002000100",
+              "total": 66,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 66
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052003000200",
+              "total": 63,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 63
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052002000200",
+              "total": 55,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 55
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052004000100",
+              "total": 44,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 44
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052001100200",
+              "total": 2,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052005100200",
+              "total": 2,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052005200400",
+              "total": 2,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052001100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052002100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052003100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052003100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052003100300",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052003100400",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052004100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052004100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052005100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052005100300",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052006100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052006100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052007100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052007100200",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707052007100300",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "userId": "89c07e0d-355f-4cd2-b4e8-8faad1c1b9ff",
+          "username": "robetimlebong@gmail.com",
+          "email": "robetimlebong@gmail.com",
+          "roleName": "Pengawas",
+          "isPencacah": false,
+          "roleSequence": 7,
+          "total": 1966,
+          "regionSummary": [
+            {
+              "regionCode": "1707040002000200",
+              "total": 164,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 163
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040008000101",
+              "total": 149,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 149
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040001000300",
+              "total": 135,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 135
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040008000300",
+              "total": 135,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 135
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040008000200",
+              "total": 134,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 134
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040002000301",
+              "total": 128,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 81
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 32
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 9
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040008000102",
+              "total": 122,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 122
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040007000302",
+              "total": 113,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 113
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040007000100",
+              "total": 106,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 106
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040002000302",
+              "total": 103,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 102
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040006000401",
+              "total": 96,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 96
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040007000301",
+              "total": 94,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 94
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040006000402",
+              "total": 92,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 57
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 18
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 17
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040007000200",
+              "total": 83,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 83
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040005000300",
+              "total": 69,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 69
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040006000100",
+              "total": 68,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 47
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 18
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 2
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040006000200",
+              "total": 64,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 64
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040006000300",
+              "total": 60,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 36
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 18
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040005000100",
+              "total": 44,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 33
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 9
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040001100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040002000100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040002100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040005100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040006100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040007100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "regionCode": "1707040008100100",
+              "total": 1,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "totalElements": 20,
+      "page": 1,
+      "size": 10,
+      "last": true
+    }
+  }
+]

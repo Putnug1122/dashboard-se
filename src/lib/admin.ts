@@ -50,17 +50,17 @@ function emit() {
 }
 
 function apiBase(): string {
-  const base = import.meta.env.VITE_API_BASE_URL ?? ''
-  return base ? base.replace(/\/$/, '') : ''
+  const base = import.meta.env.VITE_API_BASE_URL ?? ""
+  return base ? base.replace(/\/$/, "") : ""
 }
 
 async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const url = apiBase() + path
   const res = await fetch(url, {
     ...init,
-    credentials: 'include',
+    credentials: "include",
     headers: {
-      'content-type': 'application/json',
+      "content-type": "application/json",
       ...(init?.headers ?? {}),
     },
   })
@@ -68,7 +68,7 @@ async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
     let message = `Permintaan gagal (${res.status})`
     try {
       const body = (await res.json()) as { error?: unknown }
-      if (typeof body?.error === 'string') message = body.error
+      if (typeof body?.error === "string") message = body.error
     } catch {
       /* ignore */
     }
@@ -97,7 +97,7 @@ export async function loadCurrentAdmin(): Promise<AdminUser | null> {
   if (meInflight) return meInflight
   meInflight = (async () => {
     try {
-      const r = await adminFetch<{ admin: AdminUser }>('/api/auth/me')
+      const r = await adminFetch<{ admin: AdminUser }>("/api/auth/me")
       currentAdmin = r.admin
       emit()
       return currentAdmin
@@ -111,9 +111,12 @@ export async function loadCurrentAdmin(): Promise<AdminUser | null> {
   return meInflight
 }
 
-export async function adminLogin(email: string, password: string): Promise<AdminUser> {
-  const r = await adminFetch<{ admin: AdminUser }>('/api/auth/login', {
-    method: 'POST',
+export async function adminLogin(
+  email: string,
+  password: string
+): Promise<AdminUser> {
+  const r = await adminFetch<{ admin: AdminUser }>("/api/auth/login", {
+    method: "POST",
     body: JSON.stringify({ email, password }),
   })
   currentAdmin = r.admin
@@ -123,7 +126,7 @@ export async function adminLogin(email: string, password: string): Promise<Admin
 
 export async function adminLogout(): Promise<void> {
   try {
-    await adminFetch<void>('/api/auth/logout', { method: 'POST' })
+    await adminFetch<void>("/api/auth/logout", { method: "POST" })
   } catch {
     /* ignore */
   }
@@ -131,40 +134,45 @@ export async function adminLogout(): Promise<void> {
   emit()
 }
 
-export function listUsers(filters: { q?: string; kec?: string; pml?: string } = {}) {
+export function listUsers(
+  filters: { q?: string; kec?: string; pml?: string } = {}
+) {
   const qs = new URLSearchParams()
-  if (filters.q) qs.set('q', filters.q)
-  if (filters.kec) qs.set('kec', filters.kec)
-  if (filters.pml) qs.set('pml', filters.pml)
-  const suffix = qs.toString() ? `?${qs.toString()}` : ''
+  if (filters.q) qs.set("q", filters.q)
+  if (filters.kec) qs.set("kec", filters.kec)
+  if (filters.pml) qs.set("pml", filters.pml)
+  const suffix = qs.toString() ? `?${qs.toString()}` : ""
   return adminFetch<AdminUserRow[]>(`/api/admin/users${suffix}`)
 }
 
 export function getStructure() {
-  return adminFetch<AdminStructure>('/api/admin/structure')
+  return adminFetch<AdminStructure>("/api/admin/structure")
 }
 
 export function getStats() {
-  return adminFetch<AdminStats>('/api/admin/stats')
+  return adminFetch<AdminStats>("/api/admin/stats")
 }
 
 export function createUser(input: AdminUserInput) {
-  return adminFetch<AdminUserRow>('/api/admin/users', {
-    method: 'POST',
+  return adminFetch<AdminUserRow>("/api/admin/users", {
+    method: "POST",
     body: JSON.stringify(input),
   })
 }
 
 export function updateUser(id: string, patch: AdminUserPatch) {
-  return adminFetch<AdminUserRow>(`/api/admin/users/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    body: JSON.stringify(patch),
-  })
+  return adminFetch<AdminUserRow>(
+    `/api/admin/users/${encodeURIComponent(id)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(patch),
+    }
+  )
 }
 
 export function deleteUser(id: string) {
   return adminFetch<{ id: string; logsDeleted: number }>(
     `/api/admin/users/${encodeURIComponent(id)}`,
-    { method: 'DELETE' },
+    { method: "DELETE" }
   )
 }

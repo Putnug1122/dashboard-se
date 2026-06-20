@@ -1,6 +1,6 @@
-import { Router } from 'express'
-import { z } from 'zod'
-import { env } from '../env'
+import { Router } from "express"
+import { z } from "zod"
+import { env } from "../env"
 import {
   ADMIN_COOKIE,
   adminFromToken,
@@ -9,10 +9,10 @@ import {
   getCookie,
   publicAdmin,
   verifyPassword,
-} from '../auth'
-import { db } from '../db/client'
-import { adminUsers } from '../db/schema'
-import { eq } from 'drizzle-orm'
+} from "../auth"
+import { db } from "../db/client"
+import { adminUsers } from "../db/schema"
+import { eq } from "drizzle-orm"
 
 export const authRouter = Router()
 
@@ -23,11 +23,13 @@ const loginSchema = z.object({
   password: z.string().min(1).max(200),
 })
 
-authRouter.post('/login', async (req, res, next) => {
+authRouter.post("/login", async (req, res, next) => {
   try {
     const parsed = loginSchema.safeParse(req.body)
     if (!parsed.success) {
-      return res.status(400).json({ error: 'Email atau kata sandi tidak valid.' })
+      return res
+        .status(400)
+        .json({ error: "Email atau kata sandi tidak valid." })
     }
     const { email, password } = parsed.data
 
@@ -39,7 +41,7 @@ authRouter.post('/login', async (req, res, next) => {
     // Same response shape for missing email vs wrong password so we don't leak
     // which addresses exist.
     const genericFail = () =>
-      res.status(401).json({ error: 'Email atau kata sandi salah.' })
+      res.status(401).json({ error: "Email atau kata sandi salah." })
 
     if (!admin) return genericFail()
     if (!verifyPassword(password, admin.passwordHash, admin.passwordSalt)) {
@@ -57,10 +59,10 @@ authRouter.post('/login', async (req, res, next) => {
      */
     res.cookie(ADMIN_COOKIE, token, {
       httpOnly: true,
-      sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
-      secure: env.NODE_ENV === 'production',
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
+      secure: env.NODE_ENV === "production",
       maxAge: SESSION_TTL_MS,
-      path: '/',
+      path: "/",
     })
 
     res.json({ admin: publicAdmin(admin), expiresAt: expiresAt.toISOString() })
@@ -69,14 +71,14 @@ authRouter.post('/login', async (req, res, next) => {
   }
 })
 
-authRouter.post('/logout', async (req, res, next) => {
+authRouter.post("/logout", async (req, res, next) => {
   try {
     const token = getCookie(req, ADMIN_COOKIE)
     await destroySession(token)
     res.clearCookie(ADMIN_COOKIE, {
-      path: '/',
-      sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
-      secure: env.NODE_ENV === 'production',
+      path: "/",
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
+      secure: env.NODE_ENV === "production",
     })
     res.status(204).end()
   } catch (err) {
@@ -84,11 +86,11 @@ authRouter.post('/logout', async (req, res, next) => {
   }
 })
 
-authRouter.get('/me', async (req, res, next) => {
+authRouter.get("/me", async (req, res, next) => {
   try {
     const token = getCookie(req, ADMIN_COOKIE)
     const admin = await adminFromToken(token)
-    if (!admin) return res.status(401).json({ error: 'Belum masuk.' })
+    if (!admin) return res.status(401).json({ error: "Belum masuk." })
     res.json({ admin: publicAdmin(admin) })
   } catch (err) {
     next(err)

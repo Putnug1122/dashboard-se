@@ -1,16 +1,16 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { toast } from 'sonner'
+import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { toast } from "sonner"
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
+} from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -18,14 +18,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
+} from "@/components/ui/dialog"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select"
 import {
   ArrowLeft,
   Loader2,
@@ -37,7 +37,7 @@ import {
   Trash2,
   UserMinus,
   Users,
-} from 'lucide-react'
+} from "lucide-react"
 import {
   adminLogout,
   createUser,
@@ -55,16 +55,16 @@ import {
   type AdminUserInput,
   type AdminUserPatch,
   type AdminUserRow,
-} from '@/lib/admin'
-import { fmtNum, pct as fmtPct } from '@/lib/format'
-import { StatusBadge } from '@/components/status-badge'
-import { Progress } from '@/components/progress'
-import { store } from '@/lib/store'
+} from "@/lib/admin"
+import { fmtNum, pct as fmtPct } from "@/lib/format"
+import { StatusBadge } from "@/components/status-badge"
+import { Progress } from "@/components/progress"
+import { store } from "@/lib/store"
 
-export type AdminView = 'admin' | 'admin/login'
+export type AdminView = "admin" | "admin/login"
 
 type Props = {
-  onNavigate: (v: 'overview' | 'petunjuk' | 'admin' | 'admin/login') => void
+  onNavigate: (v: "overview" | "petunjuk" | "admin" | "admin/login") => void
 }
 
 type FormState = {
@@ -74,7 +74,7 @@ type FormState = {
   target: string
 }
 
-const emptyForm: FormState = { kec: '', pml: '', name: '', target: '0' }
+const emptyForm: FormState = { kec: "", pml: "", name: "", target: "0" }
 
 export function AdminPage({ onNavigate }: Props) {
   const [admin, setAdmin] = useState<AdminUser | null>(() => getCurrentAdmin())
@@ -83,9 +83,9 @@ export function AdminPage({ onNavigate }: Props) {
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
-  const [q, setQ] = useState('')
-  const [filterKec, setFilterKec] = useState<string>('all')
-  const [filterPml, setFilterPml] = useState<string>('all')
+  const [q, setQ] = useState("")
+  const [filterKec, setFilterKec] = useState<string>("all")
+  const [filterPml, setFilterPml] = useState<string>("all")
 
   const [editing, setEditing] = useState<AdminUserRow | null>(null)
   const [creating, setCreating] = useState(false)
@@ -104,7 +104,9 @@ export function AdminPage({ onNavigate }: Props) {
       })
       .catch((err) => {
         if (cancelled) return
-        toast.error(err instanceof Error ? err.message : 'Gagal memuat data admin.')
+        toast.error(
+          err instanceof Error ? err.message : "Gagal memuat data admin."
+        )
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -122,7 +124,7 @@ export function AdminPage({ onNavigate }: Props) {
       setStats(s)
       await store.refresh()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Gagal memuat ulang.')
+      toast.error(err instanceof Error ? err.message : "Gagal memuat ulang.")
     } finally {
       setRefreshing(false)
     }
@@ -132,8 +134,8 @@ export function AdminPage({ onNavigate }: Props) {
     setLogoutPending(true)
     try {
       await adminLogout()
-      toast.success('Berhasil keluar.')
-      onNavigate('admin/login')
+      toast.success("Berhasil keluar.")
+      onNavigate("admin/login")
     } finally {
       setLogoutPending(false)
     }
@@ -143,8 +145,8 @@ export function AdminPage({ onNavigate }: Props) {
     if (!users) return []
     const term = q.trim().toLowerCase()
     return users.filter((u) => {
-      if (filterKec !== 'all' && u.kec !== filterKec) return false
-      if (filterPml !== 'all' && u.pml !== filterPml) return false
+      if (filterKec !== "all" && u.kec !== filterKec) return false
+      if (filterPml !== "all" && u.pml !== filterPml) return false
       if (!term) return true
       return (
         u.name.toLowerCase().includes(term) ||
@@ -154,11 +156,13 @@ export function AdminPage({ onNavigate }: Props) {
     })
   }, [users, q, filterKec, filterPml])
 
-  const onSaved = async (kind: 'create' | 'update', row: AdminUserRow) => {
-    if (kind === 'create') {
+  const onSaved = async (kind: "create" | "update", row: AdminUserRow) => {
+    if (kind === "create") {
       setUsers((prev) => (prev ? [row, ...prev] : [row]))
     } else {
-      setUsers((prev) => (prev ? prev.map((u) => (u.id === row.id ? row : u)) : prev))
+      setUsers((prev) =>
+        prev ? prev.map((u) => (u.id === row.id ? row : u)) : prev
+      )
     }
     await store.refresh()
     try {
@@ -182,7 +186,7 @@ export function AdminPage({ onNavigate }: Props) {
 
   if (loading) {
     return (
-      <div className="bg-background text-foreground flex min-h-svh items-center justify-center text-sm text-muted-foreground">
+      <div className="flex min-h-svh items-center justify-center bg-background text-sm text-foreground text-muted-foreground">
         <Loader2 className="mr-2 size-4 animate-spin" /> Memuat panel admin…
       </div>
     )
@@ -190,34 +194,36 @@ export function AdminPage({ onNavigate }: Props) {
 
   if (!admin) {
     return (
-      <div className="bg-background text-foreground flex min-h-svh items-center justify-center text-sm text-muted-foreground">
+      <div className="flex min-h-svh items-center justify-center bg-background text-sm text-foreground text-muted-foreground">
         Sesi tidak ditemukan.
       </div>
     )
   }
 
   return (
-    <div className="bg-background text-foreground min-h-svh">
-      <header className="bg-background sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b px-4 sm:px-6">
+    <div className="min-h-svh bg-background text-foreground">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b bg-background px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2">
-          <div className="bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-md">
+          <div className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <ShieldCheck className="size-4" />
           </div>
           <div className="min-w-0 leading-tight">
-            <div className="truncate text-sm font-semibold">Admin · SE 2026 Lebong</div>
-            <div className="text-muted-foreground truncate text-[11px]">
+            <div className="truncate text-sm font-semibold">
+              Admin · SE 2026 Lebong
+            </div>
+            <div className="truncate text-[11px] text-muted-foreground">
               Kelola data petugas (PPL)
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground hidden text-xs sm:inline">
+          <span className="hidden text-xs text-muted-foreground sm:inline">
             {admin.name} · {admin.email}
           </span>
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => onNavigate('overview')}
+            onClick={() => onNavigate("overview")}
             className="hidden sm:inline-flex"
           >
             <ArrowLeft className="mr-1.5 size-3.5" />
@@ -245,7 +251,7 @@ export function AdminPage({ onNavigate }: Props) {
             <h1 className="font-heading text-2xl font-semibold tracking-tight">
               Kelola Petugas
             </h1>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               Tambah, ubah, atau ganti petugas ketika ada PPL yang diganti di
               tengah periode sensus.
             </p>
@@ -290,8 +296,8 @@ export function AdminPage({ onNavigate }: Props) {
             value={fmtNum(stats?.realised ?? 0)}
             hint={
               stats && stats.target > 0
-                ? fmtPct(stats.realised / stats.target) + ' tercapai'
-                : '—'
+                ? fmtPct(stats.realised / stats.target) + " tercapai"
+                : "—"
             }
             tone="success"
           />
@@ -303,7 +309,7 @@ export function AdminPage({ onNavigate }: Props) {
                 const created = new Date(u.createdAt).getTime()
                 const updated = new Date(u.updatedAt).getTime()
                 return updated - created > 1000
-              }).length,
+              }).length
             )}
             hint="PPL yang pernah diperbarui"
             tone="warning"
@@ -314,9 +320,12 @@ export function AdminPage({ onNavigate }: Props) {
           <CardHeader className="pb-2">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <CardTitle className="text-base">Daftar Petugas (PPL)</CardTitle>
+                <CardTitle className="text-base">
+                  Daftar Petugas (PPL)
+                </CardTitle>
                 <CardDescription>
-                  Menampilkan {fmtNum(visible.length)} dari {fmtNum(users?.length ?? 0)} PPL.
+                  Menampilkan {fmtNum(visible.length)} dari{" "}
+                  {fmtNum(users?.length ?? 0)} PPL.
                 </CardDescription>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
@@ -348,7 +357,7 @@ export function AdminPage({ onNavigate }: Props) {
                   <SelectContent>
                     <SelectItem value="all">Semua PML</SelectItem>
                     {(structure?.pmls ?? [])
-                      .filter((p) => filterKec === 'all' || p.kec === filterKec)
+                      .filter((p) => filterKec === "all" || p.kec === filterKec)
                       .map((p) => (
                         <SelectItem key={p.id} value={p.name}>
                           {p.name} · {p.kec}
@@ -361,7 +370,7 @@ export function AdminPage({ onNavigate }: Props) {
           </CardHeader>
           <CardContent>
             {visible.length === 0 ? (
-              <div className="text-muted-foreground rounded-md border border-dashed px-3 py-10 text-center text-sm">
+              <div className="rounded-md border border-dashed px-3 py-10 text-center text-sm text-muted-foreground">
                 Tidak ada PPL yang cocok dengan filter.
               </div>
             ) : (
@@ -381,25 +390,35 @@ export function AdminPage({ onNavigate }: Props) {
                 {/* Desktop/tablet: table */}
                 <div className="hidden overflow-x-auto rounded-md border sm:block">
                   <table className="w-full text-sm">
-                    <thead className="bg-muted/50 text-muted-foreground text-xs uppercase">
+                    <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
                       <tr>
-                        <th className="px-3 py-2 text-left font-medium">Nama PPL</th>
-                        <th className="px-3 py-2 text-left font-medium">Kecamatan</th>
+                        <th className="px-3 py-2 text-left font-medium">
+                          Nama PPL
+                        </th>
+                        <th className="px-3 py-2 text-left font-medium">
+                          Kecamatan
+                        </th>
                         <th className="px-3 py-2 text-left font-medium">PML</th>
-                        <th className="px-3 py-2 text-right font-medium">Target</th>
-                        <th className="px-3 py-2 text-right font-medium">Realisasi</th>
-                        <th className="px-3 py-2 text-left font-medium">Progress</th>
+                        <th className="px-3 py-2 text-right font-medium">
+                          Target
+                        </th>
+                        <th className="px-3 py-2 text-right font-medium">
+                          Realisasi
+                        </th>
+                        <th className="px-3 py-2 text-left font-medium">
+                          Progress
+                        </th>
                         <th className="px-3 py-2 text-right font-medium"></th>
                       </tr>
                     </thead>
                     <tbody>
                       {visible.map((u) => (
-                        <tr key={u.id} className="hover:bg-muted/40 border-t">
+                        <tr key={u.id} className="border-t hover:bg-muted/40">
                           <td className="px-3 py-2 font-medium">{u.name}</td>
-                          <td className="text-muted-foreground px-3 py-2 text-xs">
+                          <td className="px-3 py-2 text-xs text-muted-foreground">
                             {u.kec}
                           </td>
-                          <td className="text-muted-foreground px-3 py-2 text-xs">
+                          <td className="px-3 py-2 text-xs text-muted-foreground">
                             {u.pml}
                           </td>
                           <td className="px-3 py-2 text-right tabular-nums">
@@ -453,7 +472,7 @@ export function AdminPage({ onNavigate }: Props) {
           onClose={() => setCreating(false)}
           onSubmit={async (input) => {
             const row = await createUser(input)
-            onSaved('create', row)
+            onSaved("create", row)
             setCreating(false)
             toast.success(`PPL "${row.name}" berhasil ditambahkan.`)
           }}
@@ -467,7 +486,7 @@ export function AdminPage({ onNavigate }: Props) {
           onClose={() => setEditing(null)}
           onSubmit={async (input) => {
             const row = await updateUser(editing.id, input)
-            onSaved('update', row)
+            onSaved("update", row)
             setEditing(null)
             toast.success(`Data PPL diperbarui. Log realisasi tetap tersimpan.`)
           }}
@@ -484,7 +503,7 @@ export function AdminPage({ onNavigate }: Props) {
             toast.success(
               r.logsDeleted > 0
                 ? `PPL dihapus. ${fmtNum(r.logsDeleted)} catatan log ikut dihapus.`
-                : 'PPL dihapus.',
+                : "PPL dihapus."
             )
           }}
         />
@@ -502,31 +521,35 @@ function StatTile({
   label,
   value,
   hint,
-  tone = 'default',
+  tone = "default",
 }: {
   icon: React.ReactNode
   label: string
   value: string
   hint?: string
-  tone?: 'default' | 'primary' | 'success' | 'warning'
+  tone?: "default" | "primary" | "success" | "warning"
 }) {
   const toneClass: Record<typeof tone, string> = {
-    default: '',
-    primary: 'bg-primary/5 ring-primary/20',
-    success: 'bg-emerald-50 ring-emerald-200 dark:bg-emerald-950/30 dark:ring-emerald-900/40',
-    warning: 'bg-amber-50 ring-amber-200 dark:bg-amber-950/30 dark:ring-amber-900/40',
+    default: "",
+    primary: "bg-primary/5 ring-primary/20",
+    success:
+      "bg-emerald-50 ring-emerald-200 dark:bg-emerald-950/30 dark:ring-emerald-900/40",
+    warning:
+      "bg-amber-50 ring-amber-200 dark:bg-amber-950/30 dark:ring-amber-900/40",
   }
   return (
     <Card className={`gap-2 py-4 ring-1 ring-inset ${toneClass[tone]}`}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 px-4 pb-1">
-        <CardTitle className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+        <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           {label}
         </CardTitle>
         <div className="text-muted-foreground">{icon}</div>
       </CardHeader>
       <CardContent className="px-4">
         <div className="text-2xl font-semibold tabular-nums">{value}</div>
-        {hint && <div className="text-muted-foreground mt-1 text-xs">{hint}</div>}
+        {hint && (
+          <div className="mt-1 text-xs text-muted-foreground">{hint}</div>
+        )}
       </CardContent>
     </Card>
   )
@@ -546,7 +569,7 @@ function UserCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-sm font-semibold">{user.name}</div>
-          <div className="text-muted-foreground text-[11px]">
+          <div className="text-[11px] text-muted-foreground">
             {user.kec} · PML {user.pml}
           </div>
         </div>
@@ -558,13 +581,18 @@ function UserCard({
           {fmtPct(user.pct)}
         </span>
       </div>
-      <div className="text-muted-foreground mt-2 flex items-center justify-between text-[11px] tabular-nums">
+      <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
         <span>
           {fmtNum(user.realised)} / {fmtNum(user.target)} FASIH
           {user.logCount > 0 && <> · {user.logCount} log</>}
         </span>
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label="Ubah PPL">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onEdit}
+            aria-label="Ubah PPL"
+          >
             <Pencil className="size-3.5" />
           </Button>
           <Button
@@ -584,14 +612,14 @@ function UserCard({
 
 type DialogProps =
   | {
-      mode: 'create'
+      mode: "create"
       user?: undefined
       structure: AdminStructure
       onClose: () => void
       onSubmit: (input: AdminUserInput) => Promise<void>
     }
   | {
-      mode: 'edit'
+      mode: "edit"
       user: AdminUserRow
       structure: AdminStructure
       onClose: () => void
@@ -600,18 +628,23 @@ type DialogProps =
 
 function UserFormDialog(props: DialogProps) {
   const { mode, user, structure, onClose, onSubmit } = props
-  const isEdit = mode === 'edit'
+  const isEdit = mode === "edit"
   const [form, setForm] = useState<FormState>(() =>
     isEdit && user
-      ? { kec: user.kec, pml: user.pml, name: user.name, target: String(user.target) }
-      : emptyForm,
+      ? {
+          kec: user.kec,
+          pml: user.pml,
+          name: user.name,
+          target: String(user.target),
+        }
+      : emptyForm
   )
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   const pmlOptions: AdminPml[] = useMemo(
     () => structure.pmls.filter((p) => !form.kec || p.kec === form.kec),
-    [structure.pmls, form.kec],
+    [structure.pmls, form.kec]
   )
 
   const replaceNote =
@@ -622,12 +655,12 @@ function UserFormDialog(props: DialogProps) {
     if (submitting) return
     setError(null)
 
-    if (!form.kec) return setError('Pilih kecamatan.')
-    if (!form.pml) return setError('Pilih PML.')
-    if (!form.name.trim()) return setError('Nama wajib diisi.')
+    if (!form.kec) return setError("Pilih kecamatan.")
+    if (!form.pml) return setError("Pilih PML.")
+    if (!form.name.trim()) return setError("Nama wajib diisi.")
     const target = Number(form.target)
     if (!Number.isFinite(target) || target < 0 || !Number.isInteger(target)) {
-      return setError('Target harus bilangan bulat ≥ 0.')
+      return setError("Target harus bilangan bulat ≥ 0.")
     }
 
     setSubmitting(true)
@@ -639,7 +672,7 @@ function UserFormDialog(props: DialogProps) {
         if (form.name.trim() !== user!.name) patch.name = form.name.trim()
         if (target !== user!.target) patch.target = target
         if (Object.keys(patch).length === 0) {
-          setError('Tidak ada perubahan.')
+          setError("Tidak ada perubahan.")
           setSubmitting(false)
           return
         }
@@ -653,7 +686,7 @@ function UserFormDialog(props: DialogProps) {
         })
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyimpan.')
+      setError(err instanceof Error ? err.message : "Gagal menyimpan.")
     } finally {
       setSubmitting(false)
     }
@@ -663,11 +696,13 @@ function UserFormDialog(props: DialogProps) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Ubah / Ganti PPL' : 'Tambah PPL'}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Ubah / Ganti PPL" : "Tambah PPL"}
+          </DialogTitle>
           <DialogDescription>
             {isEdit
-              ? 'Mengubah nama atau kecamatan akan mengganti identitas petugas, tetapi log realisasi harian tetap tersimpan.'
-              : 'Tambahkan PPL baru. Pastikan nama unik di dalam kecamatan yang sama.'}
+              ? "Mengubah nama atau kecamatan akan mengganti identitas petugas, tetapi log realisasi harian tetap tersimpan."
+              : "Tambahkan PPL baru. Pastikan nama unik di dalam kecamatan yang sama."}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handle} className="space-y-3">
@@ -677,7 +712,7 @@ function UserFormDialog(props: DialogProps) {
               <Select
                 value={form.kec}
                 onValueChange={(v) =>
-                  setForm((f) => ({ ...f, kec: v, pml: '' }))
+                  setForm((f) => ({ ...f, kec: v, pml: "" }))
                 }
               >
                 <SelectTrigger>
@@ -700,11 +735,15 @@ function UserFormDialog(props: DialogProps) {
                 disabled={!form.kec}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder={form.kec ? 'Pilih PML…' : 'Pilih kecamatan dulu'} />
+                  <SelectValue
+                    placeholder={
+                      form.kec ? "Pilih PML…" : "Pilih kecamatan dulu"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {pmlOptions.length === 0 ? (
-                    <div className="text-muted-foreground px-2 py-1.5 text-xs">
+                    <div className="px-2 py-1.5 text-xs text-muted-foreground">
                       Tidak ada PML di kecamatan ini.
                     </div>
                   ) : (
@@ -737,13 +776,15 @@ function UserFormDialog(props: DialogProps) {
               min={0}
               step={1}
               value={form.target}
-              onChange={(e) => setForm((f) => ({ ...f, target: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, target: e.target.value }))
+              }
               required
             />
           </div>
 
           {replaceNote && (
-            <div className="bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200 flex items-start gap-2 rounded-md px-3 py-2 text-xs">
+            <div className="flex items-start gap-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
               <UserMinus className="mt-0.5 size-3.5 shrink-0" />
               <div>
                 <Badge
@@ -761,7 +802,7 @@ function UserFormDialog(props: DialogProps) {
           )}
 
           {error && (
-            <div className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-xs">
+            <div className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {error}
             </div>
           )}
@@ -778,12 +819,13 @@ function UserFormDialog(props: DialogProps) {
             <Button type="submit" disabled={submitting}>
               {submitting ? (
                 <>
-                  <Loader2 className="mr-1.5 size-3.5 animate-spin" /> Menyimpan…
+                  <Loader2 className="mr-1.5 size-3.5 animate-spin" />{" "}
+                  Menyimpan…
                 </>
               ) : isEdit ? (
-                'Simpan perubahan'
+                "Simpan perubahan"
               ) : (
-                'Tambah PPL'
+                "Tambah PPL"
               )}
             </Button>
           </DialogFooter>
@@ -811,20 +853,21 @@ function DeleteConfirmDialog({
         <DialogHeader>
           <DialogTitle>Hapus PPL?</DialogTitle>
           <DialogDescription>
-            <span className="text-foreground font-medium">{user.name}</span> di{' '}
-            {user.kec} · PML {user.pml}.{user.logCount > 0 && (
+            <span className="font-medium text-foreground">{user.name}</span> di{" "}
+            {user.kec} · PML {user.pml}.
+            {user.logCount > 0 && (
               <>
-                {' '}
-                <span className="text-destructive font-medium">
+                {" "}
+                <span className="font-medium text-destructive">
                   {fmtNum(user.logCount)} catatan log
-                </span>{' '}
+                </span>{" "}
                 juga akan ikut terhapus.
               </>
             )}
           </DialogDescription>
         </DialogHeader>
         {error && (
-          <div className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-xs">
+          <div className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
             {error}
           </div>
         )}
@@ -847,7 +890,9 @@ function DeleteConfirmDialog({
               try {
                 await onConfirm()
               } catch (err) {
-                setError(err instanceof Error ? err.message : 'Gagal menghapus.')
+                setError(
+                  err instanceof Error ? err.message : "Gagal menghapus."
+                )
               } finally {
                 setSubmitting(false)
               }

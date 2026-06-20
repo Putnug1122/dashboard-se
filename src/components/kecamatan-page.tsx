@@ -1,35 +1,49 @@
-import { useMemo, useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
+import { useMemo, useState } from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Progress } from '@/components/progress'
-import { StatusBadge } from '@/components/status-badge'
-import { KpiCard } from '@/components/kpi-card'
-import { DatePickerCalendar } from '@/components/date-picker'
-import { store, useStore } from '@/lib/store'
-import { buildKecStats } from '@/lib/stats'
-import { fmtNum, pct as fmtPct, fmtDateLong } from '@/lib/format'
-import { CENSUS_END, CENSUS_START, DAILY_TARGET_PCT } from '@/types'
+} from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Progress } from "@/components/progress"
+import { StatusBadge } from "@/components/status-badge"
+import { KpiCard } from "@/components/kpi-card"
+import { DatePickerCalendar } from "@/components/date-picker"
+import { store, useStore } from "@/lib/store"
+import { buildKecStats } from "@/lib/stats"
+import { fmtNum, pct as fmtPct, fmtDateLong } from "@/lib/format"
+import { CENSUS_END, CENSUS_START, DAILY_TARGET_PCT } from "@/types"
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from '@/components/ui/chart'
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from 'recharts'
-import { ArrowLeft, Calendar, ChevronDown, ListChecks, Save, User } from 'lucide-react'
+} from "@/components/ui/chart"
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  ResponsiveContainer,
+} from "recharts"
+import {
+  ArrowLeft,
+  Calendar,
+  ChevronDown,
+  ListChecks,
+  Save,
+  User,
+} from "lucide-react"
 
-type View = 'overview' | `kec:${string}` | 'petunjuk'
+type View = "overview" | `kec:${string}` | "petunjuk"
 
 export function KecamatanPage({
   kecName,
@@ -46,10 +60,12 @@ export function KecamatanPage({
   if (!kec || !stats) {
     return (
       <div className="space-y-4">
-        <Button variant="ghost" onClick={() => onNavigate('overview')}>
+        <Button variant="ghost" onClick={() => onNavigate("overview")}>
           <ArrowLeft className="mr-1.5 size-3.5" /> Kembali
         </Button>
-        <p className="text-muted-foreground text-sm">Kecamatan tidak ditemukan.</p>
+        <p className="text-sm text-muted-foreground">
+          Kecamatan tidak ditemukan.
+        </p>
       </div>
     )
   }
@@ -61,8 +77,8 @@ export function KecamatanPage({
   }))
 
   const chartConfig: ChartConfig = {
-    Target: { label: 'Target', color: 'oklch(0.715 0.143 215.221)' },
-    Realisasi: { label: 'Realisasi', color: 'oklch(0.52 0.105 223.128)' },
+    Target: { label: "Target", color: "oklch(0.715 0.143 215.221)" },
+    Realisasi: { label: "Realisasi", color: "oklch(0.52 0.105 223.128)" },
   }
 
   return (
@@ -72,7 +88,7 @@ export function KecamatanPage({
           variant="ghost"
           size="sm"
           className="-ml-2 w-fit"
-          onClick={() => onNavigate('overview')}
+          onClick={() => onNavigate("overview")}
         >
           <ArrowLeft className="mr-1.5 size-3.5" /> Ringkasan Kabupaten
         </Button>
@@ -81,7 +97,7 @@ export function KecamatanPage({
             <h1 className="font-heading text-2xl font-semibold tracking-tight">
               Kecamatan {kec.kec}
             </h1>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               {stats.pplCount} PPL dikelompokkan ke dalam {stats.pmlCount} PML
             </p>
           </div>
@@ -98,21 +114,21 @@ export function KecamatanPage({
         <KpiCard
           title="Realisasi"
           value={fmtNum(stats.realised)}
-          hint={fmtPct(stats.pct) + ' tercapai'}
+          hint={fmtPct(stats.pct) + " tercapai"}
           tone="primary"
         />
         <KpiCard
           title="Sisa"
           value={fmtNum(Math.max(0, stats.target - stats.realised))}
           hint="FASIH belum selesai"
-          tone={stats.pct >= 1 ? 'success' : 'warning'}
+          tone={stats.pct >= 1 ? "success" : "warning"}
         />
         <KpiCard
           title="Target harian / PPL"
           value={fmtNum(
             Math.round(
-              (stats.target / Math.max(1, stats.pplCount)) * DAILY_TARGET_PCT,
-            ),
+              (stats.target / Math.max(1, stats.pplCount)) * DAILY_TARGET_PCT
+            )
           )}
           hint={`${(DAILY_TARGET_PCT * 100).toFixed(1)}% dari target`}
           icon={<Calendar className="size-4" />}
@@ -137,19 +153,25 @@ export function KecamatanPage({
                 name: pp.ppl.name,
                 target: pp.ppl.target,
                 pml: pp.ppl.pml,
-              })),
+              }))
             )}
           />
         </TabsContent>
         <TabsContent value="grafik">
           <Card>
             <CardHeader className="pb-1">
-              <CardTitle className="text-base">Target vs Realisasi per PML</CardTitle>
+              <CardTitle className="text-base">
+                Target vs Realisasi per PML
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <ChartContainer config={chartConfig} className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} layout="vertical" margin={{ left: 80 }}>
+                  <BarChart
+                    data={chartData}
+                    layout="vertical"
+                    margin={{ left: 80 }}
+                  >
                     <CartesianGrid horizontal={false} strokeDasharray="3 3" />
                     <XAxis type="number" tickLine={false} axisLine={false} />
                     <YAxis
@@ -160,8 +182,16 @@ export function KecamatanPage({
                       width={140}
                     />
                     <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="Target" fill="var(--color-Target)" radius={4} />
-                    <Bar dataKey="Realisasi" fill="var(--color-Realisasi)" radius={4} />
+                    <Bar
+                      dataKey="Target"
+                      fill="var(--color-Target)"
+                      radius={4}
+                    />
+                    <Bar
+                      dataKey="Realisasi"
+                      fill="var(--color-Realisasi)"
+                      radius={4}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </ChartContainer>
@@ -183,11 +213,14 @@ function DetailTable({ stats }: { stats: ReturnType<typeof buildKecStats> }) {
         <div className="space-y-4">
           {stats.pmls.map((pm) => (
             <div key={pm.name} className="rounded-md border">
-              <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-t-md border-b px-3 py-2 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-md border-b bg-muted/40 px-3 py-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <User className="text-muted-foreground size-3.5" />
+                  <User className="size-3.5 text-muted-foreground" />
                   <span className="font-semibold">PML · {pm.name}</span>
-                  <Badge variant="secondary" className="rounded-full text-[11px]">
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full text-[11px]"
+                  >
                     {pm.ppls.length} PPL
                   </Badge>
                 </div>
@@ -202,24 +235,42 @@ function DetailTable({ stats }: { stats: ReturnType<typeof buildKecStats> }) {
                 </div>
               </div>
               <table className="w-full text-sm">
-                <thead className="text-muted-foreground text-xs uppercase">
+                <thead className="text-xs text-muted-foreground uppercase">
                   <tr>
-                    <th className="px-3 py-1.5 text-left font-medium">Nama PPL</th>
-                    <th className="px-3 py-1.5 text-right font-medium">Target</th>
-                    <th className="px-3 py-1.5 text-right font-medium">Realisasi</th>
-                    <th className="px-3 py-1.5 text-left font-medium">Progress</th>
+                    <th className="px-3 py-1.5 text-left font-medium">
+                      Nama PPL
+                    </th>
+                    <th className="px-3 py-1.5 text-right font-medium">
+                      Target
+                    </th>
+                    <th className="px-3 py-1.5 text-right font-medium">
+                      Realisasi
+                    </th>
+                    <th className="px-3 py-1.5 text-left font-medium">
+                      Progress
+                    </th>
                     <th className="px-3 py-1.5 text-right font-medium">Sisa</th>
-                    <th className="px-3 py-1.5 text-left font-medium">Status</th>
+                    <th className="px-3 py-1.5 text-left font-medium">
+                      Status
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {pm.ppls.map((p) => (
-                    <tr key={p.ppl.id} className="hover:bg-muted/30 border-t">
+                    <tr key={p.ppl.id} className="border-t hover:bg-muted/30">
                       <td className="px-3 py-2 font-medium">{p.ppl.name}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{fmtNum(p.ppl.target)}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{fmtNum(p.realised)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        {fmtNum(p.ppl.target)}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        {fmtNum(p.realised)}
+                      </td>
                       <td className="px-3 py-2">
-                        <Progress value={p.pct} showLabel className="min-w-32" />
+                        <Progress
+                          value={p.pct}
+                          showLabel
+                          className="min-w-32"
+                        />
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
                         {fmtNum(Math.max(0, p.ppl.target - p.realised))}
@@ -248,12 +299,12 @@ function DailyInputForm({
   ppls: { id: string; name: string; target: number; pml: string }[]
 }) {
   const [date, setDate] = useState<string | null>(null)
-  const [filter, setFilter] = useState<'all' | 'remaining' | 'done'>('all')
-  const [q, setQ] = useState('')
+  const [filter, setFilter] = useState<"all" | "remaining" | "done">("all")
+  const [q, setQ] = useState("")
 
   return (
     <DailyInputFormBody
-      key={date ?? 'none'}
+      key={date ?? "none"}
       kec={kec}
       ppls={ppls}
       date={date}
@@ -280,8 +331,8 @@ function DailyInputFormBody({
   ppls: { id: string; name: string; target: number; pml: string }[]
   date: string | null
   onDateChange: (d: string) => void
-  filter: 'all' | 'remaining' | 'done'
-  onFilterChange: (f: 'all' | 'remaining' | 'done') => void
+  filter: "all" | "remaining" | "done"
+  onFilterChange: (f: "all" | "remaining" | "done") => void
   q: string
   onQChange: (s: string) => void
 }) {
@@ -291,7 +342,7 @@ function DailyInputFormBody({
     const init: Record<string, string> = {}
     for (const p of ppls) {
       const log = logs.find((l) => l.pplId === p.id && l.date === date)
-      init[p.id] = log ? String(log.amount) : ''
+      init[p.id] = log ? String(log.amount) : ""
     }
     return init
   })
@@ -313,9 +364,9 @@ function DailyInputFormBody({
       const k = q.toLowerCase()
       list = list.filter((p) => p.name.toLowerCase().includes(k))
     }
-    if (filter === 'remaining') {
+    if (filter === "remaining") {
       list = list.filter((p) => (logMap.get(p.id) ?? 0) < p.target)
-    } else if (filter === 'done') {
+    } else if (filter === "done") {
       list = list.filter((p) => (logMap.get(p.id) ?? 0) >= p.target)
     }
     return list
@@ -323,7 +374,7 @@ function DailyInputFormBody({
 
   const totalForDay = useMemo(
     () => Array.from(logMap.values()).reduce((a, b) => a + b, 0),
-    [logMap],
+    [logMap]
   )
 
   const setVal = (id: string, v: string) => {
@@ -335,7 +386,7 @@ function DailyInputFormBody({
     if (!date) return
     const entries: Array<{ pplId: string; date: string; amount: number }> = []
     for (const p of ppls) {
-      const v = Number(draft[p.id] ?? '')
+      const v = Number(draft[p.id] ?? "")
       const existing = logMap.get(p.id) ?? 0
       const amount = Number.isFinite(v) && v > 0 ? v : 0
       if (amount !== existing) {
@@ -343,11 +394,11 @@ function DailyInputFormBody({
       }
     }
     if (entries.length === 0) {
-      setSavedAt(new Date().toLocaleTimeString('id-ID'))
+      setSavedAt(new Date().toLocaleTimeString("id-ID"))
       return
     }
     store.bulkSetLogs(entries)
-    setSavedAt(new Date().toLocaleTimeString('id-ID'))
+    setSavedAt(new Date().toLocaleTimeString("id-ID"))
   }
 
   return (
@@ -356,7 +407,7 @@ function DailyInputFormBody({
         <div className="flex flex-col gap-3">
           <div>
             <CardTitle className="text-base">Input Harian — {kec}</CardTitle>
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               Pilih tanggal sensus (15 Juni – 31 Agustus 2026), lalu masukkan
               jumlah FASIH yang selesai hari itu untuk setiap PPL.
             </p>
@@ -375,22 +426,22 @@ function DailyInputFormBody({
               >
                 <Button
                   type="button"
-                  variant={date ? 'outline' : 'default'}
+                  variant={date ? "outline" : "default"}
                   className="h-10 w-full justify-between text-left font-normal sm:h-9"
                 >
                   <span className="flex min-w-0 items-center gap-2">
-                    <Calendar className="text-muted-foreground size-4 shrink-0" />
+                    <Calendar className="size-4 shrink-0 text-muted-foreground" />
                     <span
                       className={
                         date
-                          ? 'truncate text-foreground'
-                          : 'text-muted-foreground truncate'
+                          ? "truncate text-foreground"
+                          : "truncate text-muted-foreground"
                       }
                     >
-                      {date ? fmtDateLong(date) : 'Pilih tanggal sensus…'}
+                      {date ? fmtDateLong(date) : "Pilih tanggal sensus…"}
                     </span>
                   </span>
-                  <ChevronDown className="text-muted-foreground size-4 shrink-0" />
+                  <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
                 </Button>
               </DatePickerCalendar>
             </div>
@@ -429,7 +480,7 @@ function DailyInputFormBody({
       </CardHeader>
       <CardContent className="pb-24 sm:pb-6">
         {!date ? (
-          <div className="bg-muted/40 text-muted-foreground rounded-md border border-dashed px-4 py-10 text-center text-sm">
+          <div className="rounded-md border border-dashed bg-muted/40 px-4 py-10 text-center text-sm text-muted-foreground">
             <Calendar className="mx-auto mb-2 size-6" />
             <p className="font-medium text-foreground">Pilih tanggal dulu</p>
             <p className="mt-1 text-xs">
@@ -439,17 +490,19 @@ function DailyInputFormBody({
           </div>
         ) : (
           <>
-            <div className="bg-muted/40 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-sm">
-              <div className="text-muted-foreground text-xs">
-                <span className="text-foreground font-medium">Tanggal:</span>{' '}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2 text-sm">
+              <div className="text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">Tanggal:</span>{" "}
                 {fmtDateLong(date)}
-                {' · '}
-                <span className="text-foreground font-medium">
+                {" · "}
+                <span className="font-medium text-foreground">
                   Total hari ini:
-                </span>{' '}
-                <span className="tabular-nums">{fmtNum(totalForDay)} FASIH</span>
+                </span>{" "}
+                <span className="tabular-nums">
+                  {fmtNum(totalForDay)} FASIH
+                </span>
                 {savedAt && (
-                  <span className="text-emerald-600 dark:text-emerald-400 ml-2">
+                  <span className="ml-2 text-emerald-600 dark:text-emerald-400">
                     · Tersimpan {savedAt}
                   </span>
                 )}
@@ -469,7 +522,7 @@ function DailyInputFormBody({
             {/* Mobile: stacked cards (one per PPL) */}
             <div className="space-y-2 sm:hidden">
               {visible.length === 0 && (
-                <div className="text-muted-foreground rounded-md border border-dashed px-3 py-6 text-center text-sm">
+                <div className="rounded-md border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
                   Tidak ada PPL yang cocok.
                 </div>
               )}
@@ -480,8 +533,10 @@ function DailyInputFormBody({
                   <div key={p.id} className="rounded-md border p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-medium">{p.name}</div>
-                        <div className="text-muted-foreground text-[11px]">
+                        <div className="truncate text-sm font-medium">
+                          {p.name}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground">
                           PML {p.pml}
                         </div>
                       </div>
@@ -494,18 +549,18 @@ function DailyInputFormBody({
                     </div>
                     <div className="mt-2 flex items-center gap-2">
                       <Progress value={pct} className="flex-1" />
-                      <span className="text-muted-foreground w-12 text-right text-[11px] tabular-nums">
+                      <span className="w-12 text-right text-[11px] text-muted-foreground tabular-nums">
                         {fmtPct(pct)}
                       </span>
                     </div>
                     <div className="mt-3">
-                      <Label className="text-muted-foreground text-[11px]">
+                      <Label className="text-[11px] text-muted-foreground">
                         FASIH selesai hari ini
                       </Label>
                       <Input
                         type="text"
                         inputMode="numeric"
-                        value={draft[p.id] ?? ''}
+                        value={draft[p.id] ?? ""}
                         onChange={(e) => setVal(p.id, e.target.value)}
                         placeholder="0"
                         className="mt-1 h-11 text-base"
@@ -519,7 +574,7 @@ function DailyInputFormBody({
             {/* Desktop/tablet: table */}
             <div className="hidden overflow-x-auto rounded-md border sm:block">
               <table className="w-full text-sm">
-                <thead className="bg-muted/50 text-muted-foreground text-xs uppercase">
+                <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
                   <tr>
                     <th className="px-3 py-2 text-left font-medium">PPL</th>
                     <th className="px-3 py-2 text-left font-medium">PML</th>
@@ -537,7 +592,7 @@ function DailyInputFormBody({
                     <tr>
                       <td
                         colSpan={5}
-                        className="text-muted-foreground px-3 py-6 text-center"
+                        className="px-3 py-6 text-center text-muted-foreground"
                       >
                         Tidak ada PPL yang cocok.
                       </td>
@@ -546,9 +601,9 @@ function DailyInputFormBody({
                   {visible.map((p) => {
                     const realised = logMap.get(p.id) ?? 0
                     return (
-                      <tr key={p.id} className="hover:bg-muted/30 border-t">
+                      <tr key={p.id} className="border-t hover:bg-muted/30">
                         <td className="px-3 py-2 font-medium">{p.name}</td>
-                        <td className="text-muted-foreground px-3 py-2 text-xs">
+                        <td className="px-3 py-2 text-xs text-muted-foreground">
                           {p.pml}
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums">
@@ -561,7 +616,7 @@ function DailyInputFormBody({
                           <Input
                             type="text"
                             inputMode="numeric"
-                            value={draft[p.id] ?? ''}
+                            value={draft[p.id] ?? ""}
                             onChange={(e) => setVal(p.id, e.target.value)}
                             placeholder="0"
                             className="h-9 w-28"
@@ -578,10 +633,12 @@ function DailyInputFormBody({
             <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-popover/95 px-4 py-3 backdrop-blur sm:hidden">
               <div className="mx-auto flex max-w-6xl items-center gap-2">
                 <div className="min-w-0 flex-1 text-xs">
-                  <div className="truncate font-medium">{fmtDateLong(date)}</div>
-                  <div className="text-muted-foreground truncate">
-                    {fmtNum(totalForDay)} FASIH tercatat ·{' '}
-                    {visible.length} PPL terlihat
+                  <div className="truncate font-medium">
+                    {fmtDateLong(date)}
+                  </div>
+                  <div className="truncate text-muted-foreground">
+                    {fmtNum(totalForDay)} FASIH tercatat · {visible.length} PPL
+                    terlihat
                   </div>
                 </div>
                 <Button

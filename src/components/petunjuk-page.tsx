@@ -1,12 +1,15 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export function PetunjukPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">Petunjuk Penggunaan</h1>
-        <p className="text-muted-foreground text-sm">
-          Panduan singkat untuk operator, PML, dan PPL saat menggunakan dashboard.
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          Petunjuk Penggunaan
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Panduan singkat untuk operator, PML, dan PPL saat menggunakan
+          dashboard.
         </p>
       </div>
 
@@ -15,10 +18,14 @@ export function PetunjukPage() {
           <CardHeader className="pb-1">
             <CardTitle className="text-base">Tujuan</CardTitle>
           </CardHeader>
-          <CardContent className="text-muted-foreground text-sm leading-relaxed">
+          <CardContent className="text-sm leading-relaxed text-muted-foreground">
             Dashboard ini menggantikan spreadsheet alokasi petugas SE 2026 untuk
             Kabupaten Lebong. Data struktur (kecamatan, PML, PPL, target) dimuat
-            otomatis; yang perlu Anda lakukan hanya <span className="text-foreground font-medium">mengisi realisasi harian</span>.
+            otomatis; yang perlu Anda lakukan hanya{" "}
+            <span className="font-medium text-foreground">
+              mengisi realisasi harian
+            </span>
+            .
           </CardContent>
         </Card>
 
@@ -26,9 +33,9 @@ export function PetunjukPage() {
           <CardHeader className="pb-1">
             <CardTitle className="text-base">Target Harian</CardTitle>
           </CardHeader>
-          <CardContent className="text-muted-foreground text-sm leading-relaxed">
-            Setiap PPL diharapkan menyelesaikan{' '}
-            <span className="text-foreground font-medium">1,5%</span> dari total
+          <CardContent className="text-sm leading-relaxed text-muted-foreground">
+            Setiap PPL diharapkan menyelesaikan{" "}
+            <span className="font-medium text-foreground">1,5%</span> dari total
             target FASIH-nya per hari. Angka target harian dihitung otomatis di
             header setiap kecamatan.
           </CardContent>
@@ -39,22 +46,30 @@ export function PetunjukPage() {
             <CardTitle className="text-base">Cara Input Harian</CardTitle>
           </CardHeader>
           <CardContent className="text-sm leading-relaxed">
-            <ol className="text-muted-foreground list-decimal space-y-1 pl-5">
+            <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
               <li>
-                Buka <span className="text-foreground font-medium">Ringkasan</span>,
-                klik tombol <span className="text-foreground font-medium">Buka →</span> pada
+                Buka{" "}
+                <span className="font-medium text-foreground">Ringkasan</span>,
+                klik tombol{" "}
+                <span className="font-medium text-foreground">Buka →</span> pada
                 kecamatan Anda.
               </li>
               <li>
-                Pilih tab <span className="text-foreground font-medium">Input Harian</span>.
+                Pilih tab{" "}
+                <span className="font-medium text-foreground">
+                  Input Harian
+                </span>
+                .
               </li>
               <li>
-                Pilih <span className="text-foreground font-medium">tanggal</span> di
+                Pilih{" "}
+                <span className="font-medium text-foreground">tanggal</span> di
                 kalender (hanya 15 Juni – 31 Agustus 2026 yang dapat dipilih).
               </li>
               <li>
                 Masukkan jumlah FASIH yang selesai hari itu untuk tiap PPL, lalu
-                klik <span className="text-foreground font-medium">Simpan</span>.
+                klik <span className="font-medium text-foreground">Simpan</span>
+                .
               </li>
             </ol>
           </CardContent>
@@ -66,11 +81,26 @@ export function PetunjukPage() {
           </CardHeader>
           <CardContent className="text-sm">
             <ul className="space-y-1.5">
-              <li><span className="mr-2">✅</span><span className="font-medium">Selesai</span> — 100% atau lebih</li>
-              <li><span className="mr-2">🔄</span><span className="font-medium">Hampir</span> — 75% – 99%</li>
-              <li><span className="mr-2">🟡</span><span className="font-medium">Setengah</span> — 50% – 74%</li>
-              <li><span className="mr-2">🔵</span><span className="font-medium">Berjalan</span> — 1% – 49%</li>
-              <li><span className="mr-2">⚪</span><span className="font-medium">Belum</span> — 0%</li>
+              <li>
+                <span className="mr-2">✅</span>
+                <span className="font-medium">Selesai</span> — 100% atau lebih
+              </li>
+              <li>
+                <span className="mr-2">🔄</span>
+                <span className="font-medium">Hampir</span> — 75% – 99%
+              </li>
+              <li>
+                <span className="mr-2">🟡</span>
+                <span className="font-medium">Setengah</span> — 50% – 74%
+              </li>
+              <li>
+                <span className="mr-2">🔵</span>
+                <span className="font-medium">Berjalan</span> — 1% – 49%
+              </li>
+              <li>
+                <span className="mr-2">⚪</span>
+                <span className="font-medium">Belum</span> — 0%
+              </li>
             </ul>
           </CardContent>
         </Card>
@@ -80,13 +110,15 @@ export function PetunjukPage() {
         <CardHeader className="pb-1">
           <CardTitle className="text-base">Penyimpanan</CardTitle>
         </CardHeader>
-        <CardContent className="text-muted-foreground text-sm leading-relaxed">
+        <CardContent className="text-sm leading-relaxed text-muted-foreground">
           <p>
             Data struktur (kecamatan, PML, PPL, target) dan log realisasi harian
-            tersimpan di database{' '}
-            <span className="text-foreground font-medium">PostgreSQL</span>.
-            Struktur dapat diperbarui dengan menjalankan{' '}
-            <code className="bg-muted rounded px-1 py-0.5 text-[12px] text-foreground">pnpm db:seed</code>{' '}
+            tersimpan di database{" "}
+            <span className="font-medium text-foreground">PostgreSQL</span>.
+            Struktur dapat diperbarui dengan menjalankan{" "}
+            <code className="rounded bg-muted px-1 py-0.5 text-[12px] text-foreground">
+              pnpm db:seed
+            </code>{" "}
             (idempotent).
           </p>
         </CardContent>
