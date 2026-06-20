@@ -709,47 +709,76 @@ function PplTable({
     )
   }
   return (
-    <div className="overflow-hidden rounded-md border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
-          <tr>
-            <th className="w-8" />
-            <th className="px-3 py-2 text-left font-medium">PPL</th>
-            <th className="px-3 py-2 text-left font-medium">PML</th>
-            <th className="px-3 py-2 text-left font-medium">Kecamatan</th>
-            <th className="px-3 py-2 text-right font-medium">Total</th>
-            <th className="px-3 py-2 text-right font-medium">OPEN</th>
-            <th className="px-3 py-2 text-right font-medium">SUB</th>
-            <th className="px-3 py-2 text-right font-medium">REJ</th>
-            <th className="px-3 py-2 text-right font-medium">APR</th>
-            <th className="px-3 py-2 text-right font-medium">DRF</th>
-            <th className="px-3 py-2 text-left font-medium">Progress</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((g) => (
-            <RoleTableRows
-              key={g.id}
-              name={g.name}
-              email={g.email}
-              metaName={g.pmlName}
-              metaFallback="—"
-              kecamatanSet={g.kecamatanSet}
-              total={g.total}
-              byStatus={g.byStatus}
-              regions={g.regions}
-              query={query}
-              expanded={expanded.has(g.id)}
-              onToggle={() => onToggle(g.id)}
-              matchCheck={(g, q) =>
-                g.name.toLowerCase().includes(q) ||
-                (g.pmlName ?? "").toLowerCase().includes(q) ||
-                g.kecamatanSet.some((k) => k.toLowerCase().includes(q))
-              }
-            />
-          ))}
-        </tbody>
-      </table>
+    <div className="space-y-2">
+      {/* Mobile: stacked cards */}
+      <div className="space-y-2 sm:hidden">
+        {rows.map((g) => (
+          <RoleCard
+            key={g.id}
+            id={g.id}
+            name={g.name}
+            email={g.email}
+            metaName={g.pmlName}
+            metaLabel="PML"
+            kecamatanSet={g.kecamatanSet}
+            total={g.total}
+            byStatus={g.byStatus}
+            regions={g.regions}
+            query={query}
+            expanded={expanded.has(g.id)}
+            onToggle={() => onToggle(g.id)}
+            matchCheck={(row, q) =>
+              row.name.toLowerCase().includes(q) ||
+              (row.metaName ?? "").toLowerCase().includes(q) ||
+              row.kecamatanSet.some((k) => k.toLowerCase().includes(q))
+            }
+          />
+        ))}
+      </div>
+
+      {/* Desktop/tablet: scrollable table */}
+      <div className="hidden overflow-x-auto rounded-md border sm:block">
+        <table className="w-full min-w-[920px] text-sm">
+          <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
+            <tr>
+              <th className="w-8" />
+              <th className="px-3 py-2 text-left font-medium">PPL</th>
+              <th className="px-3 py-2 text-left font-medium">PML</th>
+              <th className="px-3 py-2 text-left font-medium">Kecamatan</th>
+              <th className="px-3 py-2 text-right font-medium">Total</th>
+              <th className="px-3 py-2 text-right font-medium">OPEN</th>
+              <th className="px-3 py-2 text-right font-medium">SUB</th>
+              <th className="px-3 py-2 text-right font-medium">REJ</th>
+              <th className="px-3 py-2 text-right font-medium">APR</th>
+              <th className="px-3 py-2 text-right font-medium">DRF</th>
+              <th className="px-3 py-2 text-left font-medium">Progress</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((g) => (
+              <RoleTableRows
+                key={g.id}
+                name={g.name}
+                email={g.email}
+                metaName={g.pmlName}
+                metaFallback="—"
+                kecamatanSet={g.kecamatanSet}
+                total={g.total}
+                byStatus={g.byStatus}
+                regions={g.regions}
+                query={query}
+                expanded={expanded.has(g.id)}
+                onToggle={() => onToggle(g.id)}
+                matchCheck={(g, q) =>
+                  g.name.toLowerCase().includes(q) ||
+                  (g.pmlName ?? "").toLowerCase().includes(q) ||
+                  g.kecamatanSet.some((k) => k.toLowerCase().includes(q))
+                }
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
@@ -773,43 +802,68 @@ function PmlTable({
     )
   }
   return (
-    <div className="overflow-hidden rounded-md border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
-          <tr>
-            <th className="w-8" />
-            <th className="px-3 py-2 text-left font-medium">PML</th>
-            <th className="px-3 py-2 text-left font-medium">Kecamatan</th>
-            <th className="px-3 py-2 text-right font-medium">Total</th>
-            <th className="px-3 py-2 text-right font-medium">OPEN</th>
-            <th className="px-3 py-2 text-right font-medium">SUB</th>
-            <th className="px-3 py-2 text-right font-medium">REJ</th>
-            <th className="px-3 py-2 text-right font-medium">APR</th>
-            <th className="px-3 py-2 text-right font-medium">DRF</th>
-            <th className="px-3 py-2 text-left font-medium">Progress</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((g) => (
-            <RoleTableRows
-              key={g.id}
-              name={g.name}
-              email={g.email}
-              metaName={undefined}
-              metaFallback="—"
-              kecamatanSet={g.kecamatanSet}
-              total={g.total}
-              byStatus={g.byStatus}
-              regions={g.regions}
-              query={query}
-              expanded={expanded.has(g.id)}
-              onToggle={() => onToggle(g.id)}
-              matchCheck={(g, q) => g.name.toLowerCase().includes(q)}
-              hideMetaCol
-            />
-          ))}
-        </tbody>
-      </table>
+    <div className="space-y-2">
+      {/* Mobile: stacked cards */}
+      <div className="space-y-2 sm:hidden">
+        {rows.map((g) => (
+          <RoleCard
+            key={g.id}
+            id={g.id}
+            name={g.name}
+            email={g.email}
+            metaName={undefined}
+            metaLabel="PML"
+            kecamatanSet={g.kecamatanSet}
+            total={g.total}
+            byStatus={g.byStatus}
+            regions={g.regions}
+            query={query}
+            expanded={expanded.has(g.id)}
+            onToggle={() => onToggle(g.id)}
+            matchCheck={(row, q) => row.name.toLowerCase().includes(q)}
+          />
+        ))}
+      </div>
+
+      {/* Desktop/tablet: scrollable table */}
+      <div className="hidden overflow-x-auto rounded-md border sm:block">
+        <table className="w-full min-w-[820px] text-sm">
+          <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
+            <tr>
+              <th className="w-8" />
+              <th className="px-3 py-2 text-left font-medium">PML</th>
+              <th className="px-3 py-2 text-left font-medium">Kecamatan</th>
+              <th className="px-3 py-2 text-right font-medium">Total</th>
+              <th className="px-3 py-2 text-right font-medium">OPEN</th>
+              <th className="px-3 py-2 text-right font-medium">SUB</th>
+              <th className="px-3 py-2 text-right font-medium">REJ</th>
+              <th className="px-3 py-2 text-right font-medium">APR</th>
+              <th className="px-3 py-2 text-right font-medium">DRF</th>
+              <th className="px-3 py-2 text-left font-medium">Progress</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((g) => (
+              <RoleTableRows
+                key={g.id}
+                name={g.name}
+                email={g.email}
+                metaName={undefined}
+                metaFallback="—"
+                kecamatanSet={g.kecamatanSet}
+                total={g.total}
+                byStatus={g.byStatus}
+                regions={g.regions}
+                query={query}
+                expanded={expanded.has(g.id)}
+                onToggle={() => onToggle(g.id)}
+                matchCheck={(g, q) => g.name.toLowerCase().includes(q)}
+                hideMetaCol
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
@@ -938,6 +992,144 @@ function RoleTableRows({
   )
 }
 
+function RoleCard({
+  name,
+  email,
+  metaName,
+  metaLabel,
+  kecamatanSet,
+  total,
+  byStatus,
+  regions,
+  query,
+  expanded,
+  onToggle,
+  matchCheck,
+}: {
+  id: string
+  name: string
+  email: string
+  metaName: string | undefined
+  metaLabel: string
+  kecamatanSet: string[]
+  total: number
+  byStatus: Record<StatusKey, number>
+  regions: RegionRow[]
+  query: string
+  expanded: boolean
+  onToggle: () => void
+  matchCheck: (
+    g: { name: string; metaName?: string; kecamatanSet: string[] },
+    q: string
+  ) => boolean
+}) {
+  const matched =
+    !!query &&
+    matchCheck({ name, metaName, kecamatanSet }, query)
+  return (
+    <div
+      className={
+        matched
+          ? "rounded-md border border-amber-300 bg-amber-50/60 dark:border-amber-700 dark:bg-amber-950/20"
+          : "rounded-md border"
+      }
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={expanded ? "Tutup detail" : "Buka detail"}
+        className="flex w-full flex-col gap-2 p-3 text-left"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="truncate text-sm font-medium">{name}</div>
+            <div className="mt-0.5 truncate text-[11px] text-muted-foreground">
+              {email}
+            </div>
+            {metaName ? (
+              <div className="mt-0.5 text-[11px] text-muted-foreground">
+                {metaLabel} {metaName}
+              </div>
+            ) : null}
+            {kecamatanSet.length > 0 ? (
+              <div className="mt-0.5 text-[11px] text-muted-foreground">
+                Kec. {kecamatanSet.slice(0, 2).join(", ")}
+                {kecamatanSet.length > 2 ? (
+                  <span className="text-muted-foreground/70">
+                    {" "}
+                    +{kecamatanSet.length - 2}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          <div className="text-right text-[11px] tabular-nums">
+            <div className="text-muted-foreground">Total</div>
+            <div className="font-semibold">{fmtNum(total)}</div>
+          </div>
+        </div>
+        <div className="grid grid-cols-5 gap-1 text-center text-[10px]">
+          <StatusMini label="OPEN" value={byStatus.open} tone="sky" />
+          <StatusMini label="SUB" value={byStatus.submitted} tone="amber" />
+          <StatusMini label="REJ" value={byStatus.rejected} tone="rose" />
+          <StatusMini label="APR" value={byStatus.approved} tone="emerald" />
+          <StatusMini label="DRF" value={byStatus.draft} tone="zinc" />
+        </div>
+        <div className="flex items-center gap-2">
+          <Progress
+            value={
+              total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
+            }
+            className="flex-1"
+          />
+          <span className="text-muted-foreground shrink-0 text-[11px] tabular-nums">
+            {fmtPct(total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0)}
+          </span>
+          {expanded ? (
+            <ChevronUp className="text-muted-foreground size-3.5 shrink-0" />
+          ) : (
+            <ChevronDown className="text-muted-foreground size-3.5 shrink-0" />
+          )}
+        </div>
+      </button>
+      {expanded ? (
+        <div className="border-t p-2">
+          <RegionTable regions={regions} />
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function StatusMini({
+  label,
+  value,
+  tone,
+}: {
+  label: string
+  value: number
+  tone: "sky" | "amber" | "rose" | "emerald" | "zinc"
+}) {
+  const cls =
+    tone === "sky"
+      ? "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
+      : tone === "amber"
+        ? "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+        : tone === "rose"
+          ? "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
+          : tone === "emerald"
+            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+            : "bg-zinc-100 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+  return (
+    <div className="flex flex-col items-center gap-0.5">
+      <span className={`rounded-full px-1.5 py-0.5 font-semibold ${cls}`}>
+        {label}
+      </span>
+      <span className="font-semibold tabular-nums">{fmtNum(value)}</span>
+    </div>
+  )
+}
+
 function RegionTable({ regions }: { regions: RegionRow[] }) {
   if (regions.length === 0) {
     return (
@@ -947,8 +1139,8 @@ function RegionTable({ regions }: { regions: RegionRow[] }) {
     )
   }
   return (
-    <div className="rounded-md border bg-background">
-      <table className="w-full text-xs">
+    <div className="overflow-x-auto rounded-md border bg-background">
+      <table className="w-full min-w-[720px] text-xs">
         <thead className="bg-muted/40 text-[10px] text-muted-foreground uppercase">
           <tr>
             <th className="px-3 py-1.5 text-left font-medium">Kecamatan</th>
@@ -1070,7 +1262,7 @@ function SummaryCharts({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4">
       <Card>
         <CardHeader className="pb-1">
           <CardTitle className="text-base">Komposisi Status</CardTitle>
@@ -1105,28 +1297,6 @@ function SummaryCharts({
               </ResponsiveContainer>
             </ChartContainer>
           )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="pb-1">
-          <CardTitle className="text-base">Catatan</CardTitle>
-          <CardDescription>
-            Total assignment adalah jumlah baris SLS unik
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Data per petugas diambil dari masing-masing sumber (
-            <code className="rounded bg-muted px-1 py-0.5 text-xs">
-              pencacah.json
-            </code>{" "}
-            untuk PPL,{" "}
-            <code className="rounded bg-muted px-1 py-0.5 text-xs">
-              pengawas.json
-            </code>{" "}
-            untuk PML). Klik tombol panah pada baris petugas untuk membuka
-            rincian per SLS.
-          </p>
         </CardContent>
       </Card>
     </div>

@@ -65,6 +65,7 @@ export function Header({ current, onNavigate }: Props) {
                 onNavigate(v)
                 setOpenMobile(false)
               }}
+              variant="drawer"
             />
             <Button
               variant="ghost"

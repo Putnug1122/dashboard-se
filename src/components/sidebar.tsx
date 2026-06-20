@@ -13,9 +13,10 @@ type View = "overview" | `kec:${string}` | "petunjuk" | "progres-fasih"
 type Props = {
   current: View
   onNavigate: (v: View) => void
+  variant?: "desktop" | "drawer"
 }
 
-export function Sidebar({ current, onNavigate }: Props) {
+export function Sidebar({ current, onNavigate, variant = "desktop" }: Props) {
   const logs = useStore((s) => s.logs)
   const { kecamatans } = useMemo(() => store.getSeed(), [])
 
@@ -30,8 +31,13 @@ export function Sidebar({ current, onNavigate }: Props) {
     return { target, realised, pct: target > 0 ? realised / target : 0 }
   }, [kecStats])
 
+  const wrapperClass =
+    variant === "drawer"
+      ? "flex w-full flex-col bg-sidebar text-sidebar-foreground"
+      : "hidden w-72 shrink-0 border-r bg-sidebar text-sidebar-foreground md:flex md:flex-col"
+
   return (
-    <aside className="hidden w-72 shrink-0 border-r bg-sidebar text-sidebar-foreground md:flex md:flex-col">
+    <aside className={wrapperClass}>
       <div className="flex items-center gap-2 px-4 py-4">
         <div className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
           <MapPinned className="size-5" />
