@@ -516,11 +516,11 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 340,
+          "total": 341,
           "regionSummary": [
             {
               "regionCode": "1707050033000402",
-              "total": 148,
+              "total": 149,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
@@ -528,11 +528,11 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 23
+                  "count": 25
                 },
                 {
                   "status": "DRAFT",
-                  "count": 17
+                  "count": 16
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -1903,11 +1903,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 129
+                  "count": 128
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 12
+                  "count": 13
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -4776,7 +4776,7 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 36
+                  "count": 35
                 },
                 {
                   "status": "DRAFT",
@@ -4784,7 +4784,7 @@
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 6
+                  "count": 7
                 }
               ]
             },
