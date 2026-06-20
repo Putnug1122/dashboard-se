@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-06-20T18:00:49.735635+00:00",
+  "last_updated": "2026-06-20T20:02:31.398550+00:00",
   "total_pengawas": 20,
   "total_pencacah": 115,
   "pencacah_unmatched": 1,
@@ -91,6 +91,67 @@
       ]
     },
     {
+      "userId": "418529db-03fc-4846-a2d7-268aa1e7c0d2",
+      "name": "Piter Gunawan",
+      "email": "pitergunawan87@gmail.com",
+      "total": 2026,
+      "open": 1819,
+      "submitted": 86,
+      "rejected": 14,
+      "approved": 71,
+      "progress_pct": 3.5,
+      "pencacah": [
+        {
+          "userId": "29b9a772-eae6-40e8-b055-63b6ecc7f15a",
+          "email": "faziartoni8@gmail.com",
+          "name": "Fazi Artoni",
+          "total": 385,
+          "open": 339,
+          "submitted": 13,
+          "rejected": 1,
+          "approved": 21,
+          "progress_pct": 5.5,
+          "pengawas_email": "pitergunawan87@gmail.com"
+        },
+        {
+          "userId": "29d53051-597b-4a2d-8bf7-12092a076281",
+          "email": "melalusianti2001@gmail.com",
+          "name": "Mela Lusianti",
+          "total": 394,
+          "open": 341,
+          "submitted": 28,
+          "rejected": 4,
+          "approved": 18,
+          "progress_pct": 4.6,
+          "pengawas_email": "pitergunawan87@gmail.com"
+        },
+        {
+          "userId": "86a6925e-221a-42bd-a522-cff662f7f2e6",
+          "email": "ventianggraini2022@gmail.com",
+          "name": "Venti Anggraini",
+          "total": 384,
+          "open": 349,
+          "submitted": 17,
+          "rejected": 3,
+          "approved": 9,
+          "progress_pct": 2.3,
+          "pengawas_email": "pitergunawan87@gmail.com"
+        },
+        {
+          "userId": "e51514c5-34f0-4565-a843-11bc283b3f6b",
+          "email": "eriskavictoria579@gmail.com",
+          "name": "Eriska Victoria",
+          "total": 402,
+          "open": 383,
+          "submitted": 8,
+          "rejected": 6,
+          "approved": 5,
+          "progress_pct": 1.2,
+          "pengawas_email": "pitergunawan87@gmail.com"
+        }
+      ]
+    },
+    {
       "userId": "898d5d64-a603-4001-8a28-91c8c9a86197",
       "name": "Roy Murphy",
       "email": "roymurphy801@gmail.com",
@@ -176,73 +237,12 @@
       ]
     },
     {
-      "userId": "418529db-03fc-4846-a2d7-268aa1e7c0d2",
-      "name": "Piter Gunawan",
-      "email": "pitergunawan87@gmail.com",
-      "total": 2026,
-      "open": 1819,
-      "submitted": 97,
-      "rejected": 14,
-      "approved": 60,
-      "progress_pct": 3.0,
-      "pencacah": [
-        {
-          "userId": "29b9a772-eae6-40e8-b055-63b6ecc7f15a",
-          "email": "faziartoni8@gmail.com",
-          "name": "Fazi Artoni",
-          "total": 385,
-          "open": 339,
-          "submitted": 13,
-          "rejected": 1,
-          "approved": 21,
-          "progress_pct": 5.5,
-          "pengawas_email": "pitergunawan87@gmail.com"
-        },
-        {
-          "userId": "29d53051-597b-4a2d-8bf7-12092a076281",
-          "email": "melalusianti2001@gmail.com",
-          "name": "Mela Lusianti",
-          "total": 394,
-          "open": 341,
-          "submitted": 28,
-          "rejected": 4,
-          "approved": 18,
-          "progress_pct": 4.6,
-          "pengawas_email": "pitergunawan87@gmail.com"
-        },
-        {
-          "userId": "e51514c5-34f0-4565-a843-11bc283b3f6b",
-          "email": "eriskavictoria579@gmail.com",
-          "name": "Eriska Victoria",
-          "total": 402,
-          "open": 383,
-          "submitted": 10,
-          "rejected": 6,
-          "approved": 3,
-          "progress_pct": 0.7,
-          "pengawas_email": "pitergunawan87@gmail.com"
-        },
-        {
-          "userId": "86a6925e-221a-42bd-a522-cff662f7f2e6",
-          "email": "ventianggraini2022@gmail.com",
-          "name": "Venti Anggraini",
-          "total": 384,
-          "open": 349,
-          "submitted": 26,
-          "rejected": 3,
-          "approved": 0,
-          "progress_pct": 0.0,
-          "pengawas_email": "pitergunawan87@gmail.com"
-        }
-      ]
-    },
-    {
       "userId": "0d2c7db6-1844-4e17-88e5-550e18c5051d",
       "name": "Destri Lestari",
       "email": "destrilestari9@gmail.com",
       "total": 1604,
-      "open": 1487,
-      "submitted": 66,
+      "open": 1483,
+      "submitted": 70,
       "rejected": 3,
       "approved": 39,
       "progress_pct": 2.4,
@@ -252,8 +252,8 @@
           "email": "rizkianandatase@gmail.com",
           "name": "Rizki Ananda",
           "total": 403,
-          "open": 375,
-          "submitted": 7,
+          "open": 374,
+          "submitted": 8,
           "rejected": 1,
           "approved": 20,
           "progress_pct": 5.0,
@@ -276,8 +276,8 @@
           "email": "yeliastikaduri@gmail.com",
           "name": "Yeli Astikaduri",
           "total": 388,
-          "open": 369,
-          "submitted": 10,
+          "open": 366,
+          "submitted": 13,
           "rejected": 0,
           "approved": 9,
           "progress_pct": 2.3,
@@ -1394,11 +1394,11 @@
       "userId": "f103c32a-07c7-403f-8a79-5ac1f8b22b87",
       "name": "Pesi Julian Toni",
       "email": "julianpesi59@gmail.com",
-      "total": 2857,
-      "open": 2679,
+      "total": 2858,
+      "open": 2678,
       "submitted": 111,
       "rejected": 12,
-      "approved": 13,
+      "approved": 14,
       "progress_pct": 0.5,
       "pencacah": [
         {
@@ -1450,6 +1450,18 @@
           "pengawas_email": "julianpesi59@gmail.com"
         },
         {
+          "userId": "6656297e-8fee-4aa3-a30d-013d0b4b0a21",
+          "email": "muhammadrefnaldi12@gmail.com",
+          "name": "Muhammad Refnaldi",
+          "total": 372,
+          "open": 346,
+          "submitted": 16,
+          "rejected": 0,
+          "approved": 2,
+          "progress_pct": 0.5,
+          "pengawas_email": "julianpesi59@gmail.com"
+        },
+        {
           "userId": "6ac4702b-2d24-4309-8812-3321ab4f6dd9",
           "email": "padlidwiputra903@gmail.com",
           "name": "Padli Dwi Putra",
@@ -1469,18 +1481,6 @@
           "open": 315,
           "submitted": 22,
           "rejected": 5,
-          "approved": 1,
-          "progress_pct": 0.3,
-          "pengawas_email": "julianpesi59@gmail.com"
-        },
-        {
-          "userId": "6656297e-8fee-4aa3-a30d-013d0b4b0a21",
-          "email": "muhammadrefnaldi12@gmail.com",
-          "name": "Muhammad Refnaldi",
-          "total": 371,
-          "open": 347,
-          "submitted": 16,
-          "rejected": 0,
           "approved": 1,
           "progress_pct": 0.3,
           "pengawas_email": "julianpesi59@gmail.com"
@@ -1578,8 +1578,8 @@
       "email": "edwardisk7@gmail.com",
       "total": 1624,
       "open": 1468,
-      "submitted": 114,
-      "rejected": 5,
+      "submitted": 106,
+      "rejected": 13,
       "approved": 2,
       "progress_pct": 0.1,
       "pencacah": [
@@ -1601,8 +1601,8 @@
           "name": "Sukamdani",
           "total": 318,
           "open": 290,
-          "submitted": 26,
-          "rejected": 1,
+          "submitted": 23,
+          "rejected": 4,
           "approved": 1,
           "progress_pct": 0.3,
           "pengawas_email": "edwardisk7@gmail.com"
@@ -1613,8 +1613,8 @@
           "name": "Shella Agustina",
           "total": 323,
           "open": 305,
-          "submitted": 10,
-          "rejected": 0,
+          "submitted": 5,
+          "rejected": 5,
           "approved": 0,
           "progress_pct": 0.0,
           "pengawas_email": "edwardisk7@gmail.com"

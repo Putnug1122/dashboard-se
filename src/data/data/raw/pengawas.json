@@ -1178,14 +1178,14 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 26
-                },
-                {
-                  "status": "APPROVED BY Pengawas",
-                  "count": 1
+                  "count": 23
                 },
                 {
                   "status": "REJECTED BY Pengawas",
+                  "count": 4
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
                   "count": 1
                 }
               ]
@@ -1199,12 +1199,16 @@
                   "count": 55
                 },
                 {
-                  "status": "SUBMITTED BY Pencacah",
-                  "count": 10
-                },
-                {
                   "status": "DRAFT",
                   "count": 7
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 5
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 5
                 }
               ]
             },
@@ -2987,7 +2991,7 @@
           "roleName": "Pengawas",
           "isPencacah": false,
           "roleSequence": 7,
-          "total": 2857,
+          "total": 2858,
           "regionSummary": [
             {
               "regionCode": "1707020012000100",
@@ -3053,11 +3057,11 @@
             },
             {
               "regionCode": "1707020014000601",
-              "total": 154,
+              "total": 155,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 131
+                  "count": 130
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
@@ -3065,11 +3069,11 @@
                 },
                 {
                   "status": "DRAFT",
-                  "count": 6
+                  "count": 7
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 1
+                  "count": 2
                 }
               ]
             },
@@ -4250,14 +4254,14 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 132
-                },
-                {
-                  "status": "APPROVED BY Pengawas",
-                  "count": 9
+                  "count": 129
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
+                  "count": 12
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
                   "count": 9
                 }
               ]
@@ -4370,7 +4374,7 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 65
+                  "count": 64
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -4378,7 +4382,7 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 7
+                  "count": 8
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -4491,7 +4495,11 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 26
+                  "count": 17
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 9
                 },
                 {
                   "status": "DRAFT",
@@ -4563,7 +4571,7 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 10
+                  "count": 8
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -4571,7 +4579,7 @@
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 3
+                  "count": 5
                 }
               ]
             },
