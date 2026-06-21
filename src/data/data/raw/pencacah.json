@@ -528,11 +528,11 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 25
+                  "count": 26
                 },
                 {
                   "status": "DRAFT",
-                  "count": 16
+                  "count": 15
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -835,11 +835,11 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 39
+                  "count": 40
                 },
                 {
                   "status": "DRAFT",
-                  "count": 10
+                  "count": 9
                 }
               ]
             },
@@ -874,11 +874,11 @@
                 },
                 {
                   "status": "DRAFT",
-                  "count": 18
+                  "count": 16
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 10
+                  "count": 12
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -1602,15 +1602,15 @@
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 6
-                },
-                {
-                  "status": "SUBMITTED BY Pencacah",
-                  "count": 4
+                  "count": 8
                 },
                 {
                   "status": "REJECTED BY Pengawas",
                   "count": 3
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 2
                 }
               ]
             },
@@ -1823,16 +1823,16 @@
               "total": 92,
               "statusBreakdown": [
                 {
-                  "status": "DRAFT",
-                  "count": 35
-                },
-                {
                   "status": "OPEN",
                   "count": 35
                 },
                 {
+                  "status": "DRAFT",
+                  "count": 34
+                },
+                {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 13
+                  "count": 14
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -2571,11 +2571,11 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 21
+                  "count": 22
                 },
                 {
                   "status": "DRAFT",
-                  "count": 9
+                  "count": 8
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -2749,11 +2749,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 45
+                  "count": 44
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 21
+                  "count": 22
                 },
                 {
                   "status": "DRAFT",
@@ -2849,11 +2849,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 34
+                  "count": 33
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 23
+                  "count": 24
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -3744,11 +3744,15 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 14
+                  "count": 13
                 },
                 {
                   "status": "APPROVED BY Pengawas",
                   "count": 7
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
                 }
               ]
             },
@@ -4247,11 +4251,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 97
+                  "count": 96
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 15
+                  "count": 16
                 }
               ]
             },
@@ -5053,11 +5057,11 @@
                   "count": 27
                 },
                 {
-                  "status": "APPROVED BY Pengawas",
+                  "status": "SUBMITTED BY Pencacah",
                   "count": 23
                 },
                 {
-                  "status": "SUBMITTED BY Pencacah",
+                  "status": "APPROVED BY Pengawas",
                   "count": 22
                 },
                 {
@@ -5198,15 +5202,11 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 9
+                  "count": 10
                 },
                 {
                   "status": "APPROVED BY Pengawas",
                   "count": 3
-                },
-                {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 1
                 }
               ]
             },
@@ -5421,15 +5421,11 @@
               "statusBreakdown": [
                 {
                   "status": "DRAFT",
-                  "count": 31
+                  "count": 32
                 },
                 {
                   "status": "OPEN",
                   "count": 17
-                },
-                {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 5
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -5437,7 +5433,11 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 1
+                  "count": 3
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 2
                 }
               ]
             },
@@ -6630,11 +6630,7 @@
                 },
                 {
                   "status": "REJECTED BY Pengawas",
-                  "count": 16
-                },
-                {
-                  "status": "SUBMITTED BY Pencacah",
-                  "count": 10
+                  "count": 26
                 },
                 {
                   "status": "DRAFT",
