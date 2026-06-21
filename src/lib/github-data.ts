@@ -13,8 +13,10 @@
  *   GITHUB_REPO    - required, repo name
  *   GITHUB_BRANCH  - optional, defaults to "main"
  *
- * If the proxy reports the server is not configured, the page falls back
- * to the JSON files bundled in src/data/data/.
+ * The bundle's "latest" timestamp comes from the `last_updated` field
+ * inside the remote `progress.json` (the source of truth chosen by the
+ * data publisher). If the field is missing or unparseable, we fall back
+ * to the upstream `Last-Modified` header.
  */
 
 export type GithubProxyConfig = {
@@ -34,7 +36,10 @@ export type GithubFetchError = {
   message: string
 }
 
-export type ProgressJson = unknown
+export type ProgressJson = {
+  last_updated?: string
+  [key: string]: unknown
+}
 export type PencacahJson = unknown
 export type PengawasJson = unknown
 
@@ -93,11 +98,26 @@ async function fetchFile<T>(file: AllowedFile): Promise<GithubFileResult<T>> {
   }
 }
 
+/**
+ * Read `last_updated` from the progress.json body. The remote file uses
+ * ISO 8601 with timezone (e.g. "2026-06-21T09:12:12.683887+00:00"), which
+ * `new Date()` parses correctly. Returns null if the field is absent or
+ * unparseable so callers can fall back to the upstream header time.
+ */
+function readLastUpdated(progress: ProgressJson): Date | null {
+  if (!progress || typeof progress.last_updated !== "string") return null
+  const d = new Date(progress.last_updated)
+  return Number.isNaN(d.getTime()) ? null : d
+}
+
 export type AssignmentBundle = {
   progress: GithubFileResult<ProgressJson>
   pencacah: GithubFileResult<PencacahJson>
   pengawas: GithubFileResult<PengawasJson>
+  /** The data publisher's `last_updated` from progress.json (preferred) or the upstream header. */
   latest: Date
+  /** When we fetched the bundle from the proxy. */
+  fetchedAt: Date
 }
 
 export async function fetchAssignmentBundle(): Promise<AssignmentBundle> {
@@ -108,10 +128,11 @@ export async function fetchAssignmentBundle(): Promise<AssignmentBundle> {
     GithubFileResult<PencacahJson>,
     GithubFileResult<PengawasJson>,
   ]
-  const stamps = [progress, pencacah, pengawas]
-    .map((f) => f.lastModified?.getTime() ?? 0)
-    .filter((n) => n > 0)
+  const fetchedAt = new Date()
+  const fromBody = readLastUpdated(progress.data)
   const latest =
-    stamps.length > 0 ? new Date(Math.max(...stamps)) : progress.fetchedAt
-  return { progress, pencacah, pengawas, latest }
+    fromBody ??
+    progress.lastModified ??
+    fetchedAt
+  return { progress, pencacah, pengawas, latest, fetchedAt }
 }
