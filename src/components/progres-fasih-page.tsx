@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import {
   Card,
   CardContent,
@@ -19,9 +19,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from "@/components/progress"
 import { KpiCard } from "@/components/kpi-card"
 import { fmtNum, pct as fmtPct } from "@/lib/format"
-import pengawasPages from "@/data/data/raw/pengawas.json"
-import pencacahPages from "@/data/data/raw/pencacah.json"
-import progressData from "@/data/data/progress.json"
 import regionCsv from "@/data/17.csv?raw"
 import {
   aggregateStatuses,
@@ -31,6 +28,7 @@ import {
   type StatusKey,
 } from "@/lib/assignment-data"
 import { parseRegionCsv, type RegionName } from "@/lib/region-csv"
+import { useGithubAssignmentData } from "@/hooks/use-github-assignment-data"
 import {
   ChartContainer,
   ChartTooltip,
@@ -40,12 +38,16 @@ import {
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer } from "recharts"
 import {
   Activity,
+  AlertTriangle,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   ClipboardList,
+  CloudOff,
+  Loader2,
+  RefreshCw,
   Search,
   Users,
 } from "lucide-react"
@@ -83,29 +85,72 @@ type PmlRow = {
 
 const PAGE_SIZE = 15
 
+function formatRelative(d: Date | null): string {
+  if (!d) return "—"
+  const diff = Date.now() - d.getTime()
+  const sec = Math.round(diff / 1000)
+  if (sec < 5) return "baru saja"
+  if (sec < 60) return `${sec} detik lalu`
+  const min = Math.round(sec / 60)
+  if (min < 60) return `${min} menit lalu`
+  const hr = Math.round(min / 60)
+  if (hr < 24) return `${hr} jam lalu`
+  const day = Math.round(hr / 24)
+  if (day < 30) return `${day} hari lalu`
+  return d.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  })
+}
+
+function formatAbsolute(d: Date | null): string {
+  if (!d) return "—"
+  return d.toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
+
 type Tab = "ppl" | "pml"
 
 export function ProgresFasihPage() {
   const regionMap = useMemo(() => parseRegionCsv(regionCsv), [])
 
+  const { state, bundle, error, lastFetchedAt, refresh } =
+    useGithubAssignmentData()
+
+  // Resolve the data to use: prefer the GitHub bundle, fall back to local.
   const pengawasList = useMemo(
-    () => flattenPages(pengawasPages as never) as RawUser[],
-    []
+    () =>
+      bundle
+        ? (flattenPages(bundle.pengawas.data as never) as RawUser[])
+        : ([] as RawUser[]),
+    [bundle]
   )
   const pencacahList = useMemo(
-    () => flattenPages(pencacahPages as never) as RawUser[],
-    []
+    () =>
+      bundle
+        ? (flattenPages(bundle.pencacah.data as never) as RawUser[])
+        : ([] as RawUser[]),
+    [bundle]
   )
 
-  const names = useMemo(() => buildNames(progressData), [])
+  const names = useMemo(
+    () => (bundle ? buildNames(bundle.progress.data) : null),
+    [bundle]
+  )
 
   const pplGroups = useMemo(
-    () => buildPplGroups(pencacahList, names, regionMap),
+    () => (names ? buildPplGroups(pencacahList, names, regionMap) : []),
     [pencacahList, names, regionMap]
   )
 
   const pmlGroups = useMemo(
-    () => buildPmlGroups(pengawasList, names, regionMap),
+    () => (names ? buildPmlGroups(pengawasList, names, regionMap) : []),
     [pengawasList, names, regionMap]
   )
 
@@ -129,7 +174,7 @@ export function ProgresFasihPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-heading text-2xl font-semibold tracking-tight">
               Progres FASIH
@@ -145,6 +190,14 @@ export function ProgresFasihPage() {
               </span>
             </p>
           </div>
+          <SourceBadge
+            state={state}
+            sourceUpdatedAt={bundle ? bundle.latest : null}
+            lastFetchedAt={lastFetchedAt}
+            error={error}
+            refresh={refresh}
+            hasRemoteConfig={state !== "unconfigured"}
+          />
         </div>
       </div>
 
@@ -1023,9 +1076,7 @@ function RoleCard({
     q: string
   ) => boolean
 }) {
-  const matched =
-    !!query &&
-    matchCheck({ name, metaName, kecamatanSet }, query)
+  const matched = !!query && matchCheck({ name, metaName, kecamatanSet }, query)
   return (
     <div
       className={
@@ -1082,13 +1133,15 @@ function RoleCard({
             }
             className="flex-1"
           />
-          <span className="text-muted-foreground shrink-0 text-[11px] tabular-nums">
-            {fmtPct(total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0)}
+          <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+            {fmtPct(
+              total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
+            )}
           </span>
           {expanded ? (
-            <ChevronUp className="text-muted-foreground size-3.5 shrink-0" />
+            <ChevronUp className="size-3.5 shrink-0 text-muted-foreground" />
           ) : (
-            <ChevronDown className="text-muted-foreground size-3.5 shrink-0" />
+            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
           )}
         </div>
       </button>
@@ -1126,6 +1179,105 @@ function StatusMini({
         {label}
       </span>
       <span className="font-semibold tabular-nums">{fmtNum(value)}</span>
+    </div>
+  )
+}
+
+function SourceBadge({
+  state,
+  sourceUpdatedAt,
+  lastFetchedAt,
+  error,
+  refresh,
+  hasRemoteConfig,
+}: {
+  state: "loading" | "ready" | "error" | "unconfigured"
+  sourceUpdatedAt: Date | null
+  lastFetchedAt: Date | null
+  error: unknown
+  refresh: () => void
+  hasRemoteConfig: boolean
+}) {
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setTick((n) => n + 1), 30_000)
+    return () => clearInterval(id)
+  }, [])
+
+  const statusText = (() => {
+    if (state === "loading")
+      return hasRemoteConfig ? "Memuat data dari GitHub…" : "Memuat data…"
+    if (state === "unconfigured")
+      return "Mode lokal (GitHub belum dikonfigurasi)"
+    if (state === "error") {
+      const msg = error as { message?: string } | string | null
+      const text =
+        typeof msg === "string"
+          ? msg
+          : msg && typeof msg === "object" && "message" in msg
+            ? msg.message
+            : "Gagal memuat"
+      return `Gagal: ${text ?? "—"}`
+    }
+    if (state === "ready") {
+      if (sourceUpdatedAt) {
+        return `Diperbarui ${formatRelative(sourceUpdatedAt)}`
+      }
+      if (lastFetchedAt) {
+        return `Diperbarui ${formatRelative(lastFetchedAt)}`
+      }
+      return "Siap"
+    }
+    return ""
+  })()
+
+  const absolute = sourceUpdatedAt ?? lastFetchedAt
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      {state === "loading" ? (
+        <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+      ) : state === "error" ? (
+        <AlertTriangle className="size-3.5 text-rose-500" />
+      ) : state === "unconfigured" ? (
+        <CloudOff className="size-3.5 text-muted-foreground" />
+      ) : (
+        <CheckCircle2 className="size-3.5 text-emerald-500" />
+      )}
+      <div className="leading-tight">
+        <div
+          className={
+            state === "error"
+              ? "font-medium text-rose-600 dark:text-rose-400"
+              : "font-medium text-foreground"
+          }
+          title={absolute ? formatAbsolute(absolute) : undefined}
+        >
+          {statusText}
+        </div>
+        {absolute ? (
+          <div className="text-muted-foreground tabular-nums">
+            {formatAbsolute(absolute)}
+          </div>
+        ) : null}
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon-sm"
+        onClick={refresh}
+        disabled={state === "loading" || !hasRemoteConfig}
+        aria-label="Muat ulang data"
+        title={
+          hasRemoteConfig
+            ? "Muat ulang dari GitHub"
+            : "Konfigurasi GitHub belum diisi"
+        }
+      >
+        <RefreshCw
+          className={state === "loading" ? "size-3.5 animate-spin" : "size-3.5"}
+        />
+      </Button>
     </div>
   )
 }

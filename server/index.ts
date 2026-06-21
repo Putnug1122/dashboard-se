@@ -5,6 +5,7 @@ import { seedRouter } from "./routes/seed"
 import { settingsRouter } from "./routes/settings"
 import { authRouter } from "./routes/auth"
 import { adminRouter } from "./routes/admin"
+import { fasihGitHubRouter } from "./routes/fasih-github"
 import { purgeExpiredSessions } from "./auth"
 
 const app = express()
@@ -45,6 +46,7 @@ app.use("/api/seed", seedRouter)
 app.use("/api/settings", settingsRouter)
 app.use("/api/auth", authRouter)
 app.use("/api/admin", adminRouter)
+app.use("/api/fasih/github", fasihGitHubRouter)
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use(
