@@ -23,14 +23,14 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 8
-                },
-                {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 6
+                  "count": 9
                 },
                 {
                   "status": "APPROVED BY Pengawas",
+                  "count": 5
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
                   "count": 5
                 }
               ]
@@ -115,12 +115,16 @@
                   "count": 48
                 },
                 {
-                  "status": "SUBMITTED BY Pencacah",
+                  "status": "REJECTED BY Pengawas",
                   "count": 8
                 },
                 {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 6
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 4
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 2
                 }
               ]
             }
@@ -133,7 +137,7 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 420,
+          "total": 422,
           "regionSummary": [
             {
               "regionCode": "1707010011000100",
@@ -156,6 +160,28 @@
               ]
             },
             {
+              "regionCode": "1707010012000100",
+              "total": 58,
+              "statusBreakdown": [
+                {
+                  "status": "OPEN",
+                  "count": 28
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 14
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 9
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 7
+                }
+              ]
+            },
+            {
               "regionCode": "1707010003000100",
               "total": 56,
               "statusBreakdown": [
@@ -172,24 +198,6 @@
                 {
                   "status": "OPEN",
                   "count": 56
-                }
-              ]
-            },
-            {
-              "regionCode": "1707010012000100",
-              "total": 56,
-              "statusBreakdown": [
-                {
-                  "status": "OPEN",
-                  "count": 35
-                },
-                {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 14
-                },
-                {
-                  "status": "APPROVED BY Pengawas",
-                  "count": 7
                 }
               ]
             },
@@ -516,15 +524,15 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 341,
+          "total": 343,
           "regionSummary": [
             {
               "regionCode": "1707050033000402",
-              "total": 149,
+              "total": 151,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 101
+                  "count": 99
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
@@ -532,7 +540,7 @@
                 },
                 {
                   "status": "DRAFT",
-                  "count": 17
+                  "count": 21
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -831,7 +839,7 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 64
+                  "count": 61
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
@@ -839,7 +847,7 @@
                 },
                 {
                   "status": "DRAFT",
-                  "count": 9
+                  "count": 12
                 }
               ]
             },
@@ -862,27 +870,27 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 255,
+          "total": 256,
           "regionSummary": [
             {
               "regionCode": "1707050031000101",
-              "total": 111,
+              "total": 112,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 81
+                  "count": 80
                 },
                 {
                   "status": "DRAFT",
-                  "count": 16
+                  "count": 17
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 9
+                  "count": 7
                 },
                 {
                   "status": "REJECTED BY Pengawas",
-                  "count": 3
+                  "count": 6
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -1259,11 +1267,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 54
+                  "count": 53
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 17
+                  "count": 18
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -1488,22 +1496,22 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 87
+                  "count": 85
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 8
-                },
-                {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 5
+                  "count": 15
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 5
+                  "count": 4
                 },
                 {
                   "status": "DRAFT",
+                  "count": 1
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
                   "count": 1
                 }
               ]
@@ -1606,7 +1614,7 @@
                 },
                 {
                   "status": "DRAFT",
-                  "count": 21
+                  "count": 20
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -1618,7 +1626,7 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 2
+                  "count": 3
                 }
               ]
             },
@@ -1759,15 +1767,15 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 124
+                  "count": 123
                 },
                 {
                   "status": "APPROVED BY Pengawas",
                   "count": 7
                 },
                 {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 2
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 3
                 }
               ]
             },
@@ -1800,7 +1808,7 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 430,
+          "total": 433,
           "regionSummary": [
             {
               "regionCode": "1707030014000200",
@@ -1828,23 +1836,23 @@
             },
             {
               "regionCode": "1707030014000100",
-              "total": 94,
+              "total": 97,
               "statusBreakdown": [
                 {
                   "status": "DRAFT",
-                  "count": 37
+                  "count": 42
                 },
                 {
                   "status": "OPEN",
-                  "count": 33
+                  "count": 31
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 15
+                  "count": 12
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 8
+                  "count": 11
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -2036,19 +2044,19 @@
                   "count": 49
                 },
                 {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 8
+                },
+                {
                   "status": "APPROVED BY Pengawas",
                   "count": 5
                 },
                 {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 5
-                },
-                {
-                  "status": "SUBMITTED BY Pencacah",
-                  "count": 5
-                },
-                {
                   "status": "DRAFT",
+                  "count": 2
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
                   "count": 2
                 }
               ]
@@ -2229,27 +2237,27 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 385,
+          "total": 386,
           "regionSummary": [
             {
               "regionCode": "1707031002000100",
-              "total": 167,
+              "total": 168,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 121
+                  "count": 119
                 },
                 {
                   "status": "APPROVED BY Pengawas",
                   "count": 21
                 },
                 {
-                  "status": "SUBMITTED BY Pencacah",
-                  "count": 13
+                  "status": "DRAFT",
+                  "count": 14
                 },
                 {
-                  "status": "DRAFT",
-                  "count": 11
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 13
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -2316,31 +2324,31 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 403,
+          "total": 405,
           "regionSummary": [
             {
               "regionCode": "1707030013000100",
-              "total": 142,
+              "total": 144,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 94
+                  "count": 93
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 37
+                  "count": 39
                 },
                 {
                   "status": "APPROVED BY Pengawas",
                   "count": 8
                 },
                 {
-                  "status": "REVOKED BY Pengawas",
+                  "status": "DRAFT",
                   "count": 2
                 },
                 {
-                  "status": "DRAFT",
-                  "count": 1
+                  "status": "REVOKED BY Pengawas",
+                  "count": 2
                 }
               ]
             },
@@ -2419,7 +2427,7 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 26
+                  "count": 27
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -2427,7 +2435,7 @@
                 },
                 {
                   "status": "REJECTED BY Pengawas",
-                  "count": 4
+                  "count": 3
                 },
                 {
                   "status": "REVOKED BY Pengawas",
@@ -2634,19 +2642,19 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 455,
+          "total": 456,
           "regionSummary": [
             {
               "regionCode": "1707030001000300",
-              "total": 129,
+              "total": 130,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 107
+                  "count": 106
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 17
+                  "count": 19
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -2761,11 +2769,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 43
+                  "count": 42
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 23
+                  "count": 24
                 },
                 {
                   "status": "DRAFT",
@@ -3477,7 +3485,7 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 327,
+          "total": 328,
           "regionSummary": [
             {
               "regionCode": "1707052001000100",
@@ -3491,26 +3499,26 @@
             },
             {
               "regionCode": "1707052001000200",
-              "total": 86,
+              "total": 87,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 62
+                  "count": 61
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 12
+                  "count": 13
                 },
                 {
                   "status": "DRAFT",
-                  "count": 8
-                },
-                {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 3
+                  "count": 6
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
+                  "count": 6
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
                   "count": 1
                 }
               ]
@@ -3564,7 +3572,7 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 358,
+          "total": 359,
           "regionSummary": [
             {
               "regionCode": "1707052007000300",
@@ -3598,15 +3606,15 @@
             },
             {
               "regionCode": "1707052002000300",
-              "total": 78,
+              "total": 79,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 42
+                  "count": 41
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 19
+                  "count": 21
                 },
                 {
                   "status": "DRAFT",
@@ -3672,16 +3680,20 @@
                   "count": 200
                 },
                 {
-                  "status": "SUBMITTED BY Pencacah",
-                  "count": 13
+                  "status": "DRAFT",
+                  "count": 12
                 },
                 {
-                  "status": "DRAFT",
-                  "count": 10
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 8
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 2
+                  "count": 4
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
                 }
               ]
             },
@@ -3918,11 +3930,11 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 31
+                  "count": 29
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 1
+                  "count": 3
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -3971,11 +3983,15 @@
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 13
+                  "count": 9
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 6
+                  "count": 7
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 3
                 }
               ]
             },
@@ -4308,11 +4324,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 83
+                  "count": 82
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 11
+                  "count": 12
                 }
               ]
             },
@@ -4371,11 +4387,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 125
+                  "count": 124
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 27
+                  "count": 28
                 },
                 {
                   "status": "DRAFT",
@@ -4721,11 +4737,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 177
+                  "count": 176
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 5
+                  "count": 6
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -4766,7 +4782,7 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 399,
+          "total": 400,
           "regionSummary": [
             {
               "regionCode": "1707040002000200",
@@ -4784,23 +4800,23 @@
             },
             {
               "regionCode": "1707040002000301",
-              "total": 131,
+              "total": 132,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 79
+                  "count": 77
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 29
+                  "count": 30
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 12
                 },
                 {
                   "status": "APPROVED BY Pengawas",
                   "count": 11
-                },
-                {
-                  "status": "DRAFT",
-                  "count": 10
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -4841,7 +4857,7 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 393,
+          "total": 394,
           "regionSummary": [
             {
               "regionCode": "1707040001000300",
@@ -4865,19 +4881,19 @@
             },
             {
               "regionCode": "1707040006000402",
-              "total": 92,
+              "total": 93,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 49
+                  "count": 47
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 24
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
                   "count": 22
-                },
-                {
-                  "status": "DRAFT",
-                  "count": 21
                 }
               ]
             },
@@ -5070,11 +5086,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 27
+                  "count": 26
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 23
+                  "count": 24
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -5283,11 +5299,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 64
+                  "count": 61
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 28
+                  "count": 31
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -5409,7 +5425,7 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 357,
+          "total": 358,
           "regionSummary": [
             {
               "regionCode": "1707011003000200",
@@ -5433,15 +5449,15 @@
             },
             {
               "regionCode": "1707011001000300",
-              "total": 57,
+              "total": 58,
               "statusBreakdown": [
                 {
                   "status": "DRAFT",
-                  "count": 32
+                  "count": 35
                 },
                 {
                   "status": "OPEN",
-                  "count": 17
+                  "count": 15
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -5484,11 +5500,11 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 171
+                  "count": 170
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 14
+                  "count": 15
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -5667,7 +5683,7 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 360,
+          "total": 361,
           "regionSummary": [
             {
               "regionCode": "1707020016000700",
@@ -5681,7 +5697,7 @@
             },
             {
               "regionCode": "1707020016000200",
-              "total": 99,
+              "total": 100,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
@@ -5689,7 +5705,7 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 16
+                  "count": 17
                 },
                 {
                   "status": "DRAFT",
@@ -5856,7 +5872,7 @@
           "roleName": "Pencacah",
           "isPencacah": true,
           "roleSequence": 8,
-          "total": 363,
+          "total": 364,
           "regionSummary": [
             {
               "regionCode": "1707051001000100",
@@ -5880,15 +5896,15 @@
             },
             {
               "regionCode": "1707051001000300",
-              "total": 89,
+              "total": 90,
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 39
+                  "count": 35
                 },
                 {
                   "status": "DRAFT",
-                  "count": 20
+                  "count": 24
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -5896,7 +5912,7 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 10
+                  "count": 11
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -5987,20 +6003,16 @@
                   "count": 95
                 },
                 {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 14
+                },
+                {
                   "status": "DRAFT",
                   "count": 12
                 },
                 {
-                  "status": "SUBMITTED BY Pencacah",
-                  "count": 12
-                },
-                {
-                  "status": "APPROVED BY Pengawas",
-                  "count": 4
-                },
-                {
                   "status": "REJECTED BY Pengawas",
-                  "count": 3
+                  "count": 5
                 }
               ]
             },
@@ -6449,7 +6461,7 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 39
+                  "count": 38
                 },
                 {
                   "status": "REJECTED BY Pengawas",
@@ -6461,7 +6473,7 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 3
+                  "count": 4
                 }
               ]
             },
@@ -6542,15 +6554,15 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 78
+                  "count": 75
+                },
+                {
+                  "status": "DRAFT",
+                  "count": 11
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
                   "count": 11
-                },
-                {
-                  "status": "DRAFT",
-                  "count": 8
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -6646,15 +6658,19 @@
                 },
                 {
                   "status": "REJECTED BY Pengawas",
-                  "count": 25
+                  "count": 24
                 },
                 {
                   "status": "DRAFT",
-                  "count": 10
+                  "count": 9
                 },
                 {
                   "status": "APPROVED BY Pengawas",
                   "count": 8
+                },
+                {
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 2
                 }
               ]
             }
@@ -6714,12 +6730,12 @@
                   "count": 50
                 },
                 {
-                  "status": "DRAFT",
-                  "count": 16
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 17
                 },
                 {
-                  "status": "SUBMITTED BY Pencacah",
-                  "count": 16
+                  "status": "DRAFT",
+                  "count": 15
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -6807,7 +6823,7 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 114
+                  "count": 113
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
@@ -6815,7 +6831,7 @@
                 },
                 {
                   "status": "DRAFT",
-                  "count": 9
+                  "count": 10
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -6894,7 +6910,7 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 71
+                  "count": 69
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
@@ -6902,7 +6918,7 @@
                 },
                 {
                   "status": "DRAFT",
-                  "count": 8
+                  "count": 10
                 },
                 {
                   "status": "APPROVED BY Pengawas",
@@ -7383,27 +7399,23 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 87
+                  "count": 86
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 11
+                  "count": 8
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 3
+                  "count": 5
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 4
                 },
                 {
                   "status": "DRAFT",
                   "count": 2
-                },
-                {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 1
-                },
-                {
-                  "status": "REVOKED BY Pengawas",
-                  "count": 1
                 }
               ]
             },
@@ -7518,15 +7530,19 @@
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 15
+                  "count": 13
+                },
+                {
+                  "status": "APPROVED BY Pengawas",
+                  "count": 4
                 },
                 {
                   "status": "DRAFT",
                   "count": 4
                 },
                 {
-                  "status": "APPROVED BY Pengawas",
-                  "count": 3
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
                 }
               ]
             },
@@ -7580,19 +7596,23 @@
                   "count": 175
                 },
                 {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 7
+                },
+                {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 10
+                  "count": 6
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 3
-                },
-                {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 3
+                  "count": 2
                 },
                 {
                   "status": "DRAFT",
+                  "count": 1
+                },
+                {
+                  "status": "REVOKED BY Pengawas",
                   "count": 1
                 }
               ]
@@ -7647,16 +7667,16 @@
                   "count": 83
                 },
                 {
-                  "status": "REJECTED BY Pengawas",
-                  "count": 11
+                  "status": "SUBMITTED BY Pencacah",
+                  "count": 9
                 },
                 {
-                  "status": "SUBMITTED BY Pencacah",
-                  "count": 6
+                  "status": "REJECTED BY Pengawas",
+                  "count": 7
                 },
                 {
                   "status": "APPROVED BY Pengawas",
-                  "count": 3
+                  "count": 4
                 }
               ]
             },
@@ -7731,15 +7751,19 @@
               "statusBreakdown": [
                 {
                   "status": "OPEN",
-                  "count": 29
+                  "count": 26
                 },
                 {
                   "status": "SUBMITTED BY Pencacah",
-                  "count": 16
+                  "count": 18
                 },
                 {
                   "status": "APPROVED BY Pengawas",
                   "count": 2
+                },
+                {
+                  "status": "REJECTED BY Pengawas",
+                  "count": 1
                 }
               ]
             },
