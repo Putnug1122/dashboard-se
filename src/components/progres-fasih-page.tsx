@@ -1027,7 +1027,13 @@ function RoleTableRows({
         <td className="px-3 py-2">
           <Progress
             value={
-              total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
+              total > 0
+                ? (byStatus.approved +
+                    byStatus.submitted +
+                    byStatus.rejected +
+                    byStatus.draft) /
+                  total
+                : 0
             }
             showLabel
             className="min-w-28"
@@ -1129,13 +1135,25 @@ function RoleCard({
         <div className="flex items-center gap-2">
           <Progress
             value={
-              total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
+              total > 0
+                ? (byStatus.approved +
+                    byStatus.submitted +
+                    byStatus.rejected +
+                    byStatus.draft) /
+                  total
+                : 0
             }
             className="flex-1"
           />
           <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
             {fmtPct(
-              total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
+              total > 0
+                ? (byStatus.approved +
+                    byStatus.submitted +
+                    byStatus.rejected +
+                    byStatus.draft) /
+                  total
+                : 0
             )}
           </span>
           {expanded ? (
@@ -1351,7 +1369,11 @@ function RegionTable({ regions }: { regions: RegionRow[] }) {
                 <Progress
                   value={
                     r.total > 0
-                      ? (r.byStatus.approved + r.byStatus.submitted) / r.total
+                      ? (r.byStatus.approved +
+                          r.byStatus.submitted +
+                          r.byStatus.rejected +
+                          r.byStatus.draft) /
+                        r.total
                       : 0
                   }
                   showLabel
