@@ -30,3 +30,9 @@ server/db/migrations/meta/_journal.json.bak
 *.njsproj
 *.sln
 *.sw?
+
+src/data/datatable
+src/data/pengawas.json
+src/data/pencacah.json
+src/data/pmlppl.csv
+src/data/progress.json
