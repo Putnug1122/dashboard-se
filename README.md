@@ -101,6 +101,7 @@ drizzle.config.ts
 | `pnpm db:push`     | Push the schema directly (no migration file)             |
 | `pnpm db:seed`     | Idempotent seeder (kecamatan/pml/ppl from `seed.json`)   |
 | `pnpm db:seed:admin` | Create/rotate the admin login (`ADMIN_EMAIL`/`ADMIN_PASSWORD` env) |
+| `pnpm db:sync-anomali` | Ingest `src/data/{keluarga,usaha}/*.json` into the DB (run locally, see "Keeping the Anomali page populated" below) |
 | `pnpm db:studio`   | Open Drizzle Studio                                      |
 
 ## API
@@ -187,6 +188,44 @@ DATABASE_URL='postgres://user:pass@db-host:5432/dashboard_se?sslmode=require' \
 
 `db:migrate` is idempotent; `db:seed` upserts kecamatan/PML/PPL and creates
 the singleton settings row without touching existing `daily_logs`.
+
+### Keeping the Anomali page populated (local sync)
+
+The Anomali Data page reads from the Postgres database. The source
+JSON dumps under `src/data/{keluarga,usaha,progress,datatable}/` are
+**not shipped with the production image** (they're gitignored and the
+Dockerfile only copies `server/` for the API). The flow is:
+
+1. On your **local machine**, with the fresh JSON dumps in place, run
+   the sync pointed at the production database:
+
+   ```bash
+   DATABASE_URL='postgres://user:pass@db-host:5432/dashboard_se?sslmode=require' \
+     pnpm db:sync-anomali
+   ```
+
+   The sync is idempotent. The anomali table is the only thing it
+   touches. Repeat it whenever the publisher pushes a new dump
+   (typically every 2 days for the keluarga/usaha files).
+
+2. The production API serves the anomali page straight from Postgres.
+   No `progress.json` or datatable files are needed on the server —
+   `nama_petugas` and `nama_tercantum` lookups are gated behind
+   `ANOMALI_LOOKUP_ENABLED` (default `false` in production) and just
+   stay empty, which is fine because the anomali rows already carry
+   the resolved names baked in by the publisher.
+
+3. If you ever need the in-memory lookups on the server (e.g. you want
+   to surface the resolved `nama_tercantum` fallback for rows that
+   shipped without one), set `ANOMALI_LOOKUP_ENABLED=true` on the API
+   container **and** ship the source JSON files into the image. With
+   the current Dockerfile, that means adding the folders to the `api`
+   stage's `COPY`.
+
+The `POST /api/anomali/sync` admin endpoint exists for convenience but
+will fail on production because the source folders aren't there. The
+preferred path is the local `pnpm db:sync-anomali` against the prod
+`DATABASE_URL`.
 
 ### Build only the image you need
 

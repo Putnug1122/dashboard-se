@@ -33,6 +33,12 @@ function normalizeDatabaseUrl(raw: string): string {
   }
 }
 
+function boolFlag(name: string, fallback: boolean): boolean {
+  const raw = process.env[name]
+  if (raw === undefined) return fallback
+  return raw.toLowerCase() === "true" || raw === "1"
+}
+
 export const env = {
   DATABASE_URL: normalizeDatabaseUrl(required("DATABASE_URL")),
   PORT: Number(process.env.PORT ?? 4000),
@@ -41,4 +47,18 @@ export const env = {
   DB_SSL_REJECT_UNAUTHORIZED:
     (process.env.DB_SSL_REJECT_UNAUTHORIZED ?? "false").toLowerCase() ===
     "true",
+  /**
+   * Whether the anomali page should try to load the in-memory lookup
+   * tables from `src/data/progress.json` and `src/data/datatable/`.
+   *
+   * On production deployments the source JSON folders are not shipped
+   * (they're huge and refreshed separately by a local sync). Set this
+   * to `false` (the default) to skip the file scan and boot with
+   * empty lookups — the API still works, but officer names and
+   * `nama_tercantum` fallbacks will be empty until the lookup data is
+   * provided some other way.
+   *
+   * Set to `true` in dev when the data folders are present locally.
+   */
+  ANOMALI_LOOKUP_ENABLED: boolFlag("ANOMALI_LOOKUP_ENABLED", false),
 }

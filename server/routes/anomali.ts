@@ -1,10 +1,11 @@
 /**
  * Public HTTP API for the "Anomali Data" page.
  *
- *   GET /api/anomali          paginated, filtered list of anomali
- *   GET /api/anomali/summary  totals for the summary cards
+ *   GET /api/anomali             paginated, filtered list of anomali
+ *   GET /api/anomali/summary     totals for the summary cards
+ *   GET /api/anomali/kecamatan   distinct kecamatan names
  *   PUT /api/anomali/:id/tindak-lanjut  update follow-up status
- *   POST /api/anomali/sync    trigger a sync (admin only)
+ *   POST /api/anomali/sync       trigger a sync (admin only)
  *
  * The list rows are enriched in JS using the in-memory snapshot
  * (`server/lib/anomali-datatable.ts`):
@@ -12,6 +13,14 @@
  *   - `namaTercantumResolved`    ← anomali's own `nama_tercantum`, falling
  *                                  back to the datatable's `data1` by
  *                                  `assignment_id`
+ *
+ * Both enrichment sources are gated behind `ANOMALI_LOOKUP_ENABLED` (env).
+ * On production builds the source JSON files are not shipped, so the
+ * flag defaults to `false` and the lookups are empty (the API still
+ * works, just without the resolved names). The data flow is:
+ *
+ *   local machine  →  `pnpm db:sync-anomali`  →  Postgres
+ *   prod API       →  read directly from Postgres
  *
  * `tindakLanjut` is nullable: an anomali is "belum ditindaklanjuti"
  * until a user explicitly clicks one of the action buttons. The summary

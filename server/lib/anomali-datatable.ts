@@ -27,6 +27,7 @@
 import { readFile, readdir } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import { dirname, resolve } from "node:path"
+import { env } from "../env"
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const PROGRESS_PATH = resolve(__dirname, "../../src/data/progress.json")
@@ -59,6 +60,8 @@ type Snapshot = {
   byUserId: Map<string, string>
   /** assignment id → first listing name (from datatable). */
   byAssignmentId: Map<string, string>
+  /** Whether the lookup is enabled (env flag) AND we actually loaded anything. */
+  enabled: boolean
   progressLoaded: boolean
   progressUserCount: number
   datatableLoaded: boolean
@@ -180,6 +183,23 @@ async function loadDatatable(
 }
 
 async function buildSnapshot(): Promise<Snapshot> {
+  // Production builds don't ship src/data/{progress.json,datatable/} —
+  // they're refreshed on a local machine and the data lives in Postgres.
+  // Skip the file scan entirely when the flag is off so we don't spam
+  // "not found" warnings on every boot.
+  if (!env.ANOMALI_LOOKUP_ENABLED) {
+    return {
+      byUserId: new Map(),
+      byAssignmentId: new Map(),
+      enabled: false,
+      progressLoaded: false,
+      progressUserCount: 0,
+      datatableLoaded: false,
+      datatableFileCount: 0,
+      datatableRowCount: 0,
+      loadedAt: new Date(),
+    }
+  }
   const byUserId = new Map<string, string>()
   const byAssignmentId = new Map<string, string>()
   const progress = await loadProgress(byUserId)
@@ -187,6 +207,7 @@ async function buildSnapshot(): Promise<Snapshot> {
   return {
     byUserId,
     byAssignmentId,
+    enabled: true,
     progressLoaded: progress.loaded,
     progressUserCount: progress.userCount,
     datatableLoaded: datatable.loaded,
@@ -211,11 +232,15 @@ export async function getAnomaliDatatable(): Promise<Snapshot> {
 /** Build the snapshot at server boot and log a short summary. */
 export async function preloadAnomaliDatatable(): Promise<Snapshot> {
   const s = await getAnomaliDatatable()
+  if (!s.enabled) {
+    console.log(
+      "[anomali-datatable] lookup disabled (ANOMALI_LOOKUP_ENABLED=false) — officer/listing name enrichment will be empty"
+    )
+    return s
+  }
   const parts: string[] = []
   if (s.progressLoaded) {
-    parts.push(
-      `progress: ${s.progressUserCount} named users`
-    )
+    parts.push(`progress: ${s.progressUserCount} named users`)
   } else {
     parts.push("progress: missing")
   }

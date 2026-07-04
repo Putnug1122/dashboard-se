@@ -101,6 +101,15 @@ async function listJson(dir: string): Promise<string[]> {
   }
 }
 
+async function dirExists(dir: string): Promise<boolean> {
+  try {
+    const entries = await readdir(dir, { withFileTypes: true })
+    return Array.isArray(entries)
+  } catch {
+    return false
+  }
+}
+
 function normaliseAnomali(
   raw: AnomaliFile[number],
   fileName: string,
@@ -438,6 +447,30 @@ export async function runAnomaliSync(
 ): Promise<SyncReport> {
   const startedAt = new Date()
   log(opts, `starting (full=${Boolean(opts.full)})`)
+
+  // Fail loudly if the source data folders are missing. The sync is
+  // designed to be run on a dev machine that has the JSON dumps on
+  // disk; on production the folders are not shipped and a no-op
+  // success would silently wipe the database.
+  const missing: string[] = []
+  if (!(await dirExists(KELUARGA_DIR))) missing.push(KELUARGA_DIR)
+  if (!(await dirExists(USAHA_DIR))) missing.push(USAHA_DIR)
+  if (missing.length > 0) {
+    const msg =
+      `Cannot run anomali sync: source data folder(s) missing:\n` +
+      missing.map((d) => `  - ${d}`).join("\n") +
+      `\nThe sync must be run from a checkout that includes the JSON dumps ` +
+      `under src/data/{keluarga,usaha}/. Production builds intentionally do ` +
+      `not ship these folders — set ANOMALI_LOOKUP_ENABLED=true on the ` +
+      `server and refresh the database by running this script locally against ` +
+      `the production DATABASE_URL.`
+    if (opts.silent) {
+      // Caller asked for silence (e.g. the admin endpoint) — throw so
+      // the caller can surface the error to the user.
+      throw new Error(msg)
+    }
+    throw new Error(msg)
+  }
 
   const keluarga = await syncDir(KELUARGA_DIR, "keluarga", opts)
   log(
