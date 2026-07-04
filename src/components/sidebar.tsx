@@ -5,10 +5,15 @@ import { store, useStore } from "@/lib/store"
 import { buildKecStats } from "@/lib/stats"
 import { pct, fmtNum } from "@/lib/format"
 import { DAILY_TARGET_PCT } from "@/types"
-import { Home, MapPinned, BookOpen, ListChecks } from "lucide-react"
+import { Home, MapPinned, BookOpen, ListChecks, AlertTriangle } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 
-type View = "overview" | `kec:${string}` | "petunjuk" | "progres-fasih"
+type View =
+  | "overview"
+  | `kec:${string}`
+  | "petunjuk"
+  | "progres-fasih"
+  | "anomali"
 
 type Props = {
   current: View
@@ -71,6 +76,13 @@ export function Sidebar({ current, onNavigate, variant = "desktop" }: Props) {
           icon={<ListChecks className="size-4" />}
           label="Progres FASIH"
           sub="Status per petugas"
+        />
+        <NavItem
+          active={current === "anomali"}
+          onClick={() => onNavigate("anomali")}
+          icon={<AlertTriangle className="size-4" />}
+          label="Anomali Data"
+          sub="Keluarga & Usaha"
         />
       </div>
       <div className="px-4 pb-1">

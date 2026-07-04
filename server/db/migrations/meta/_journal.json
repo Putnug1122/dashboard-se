@@ -15,6 +15,20 @@
       "when": 1781789354549,
       "tag": "0001_groovy_professor_monster",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783127703544,
+      "tag": "0002_clammy_lilith",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1783128863974,
+      "tag": "0003_nosy_stepford_cuckoos",
+      "breakpoints": true
     }
   ]
 }

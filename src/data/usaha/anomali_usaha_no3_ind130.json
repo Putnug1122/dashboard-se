@@ -1,0 +1,27 @@
+[
+  {
+    "id": "T_MIKRO_ANOMALI_USAHA_3-2719fa4e-a6df-4999-8c78-6a8cbc7bf8b3-130-1707050013000100",
+    "source_table": "T_MIKRO_ANOMALI_USAHA_3",
+    "source_type": "usaha",
+    "anomali_no": 3,
+    "id_indikator": 130,
+    "anomali_title": "Jumlah Anomali Data 3 (Bukan badan usaha tetapi ada penyertaan modal korporasi) belum ditindaklanjuti",
+    "assignment_id": "2719fa4e-a6df-4999-8c78-6a8cbc7bf8b3",
+    "nama_tercantum": "UTP TANAMAN PANGAN",
+    "link_fasih": "https://fasih-sm.bps.go.id/app/assignment-detail/2719fa4e-a6df-4999-8c78-6a8cbc7bf8b3",
+    "id_petugas": "c02f722e-9eca-4765-8251-a39a7b4a0711",
+    "email": "prendialviando@gmail.com",
+    "nama_provinsi": "BENGKULU",
+    "nama_kabupaten": "LEBONG",
+    "nama_kecamatan": "LEBONG UTARA",
+    "nama_desa": "TALANG ULU",
+    "level_1_code": null,
+    "level_2_code": null,
+    "level_3_code": null,
+    "level_4_code": null,
+    "level_5_code": null,
+    "level_6_code": "1707050013000100",
+    "kode_wilayah": "1707050013000100",
+    "is_resolved": false
+  }
+]

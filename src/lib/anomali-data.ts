@@ -1,0 +1,123 @@
+/**
+ * Client-side loader for the "Anomali Data" page.
+ *
+ * The anomali data lives in the Postgres database. The server's sync
+ * script (`server/scripts/sync-anomali.ts`) ingests the JSON dumps in
+ * `src/data/{keluarga,usaha}/` on demand — the browser only ever talks
+ * to our own API, not to those files.
+ *
+ * `tindakLanjut` is `null` until the user explicitly clicks one of the
+ * action buttons. `BELUM` is the matching filter value.
+ */
+
+export type TindakLanjut = "DIBERIKAN_CATATAN" | "DIPERBAIKI"
+export type TindakLanjutFilter = "BELUM" | TindakLanjut
+
+export type AnomaliEntry = {
+  id: string
+  sourceType: "keluarga" | "usaha"
+  anomaliNo: number
+  anomaliTitle: string
+  assignmentId: string | null
+  namaTercantum: string | null
+  linkFasih: string | null
+  idPetugas: string | null
+  email: string | null
+  namaKecamatan: string | null
+  namaDesa: string | null
+  namaTercantumResolved: string | null
+  namaPetugas: string | null
+  tindakLanjut: TindakLanjut | null
+}
+
+export type AnomaliList = {
+  items: AnomaliEntry[]
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
+export type AnomaliSummary = {
+  total: number
+  totalKeluarga: number
+  totalUsaha: number
+  totalDiberikanCatatan: number
+  totalDiperbaiki: number
+  totalBelumDitindaklanjuti: number
+  totalKecamatan: number
+  topKecamatan: { name: string; count: number } | null
+}
+
+function apiBase(): string {
+  const base = import.meta.env.VITE_API_BASE_URL ?? ""
+  return base ? base.replace(/\/$/, "") : ""
+}
+
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const url = apiBase() + path
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      "content-type": "application/json",
+      ...(init?.headers ?? {}),
+    },
+  })
+  if (!res.ok) {
+    let message = `Permintaan gagal (${res.status})`
+    try {
+      const body = (await res.json()) as { error?: unknown }
+      if (typeof body?.error === "string") message = body.error
+      else if (body?.error && typeof body.error === "object") {
+        message = JSON.stringify(body.error)
+      }
+    } catch {
+      /* ignore */
+    }
+    const err = new Error(message)
+    ;(err as Error & { status?: number }).status = res.status
+    throw err
+  }
+  return (await res.json()) as T
+}
+
+export type ListFilters = {
+  q?: string
+  kec?: string
+  source?: "keluarga" | "usaha"
+  status?: TindakLanjutFilter
+  page?: number
+  pageSize?: number
+}
+
+export async function fetchAnomaliList(filters: ListFilters): Promise<AnomaliList> {
+  const qs = new URLSearchParams()
+  if (filters.q) qs.set("q", filters.q)
+  if (filters.kec && filters.kec !== "all") qs.set("kec", filters.kec)
+  if (filters.source && filters.source !== "all")
+    qs.set("source", filters.source)
+  if (filters.status) qs.set("status", filters.status)
+  if (filters.page) qs.set("page", String(filters.page))
+  if (filters.pageSize) qs.set("pageSize", String(filters.pageSize))
+  const suffix = qs.toString() ? `?${qs.toString()}` : ""
+  return api<AnomaliList>(`/api/anomali${suffix}`)
+}
+
+export async function fetchAnomaliSummary(): Promise<AnomaliSummary> {
+  return api<AnomaliSummary>("/api/anomali/summary")
+}
+
+export async function fetchAnomaliKecamatan(): Promise<string[]> {
+  const r = await api<{ items: string[] }>("/api/anomali/kecamatan")
+  return r.items
+}
+
+export async function setTindakLanjut(
+  id: string,
+  status: TindakLanjut
+): Promise<{ anomaliId: string; status: TindakLanjut; updatedAt: string }> {
+  return api(`/api/anomali/${encodeURIComponent(id)}/tindak-lanjut`, {
+    method: "PUT",
+    body: JSON.stringify({ status }),
+  })
+}

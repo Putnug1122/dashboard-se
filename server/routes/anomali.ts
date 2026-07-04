@@ -1,0 +1,385 @@
+/**
+ * Public HTTP API for the "Anomali Data" page.
+ *
+ *   GET /api/anomali          paginated, filtered list of anomali
+ *   GET /api/anomali/summary  totals for the summary cards
+ *   PUT /api/anomali/:id/tindak-lanjut  update follow-up status
+ *   POST /api/anomali/sync    trigger a sync (admin only)
+ *
+ * The list rows are enriched in JS using the in-memory snapshot
+ * (`server/lib/anomali-datatable.ts`):
+ *   - `namaPetugas`              ← `progress.json` by `id_petugas`
+ *   - `namaTercantumResolved`    ← anomali's own `nama_tercantum`, falling
+ *                                  back to the datatable's `data1` by
+ *                                  `assignment_id`
+ *
+ * `tindakLanjut` is nullable: an anomali is "belum ditindaklanjuti"
+ * until a user explicitly clicks one of the action buttons. The summary
+ * card `totalBelumDitindaklanjuti` is `rows - diberikanCatatan - diperbaiki`.
+ */
+import { Router } from "express"
+import { and, asc, eq, isNull, like, or, sql } from "drizzle-orm"
+import { z } from "zod"
+import { db } from "../db/client"
+import { anomali, anomaliTindakLanjut } from "../db/schema"
+import { requireAuth } from "../middleware"
+import { runAnomaliSync } from "../scripts/sync-anomali"
+import {
+  getAnomaliDatatable,
+  resolveNamaPetugas,
+  resolveNamaTercantum,
+} from "../lib/anomali-datatable"
+
+export const anomaliRouter = Router()
+
+const TINDAK_LANJUT_VALUES = [
+  "DIBERIKAN_CATATAN",
+  "DIPERBAIKI",
+] as const
+
+type TindakLanjut = (typeof TINDAK_LANJUT_VALUES)[number]
+
+const TINDAK_LANJUT_SET = new Set<string>(TINDAK_LANJUT_VALUES)
+
+function isSourceType(v: string): v is "keluarga" | "usaha" {
+  return v === "keluarga" || v === "usaha"
+}
+
+type DbAnomaliRow = {
+  id: string
+  sourceType: "keluarga" | "usaha"
+  anomaliNo: number
+  anomaliTitle: string
+  assignmentId: string | null
+  namaTercantum: string | null
+  linkFasih: string | null
+  idPetugas: string | null
+  email: string | null
+  namaKecamatan: string | null
+  namaDesa: string | null
+  status: string | null
+}
+
+const listQuerySchema = z.object({
+  q: z.string().trim().optional(),
+  kec: z.string().trim().optional(),
+  source: z
+    .string()
+    .optional()
+    .transform((v) => (v && v !== "all" ? v : undefined))
+    .refine((v) => v === undefined || isSourceType(v), {
+      message: "source must be 'keluarga' or 'usaha'",
+    }),
+  /**
+   * Status filter. `BELUM` matches anomali with no follow-up status set
+   * yet (the user hasn't clicked a button). `DIBERIKAN_CATATAN` and
+   * `DIPERBAIKI` match the two explicit states. `undefined` / `all` =
+   * no filter.
+   */
+  status: z
+    .string()
+    .optional()
+    .transform((v) => {
+      if (!v || v === "all") return undefined
+      if (v === "BELUM") return "BELUM"
+      if (TINDAK_LANJUT_SET.has(v)) return v as TindakLanjut
+      return v
+    })
+    .refine(
+      (v) =>
+        v === undefined ||
+        v === "BELUM" ||
+        TINDAK_LANJUT_SET.has(v as string),
+      { message: "status must be BELUM, DIBERIKAN_CATATAN or DIPERBAIKI" }
+    ),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(200).default(25),
+})
+
+type ListFilters = z.infer<typeof listQuerySchema>
+
+function buildListConditions(f: ListFilters) {
+  const conds = []
+  if (f.kec && f.kec !== "all") {
+    conds.push(eq(anomali.namaKecamatan, f.kec))
+  }
+  if (f.source) {
+    conds.push(eq(anomali.sourceType, f.source))
+  }
+  if (f.q) {
+    const term = `%${f.q.toLowerCase()}%`
+    conds.push(
+      or(
+        like(sql`lower(${anomali.anomaliTitle})`, term),
+        like(sql`lower(coalesce(${anomali.namaTercantum}, ''))`, term),
+        like(sql`lower(coalesce(${anomali.namaKecamatan}, ''))`, term),
+        like(sql`lower(coalesce(${anomali.namaDesa}, ''))`, term),
+        like(sql`lower(${anomali.sourceType})`, term),
+        like(sql`lower(${anomali.anomaliNo}::text)`, term)
+      )
+    )
+  }
+  return conds
+}
+
+function normaliseStatus(raw: string | null): TindakLanjut | null {
+  if (raw && TINDAK_LANJUT_SET.has(raw)) return raw as TindakLanjut
+  return null
+}
+
+function enrichRow(
+  row: DbAnomaliRow,
+  snap: Awaited<ReturnType<typeof getAnomaliDatatable>>
+) {
+  return {
+    id: row.id,
+    sourceType: row.sourceType,
+    anomaliNo: row.anomaliNo,
+    anomaliTitle: row.anomaliTitle,
+    assignmentId: row.assignmentId,
+    namaTercantum: row.namaTercantum,
+    linkFasih: row.linkFasih,
+    idPetugas: row.idPetugas,
+    email: row.email,
+    namaKecamatan: row.namaKecamatan,
+    namaDesa: row.namaDesa,
+    namaTercantumResolved: resolveNamaTercantum(
+      snap,
+      row.namaTercantum,
+      row.assignmentId
+    ),
+    namaPetugas: resolveNamaPetugas(snap, row.idPetugas),
+    tindakLanjut: normaliseStatus(row.status),
+  }
+}
+
+/**
+ * Combine the row filters with the status filter. `BELUM` means
+ * "no tindak_lanjut row exists", which is `isNull(anomaliTindakLanjut.status)`.
+ */
+function withStatusFilter(
+  baseWhere: ReturnType<typeof and>,
+  statusFilter: ListFilters["status"]
+) {
+  if (statusFilter === undefined) return baseWhere
+  if (statusFilter === "BELUM") {
+    return baseWhere
+      ? and(baseWhere, isNull(anomaliTindakLanjut.status))
+      : isNull(anomaliTindakLanjut.status)
+  }
+  return baseWhere
+    ? and(baseWhere, eq(anomaliTindakLanjut.status, statusFilter))
+    : eq(anomaliTindakLanjut.status, statusFilter)
+}
+
+/* -------------------------------------------------------------------------- */
+/*  GET /api/anomali/summary                                                   */
+/* -------------------------------------------------------------------------- */
+
+anomaliRouter.get("/kecamatan", async (_req, res, next) => {
+  try {
+    const rows = await db
+      .selectDistinct({ namaKecamatan: anomali.namaKecamatan })
+      .from(anomali)
+    const names = rows
+      .map((r) => r.namaKecamatan)
+      .filter((n): n is string => typeof n === "string" && n.length > 0)
+      .sort((a, b) => a.localeCompare(b))
+    res.json({ items: names })
+  } catch (err) {
+    next(err)
+  }
+})
+
+anomaliRouter.get("/summary", async (_req, res, next) => {
+  try {
+    const rows = await db
+      .select({
+        sourceType: anomali.sourceType,
+        namaKecamatan: anomali.namaKecamatan,
+        status: anomaliTindakLanjut.status,
+      })
+      .from(anomali)
+      .leftJoin(
+        anomaliTindakLanjut,
+        eq(anomaliTindakLanjut.anomaliId, anomali.id)
+      )
+
+    let totalKeluarga = 0
+    let totalUsaha = 0
+    let totalDiberikanCatatan = 0
+    let totalDiperbaiki = 0
+    let totalBelum = 0
+    const kecCounts = new Map<string, number>()
+
+    for (const r of rows) {
+      if (r.sourceType === "keluarga") totalKeluarga += 1
+      else if (r.sourceType === "usaha") totalUsaha += 1
+
+      const s = normaliseStatus(r.status)
+      if (s === "DIBERIKAN_CATATAN") totalDiberikanCatatan += 1
+      else if (s === "DIPERBAIKI") totalDiperbaiki += 1
+      else totalBelum += 1
+
+      if (r.namaKecamatan) {
+        kecCounts.set(
+          r.namaKecamatan,
+          (kecCounts.get(r.namaKecamatan) ?? 0) + 1
+        )
+      }
+    }
+
+    let topKecamatan: { name: string; count: number } | null = null
+    for (const [name, count] of kecCounts) {
+      if (!topKecamatan || count > topKecamatan.count) {
+        topKecamatan = { name, count }
+      }
+    }
+
+    res.json({
+      total: rows.length,
+      totalKeluarga,
+      totalUsaha,
+      totalDiberikanCatatan,
+      totalDiperbaiki,
+      totalBelumDitindaklanjuti: totalBelum,
+      totalKecamatan: kecCounts.size,
+      topKecamatan,
+    })
+  } catch (err) {
+    next(err)
+  }
+})
+
+/* -------------------------------------------------------------------------- */
+/*  GET /api/anomali  (paged, filtered list)                                   */
+/* -------------------------------------------------------------------------- */
+
+anomaliRouter.get("/", async (req, res, next) => {
+  try {
+    const parsed = listQuerySchema.safeParse(req.query)
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.flatten() })
+    }
+    const f = parsed.data
+    const conds = buildListConditions(f)
+    const baseWhere = conds.length > 0 ? and(...conds) : undefined
+    const whereWithStatus = withStatusFilter(baseWhere, f.status)
+
+    const totalRow = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(anomali)
+      .leftJoin(
+        anomaliTindakLanjut,
+        eq(anomaliTindakLanjut.anomaliId, anomali.id)
+      )
+      .where(whereWithStatus)
+    const total = Number(totalRow[0]?.n ?? 0)
+    const totalPages = Math.max(1, Math.ceil(total / f.pageSize))
+
+    const dbRows = (await db
+      .select({
+        id: anomali.id,
+        sourceType: anomali.sourceType,
+        anomaliNo: anomali.anomaliNo,
+        anomaliTitle: anomali.anomaliTitle,
+        assignmentId: anomali.assignmentId,
+        namaTercantum: anomali.namaTercantum,
+        linkFasih: anomali.linkFasih,
+        idPetugas: anomali.idPetugas,
+        email: anomali.email,
+        namaKecamatan: anomali.namaKecamatan,
+        namaDesa: anomali.namaDesa,
+        status: anomaliTindakLanjut.status,
+      })
+      .from(anomali)
+      .leftJoin(
+        anomaliTindakLanjut,
+        eq(anomaliTindakLanjut.anomaliId, anomali.id)
+      )
+      .where(whereWithStatus)
+      .orderBy(
+        asc(anomali.namaKecamatan),
+        asc(anomali.sourceType),
+        asc(anomali.anomaliNo),
+        asc(anomali.id)
+      )
+      .limit(f.pageSize)
+      .offset((f.page - 1) * f.pageSize)) as DbAnomaliRow[]
+
+    const snap = await getAnomaliDatatable()
+    const items = dbRows.map((r) => enrichRow(r, snap))
+
+    res.json({
+      items,
+      total,
+      page: f.page,
+      pageSize: f.pageSize,
+      totalPages,
+    })
+  } catch (err) {
+    next(err)
+  }
+})
+
+/* -------------------------------------------------------------------------- */
+/*  PUT /api/anomali/:id/tindak-lanjut                                         */
+/* -------------------------------------------------------------------------- */
+
+const tindakLanjutSchema = z.object({
+  status: z.enum(TINDAK_LANJUT_VALUES),
+})
+
+anomaliRouter.put("/:id/tindak-lanjut", async (req, res, next) => {
+  try {
+    const parsed = tindakLanjutSchema.safeParse(req.body)
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.flatten() })
+    }
+    const id = req.params.id
+    const [exists] = await db
+      .select({ id: anomali.id })
+      .from(anomali)
+      .where(eq(anomali.id, id))
+    if (!exists) {
+      return res.status(404).json({ error: "Anomali tidak ditemukan." })
+    }
+
+    const [row] = await db
+      .insert(anomaliTindakLanjut)
+      .values({
+        anomaliId: id,
+        status: parsed.data.status,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: anomaliTindakLanjut.anomaliId,
+        set: {
+          status: parsed.data.status,
+          updatedAt: new Date(),
+        },
+      })
+      .returning()
+    res.json(row)
+  } catch (err) {
+    next(err)
+  }
+})
+
+/* -------------------------------------------------------------------------- */
+/*  POST /api/anomali/sync  (admin only)                                       */
+/* -------------------------------------------------------------------------- */
+
+anomaliRouter.post("/sync", requireAuth, async (req, res, next) => {
+  try {
+    const full = req.query.full === "true"
+    res.status(202).json({ started: true, full })
+    setImmediate(() => {
+      runAnomaliSync({ full, silent: false }).catch((err) => {
+        console.error("[anomali/sync] background sync failed", err)
+      })
+    })
+  } catch (err) {
+    next(err)
+  }
+})

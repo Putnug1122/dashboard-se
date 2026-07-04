@@ -6,7 +6,9 @@ import { settingsRouter } from "./routes/settings"
 import { authRouter } from "./routes/auth"
 import { adminRouter } from "./routes/admin"
 import { fasihGitHubRouter } from "./routes/fasih-github"
+import { anomaliRouter } from "./routes/anomali"
 import { purgeExpiredSessions } from "./auth"
+import { preloadAnomaliDatatable } from "./lib/anomali-datatable"
 
 const app = express()
 
@@ -47,6 +49,7 @@ app.use("/api/settings", settingsRouter)
 app.use("/api/auth", authRouter)
 app.use("/api/admin", adminRouter)
 app.use("/api/fasih/github", fasihGitHubRouter)
+app.use("/api/anomali", anomaliRouter)
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use(
@@ -67,4 +70,11 @@ const port = env.PORT
 app.listen(port, () => {
   console.log(`[api] listening on http://localhost:${port}`)
   void purgeExpiredSessions()
+  // Preload the in-memory datatable lookup. This is the only thing we
+  // do at boot — the anomali sync is NOT auto-run, it has to be
+  // triggered by an admin (or `pnpm db:sync-anomali`) so we don't keep
+  // hammering the DB on every restart.
+  void preloadAnomaliDatatable().catch((err) => {
+    console.error("[api] anomali datatable preload failed", err)
+  })
 })

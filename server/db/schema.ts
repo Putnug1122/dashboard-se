@@ -8,6 +8,8 @@ import {
   uniqueIndex,
   smallint,
   uuid,
+  index,
+  boolean,
 } from "drizzle-orm/pg-core"
 
 /** Stable ppl id used by the frontend: `${kec}::${pplName}`. */
@@ -142,3 +144,78 @@ export type AdminUser = typeof adminUsers.$inferSelect
 export type NewAdminUser = typeof adminUsers.$inferInsert
 export type AdminSession = typeof adminSessions.$inferSelect
 export type NewAdminSession = typeof adminSessions.$inferInsert
+
+/* -------------------------------------------------------------------------- */
+/*  Anomali data                                                              */
+/*                                                                            */
+/*  Two tables:                                                               */
+/*   - `anomali`                  one row per anomali (id == anomali's `id`)  */
+/*   - `anomali_tindak_lanjut`    user-controlled follow-up status, keyed by  */
+/*                                anomali id. Survives re-syncs because the   */
+/*                                anomali id is stable across re-imports.    */
+/*                                                                            */
+/*  The huge `src/data/datatable/*.json` dumps are NOT imported. We use them  */
+/*  only as an in-memory lookup table for missing officer / listing names,   */
+/*  loaded once at server boot (see `server/lib/anomali-datatable.ts`).      */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * One row per anomali from keluarga/usaha dumps. `id` is the same as the
+ * `id` field in the source JSON so re-imports upsert by PK and a row that
+ * disappears from the JSON can be safely deleted.
+ */
+export const anomali = pgTable(
+  "anomali",
+  {
+    id: text("id").primaryKey(),
+    sourceTable: text("source_table").notNull(),
+    sourceType: text("source_type").notNull(),
+    anomaliNo: integer("anomali_no").notNull(),
+    idIndikator: integer("id_indikator").notNull(),
+    anomaliTitle: text("anomali_title").notNull(),
+    assignmentId: text("assignment_id"),
+    namaTercantum: text("nama_tercantum"),
+    linkFasih: text("link_fasih"),
+    idPetugas: text("id_petugas"),
+    email: text("email"),
+    namaProvinsi: text("nama_provinsi"),
+    namaKabupaten: text("nama_kabupaten"),
+    namaKecamatan: text("nama_kecamatan"),
+    namaDesa: text("nama_desa"),
+    level6Code: text("level_6_code"),
+    kodeWilayah: text("kode_wilayah"),
+    isResolved: boolean("is_resolved").notNull().default(false),
+    sourceFile: text("source_file").notNull(),
+    /** sha256 of the anomali row JSON; lets us skip re-upserts when nothing changed. */
+    contentHash: text("content_hash").notNull(),
+    ingestedAt: timestamp("ingested_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => ({
+    assignmentIdx: index("anomali_assignment_idx").on(t.assignmentId),
+    idPetugasIdx: index("anomali_id_petugas_idx").on(t.idPetugas),
+    kecamatanIdx: index("anomali_kecamatan_idx").on(t.namaKecamatan),
+    sourceTypeIdx: index("anomali_source_type_idx").on(t.sourceType),
+  })
+)
+
+/**
+ * User-controlled follow-up status for an anomali. One row per anomali
+ * (PK = anomali id). Survives re-syncs because it joins by the stable
+ * anomali id. If an anomali row is deleted, the cascade keeps this tidy.
+ */
+export const anomaliTindakLanjut = pgTable("anomali_tindak_lanjut", {
+  anomaliId: text("anomali_id")
+    .primaryKey()
+    .references(() => anomali.id, { onDelete: "cascade" }),
+  status: text("status").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+})
+
+export type Anomali = typeof anomali.$inferSelect
+export type NewAnomali = typeof anomali.$inferInsert
+export type AnomaliTindakLanjut = typeof anomaliTindakLanjut.$inferSelect
+export type NewAnomaliTindakLanjut = typeof anomaliTindakLanjut.$inferInsert
