@@ -1,11 +1,12 @@
 /**
  * Public HTTP API for the "Anomali Data" page.
  *
- *   GET /api/anomali             paginated, filtered list of anomali
- *   GET /api/anomali/summary     totals for the summary cards
- *   GET /api/anomali/kecamatan   distinct kecamatan names
- *   PUT /api/anomali/:id/tindak-lanjut  update follow-up status
- *   POST /api/anomali/sync       trigger a sync (admin only)
+ *   GET /api/anomali                       paginated, filtered list of anomali
+ *   GET /api/anomali/summary               totals for the summary cards
+ *   GET /api/anomali/kecamatan             distinct kecamatan names
+ *   GET /api/anomali/status-assignment     distinct assignment status aliases
+ *   PUT /api/anomali/:id/tindak-lanjut     update follow-up status
+ *   POST /api/anomali/sync                 trigger a sync (admin only)
  *
  * The list rows are enriched in JS using the in-memory snapshot
  * (`server/lib/anomali-datatable.ts`):
@@ -13,6 +14,9 @@
  *   - `namaTercantumResolved`    ← anomali's own `nama_tercantum`, falling
  *                                  back to the datatable's `data1` by
  *                                  `assignment_id`
+ *   - `statusAssignment`         ← datatable's `assignmentStatusAlias` for
+ *                                  the anomali's `assignment_id` (e.g.
+ *                                  "OPEN", "DRAFT", "APPROVED BY Pengawas")
  *
  * Both enrichment sources are gated behind `ANOMALI_LOOKUP_ENABLED` (env).
  * On production builds the source JSON files are not shipped, so the
@@ -27,7 +31,7 @@
  * card `totalBelumDitindaklanjuti` is `rows - diberikanCatatan - diperbaiki`.
  */
 import { Router } from "express"
-import { and, asc, eq, isNull, like, or, sql } from "drizzle-orm"
+import { and, asc, eq, inArray, isNull, like, notInArray, or, sql } from "drizzle-orm"
 import { z } from "zod"
 import { db } from "../db/client"
 import { anomali, anomaliTindakLanjut } from "../db/schema"
@@ -35,6 +39,8 @@ import { requireAuth } from "../middleware"
 import { runAnomaliSync } from "../scripts/sync-anomali"
 import {
   getAnomaliDatatable,
+  listAssignmentStatusAliases,
+  resolveAssignmentStatus,
   resolveNamaPetugas,
   resolveNamaTercantum,
 } from "../lib/anomali-datatable"
@@ -101,6 +107,19 @@ const listQuerySchema = z.object({
         TINDAK_LANJUT_SET.has(v as string),
       { message: "status must be BELUM, DIBERIKAN_CATATAN or DIPERBAIKI" }
     ),
+  /**
+   * Filter by the assignment's status (from the datatable). Pass
+   * "all" or leave empty for no filter. The valid values come from
+   * the datatable's `assignmentStatusAlias` (e.g. "OPEN", "DRAFT",
+   * "APPROVED BY Pengawas"). Anomali whose `assignment_id` cannot be
+   * resolved through the datatable are treated as having no
+   * assignment status; pass "__UNKNOWN__" to match those.
+   */
+  statusAssignment: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v !== "all" ? v : undefined)),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(200).default(25),
 })
@@ -140,6 +159,7 @@ function enrichRow(
   row: DbAnomaliRow,
   snap: Awaited<ReturnType<typeof getAnomaliDatatable>>
 ) {
+  const status = resolveAssignmentStatus(snap, row.assignmentId)
   return {
     id: row.id,
     sourceType: row.sourceType,
@@ -158,6 +178,8 @@ function enrichRow(
       row.assignmentId
     ),
     namaPetugas: resolveNamaPetugas(snap, row.idPetugas),
+    statusAssignment: status?.alias ?? null,
+    statusAssignmentId: status?.id ?? null,
     tindakLanjut: normaliseStatus(row.status),
   }
 }
@@ -181,6 +203,41 @@ function withStatusFilter(
     : eq(anomaliTindakLanjut.status, statusFilter)
 }
 
+/**
+ * Build the SQL `in (…ids)` filter for the assignment-status dropdown.
+ * The status lives in the in-memory snapshot (not in Postgres), so we
+ * look up the set of assignment ids that match the chosen alias and
+ * add a SQL `in` clause. For `__UNKNOWN__` we match assignments whose
+ * id is either NULL or not in the snapshot.
+ */
+function assignmentStatusCondition(
+  snap: Awaited<ReturnType<typeof getAnomaliDatatable>>,
+  statusAssignment: string | undefined
+) {
+  if (statusAssignment === undefined) return undefined
+  if (statusAssignment === "__UNKNOWN__") {
+    const known = Array.from(snap.byAssignmentStatus.keys())
+    if (known.length === 0) {
+      // No snapshot loaded — every anomali is "unknown" w.r.t. status.
+      return undefined
+    }
+    return or(
+      isNull(anomali.assignmentId),
+      notInArray(anomali.assignmentId, known)
+    )
+  }
+  const ids: string[] = []
+  for (const [id, s] of snap.byAssignmentStatus) {
+    if (s.alias === statusAssignment) ids.push(id)
+  }
+  if (ids.length === 0) {
+    // Force a no-match so the user sees an empty list rather than the
+    // unfiltered result. (eq(in empty) would match everything.)
+    return eq(sql`1`, 0)
+  }
+  return inArray(anomali.assignmentId, ids)
+}
+
 /* -------------------------------------------------------------------------- */
 /*  GET /api/anomali/summary                                                   */
 /* -------------------------------------------------------------------------- */
@@ -195,6 +252,20 @@ anomaliRouter.get("/kecamatan", async (_req, res, next) => {
       .filter((n): n is string => typeof n === "string" && n.length > 0)
       .sort((a, b) => a.localeCompare(b))
     res.json({ items: names })
+  } catch (err) {
+    next(err)
+  }
+})
+
+/* -------------------------------------------------------------------------- */
+/*  GET /api/anomali/status-assignment                                        */
+/* -------------------------------------------------------------------------- */
+
+anomaliRouter.get("/status-assignment", async (_req, res, next) => {
+  try {
+    const snap = await getAnomaliDatatable()
+    const aliases = listAssignmentStatusAliases(snap)
+    res.json({ items: aliases })
   } catch (err) {
     next(err)
   }
@@ -271,9 +342,21 @@ anomaliRouter.get("/", async (req, res, next) => {
       return res.status(400).json({ error: parsed.error.flatten() })
     }
     const f = parsed.data
+    // The assignment-status filter is keyed off the in-memory snapshot,
+    // so load it before building the WHERE clause.
+    const snap = await getAnomaliDatatable()
     const conds = buildListConditions(f)
     const baseWhere = conds.length > 0 ? and(...conds) : undefined
-    const whereWithStatus = withStatusFilter(baseWhere, f.status)
+    const statusCond = assignmentStatusCondition(snap, f.statusAssignment)
+    const whereWithStatusAndAssignment = statusCond
+      ? baseWhere
+        ? and(baseWhere, statusCond)
+        : statusCond
+      : baseWhere
+    const whereWithTindak = withStatusFilter(
+      whereWithStatusAndAssignment,
+      f.status
+    )
 
     const totalRow = await db
       .select({ n: sql<number>`count(*)::int` })
@@ -282,7 +365,7 @@ anomaliRouter.get("/", async (req, res, next) => {
         anomaliTindakLanjut,
         eq(anomaliTindakLanjut.anomaliId, anomali.id)
       )
-      .where(whereWithStatus)
+      .where(whereWithTindak)
     const total = Number(totalRow[0]?.n ?? 0)
     const totalPages = Math.max(1, Math.ceil(total / f.pageSize))
 
@@ -306,7 +389,7 @@ anomaliRouter.get("/", async (req, res, next) => {
         anomaliTindakLanjut,
         eq(anomaliTindakLanjut.anomaliId, anomali.id)
       )
-      .where(whereWithStatus)
+      .where(whereWithTindak)
       .orderBy(
         asc(anomali.namaKecamatan),
         asc(anomali.sourceType),
@@ -316,7 +399,6 @@ anomaliRouter.get("/", async (req, res, next) => {
       .limit(f.pageSize)
       .offset((f.page - 1) * f.pageSize)) as DbAnomaliRow[]
 
-    const snap = await getAnomaliDatatable()
     const items = dbRows.map((r) => enrichRow(r, snap))
 
     res.json({

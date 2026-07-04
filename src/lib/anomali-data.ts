@@ -27,6 +27,10 @@ export type AnomaliEntry = {
   namaDesa: string | null
   namaTercantumResolved: string | null
   namaPetugas: string | null
+  /** Assignment status alias from the datatable, e.g. "OPEN" / "DRAFT". */
+  statusAssignment: string | null
+  /** Numeric `assignmentStatusId` from the datatable. */
+  statusAssignmentId: number | null
   tindakLanjut: TindakLanjut | null
 }
 
@@ -86,6 +90,7 @@ export type ListFilters = {
   kec?: string
   source?: "keluarga" | "usaha"
   status?: TindakLanjutFilter
+  statusAssignment?: string
   page?: number
   pageSize?: number
 }
@@ -96,6 +101,9 @@ export async function fetchAnomaliList(filters: ListFilters): Promise<AnomaliLis
   if (filters.kec && filters.kec !== "all") qs.set("kec", filters.kec)
   if (filters.source) qs.set("source", filters.source)
   if (filters.status) qs.set("status", filters.status)
+  if (filters.statusAssignment && filters.statusAssignment !== "all") {
+    qs.set("statusAssignment", filters.statusAssignment)
+  }
   if (filters.page) qs.set("page", String(filters.page))
   if (filters.pageSize) qs.set("pageSize", String(filters.pageSize))
   const suffix = qs.toString() ? `?${qs.toString()}` : ""
@@ -108,6 +116,13 @@ export async function fetchAnomaliSummary(): Promise<AnomaliSummary> {
 
 export async function fetchAnomaliKecamatan(): Promise<string[]> {
   const r = await api<{ items: string[] }>("/api/anomali/kecamatan")
+  return r.items
+}
+
+export async function fetchAnomaliStatusAssignment(): Promise<string[]> {
+  const r = await api<{ items: string[] }>(
+    "/api/anomali/status-assignment"
+  )
   return r.items
 }
 

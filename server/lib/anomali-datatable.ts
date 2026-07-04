@@ -52,7 +52,16 @@ type DataTableFile = {
   searchData?: Array<{
     id?: string
     data1?: string
+    assignmentStatusAlias?: string
+    assignmentStatusId?: number
   }>
+}
+
+export type AssignmentStatus = {
+  /** The human-readable alias, e.g. "OPEN" / "APPROVED BY Pengawas". */
+  alias: string
+  /** The numeric id (1..n). */
+  id: number
 }
 
 type Snapshot = {
@@ -60,6 +69,8 @@ type Snapshot = {
   byUserId: Map<string, string>
   /** assignment id → first listing name (from datatable). */
   byAssignmentId: Map<string, string>
+  /** assignment id → assignment status (from datatable). */
+  byAssignmentStatus: Map<string, AssignmentStatus>
   /** Whether the lookup is enabled (env flag) AND we actually loaded anything. */
   enabled: boolean
   progressLoaded: boolean
@@ -147,7 +158,8 @@ async function loadProgress(
 }
 
 async function loadDatatable(
-  byAssignmentId: Map<string, string>
+  byAssignmentId: Map<string, string>,
+  byAssignmentStatus: Map<string, AssignmentStatus>
 ): Promise<{ loaded: boolean; fileCount: number; rowCount: number }> {
   const files = await readDirSafe(DATATABLE_DIR)
   if (files.length === 0) {
@@ -172,9 +184,20 @@ async function loadDatatable(
     const rows = Array.isArray(parsed.searchData) ? parsed.searchData : []
     for (const r of rows) {
       const name = typeof r.data1 === "string" ? r.data1.trim() : ""
-      if (!name) continue
       if (typeof r.id === "string" && r.id.length > 0) {
-        if (!byAssignmentId.has(r.id)) byAssignmentId.set(r.id, name)
+        if (name && !byAssignmentId.has(r.id)) {
+          byAssignmentId.set(r.id, name)
+        }
+        const alias =
+          typeof r.assignmentStatusAlias === "string"
+            ? r.assignmentStatusAlias.trim()
+            : ""
+        const id = typeof r.assignmentStatusId === "number"
+          ? r.assignmentStatusId
+          : null
+        if (alias && id !== null && !byAssignmentStatus.has(r.id)) {
+          byAssignmentStatus.set(r.id, { alias, id })
+        }
       }
       rowCount += 1
     }
@@ -191,6 +214,7 @@ async function buildSnapshot(): Promise<Snapshot> {
     return {
       byUserId: new Map(),
       byAssignmentId: new Map(),
+      byAssignmentStatus: new Map(),
       enabled: false,
       progressLoaded: false,
       progressUserCount: 0,
@@ -202,11 +226,13 @@ async function buildSnapshot(): Promise<Snapshot> {
   }
   const byUserId = new Map<string, string>()
   const byAssignmentId = new Map<string, string>()
+  const byAssignmentStatus = new Map<string, AssignmentStatus>()
   const progress = await loadProgress(byUserId)
-  const datatable = await loadDatatable(byAssignmentId)
+  const datatable = await loadDatatable(byAssignmentId, byAssignmentStatus)
   return {
     byUserId,
     byAssignmentId,
+    byAssignmentStatus,
     enabled: true,
     progressLoaded: progress.loaded,
     progressUserCount: progress.userCount,
@@ -277,4 +303,20 @@ export function resolveNamaTercantum(
   if (namaTercantum && namaTercantum.length > 0) return namaTercantum
   if (!assignmentId) return null
   return snap.byAssignmentId.get(assignmentId) ?? null
+}
+
+/** Resolve the assignment status for a given `assignment_id`, or null. */
+export function resolveAssignmentStatus(
+  snap: Snapshot,
+  assignmentId: string | null
+): AssignmentStatus | null {
+  if (!assignmentId) return null
+  return snap.byAssignmentStatus.get(assignmentId) ?? null
+}
+
+/** Distinct assignment status aliases present in the snapshot, sorted. */
+export function listAssignmentStatusAliases(snap: Snapshot): string[] {
+  const set = new Set<string>()
+  for (const s of snap.byAssignmentStatus.values()) set.add(s.alias)
+  return Array.from(set).sort((a, b) => a.localeCompare(b))
 }
