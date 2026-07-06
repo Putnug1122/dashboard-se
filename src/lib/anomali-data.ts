@@ -7,10 +7,12 @@
  * to our own API, not to those files.
  *
  * `tindakLanjut` is `null` until the user explicitly clicks one of the
- * action buttons. `BELUM` is the matching filter value.
+ * action buttons. `BELUM` is the matching filter value. The two explicit
+ * states are `REJECTED` ("rejected by admin") and `SOLVED`
+ * ("solved by admin").
  */
 
-export type TindakLanjut = "DIBERIKAN_CATATAN" | "DIPERBAIKI"
+export type TindakLanjut = "REJECTED" | "SOLVED"
 export type TindakLanjutFilter = "BELUM" | TindakLanjut
 
 export type AnomaliEntry = {
@@ -56,8 +58,8 @@ export type AnomaliSummary = {
   total: number
   totalKeluarga: number
   totalUsaha: number
-  totalDiberikanCatatan: number
-  totalDiperbaiki: number
+  totalRejected: number
+  totalSolved: number
   totalBelumDitindaklanjuti: number
   totalKecamatan: number
   topKecamatan: { name: string; count: number } | null

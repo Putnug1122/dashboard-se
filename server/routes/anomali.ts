@@ -37,7 +37,7 @@
  *
  * `tindakLanjut` is nullable: an anomali is "belum ditindaklanjuti"
  * until a user explicitly clicks one of the action buttons. The summary
- * card `totalBelumDitindaklanjuti` is `rows - diberikanCatatan - diperbaiki`.
+ * card `totalBelumDitindaklanjuti` is `rows - rejected - solved`.
  */
 import { Router } from "express"
 import { and, asc, eq, inArray, isNull, like, notInArray, or, sql } from "drizzle-orm"
@@ -57,8 +57,8 @@ import {
 export const anomaliRouter = Router()
 
 const TINDAK_LANJUT_VALUES = [
-  "DIBERIKAN_CATATAN",
-  "DIPERBAIKI",
+  "REJECTED",
+  "SOLVED",
 ] as const
 
 type TindakLanjut = (typeof TINDAK_LANJUT_VALUES)[number]
@@ -101,8 +101,8 @@ const listQuerySchema = z.object({
     }),
   /**
    * Status filter. `BELUM` matches anomali with no follow-up status set
-   * yet (the user hasn't clicked a button). `DIBERIKAN_CATATAN` and
-   * `DIPERBAIKI` match the two explicit states. `undefined` / `all` =
+   * yet (the user hasn't clicked a button). `REJECTED` and `SOLVED`
+   * match the two explicit states. `undefined` / `all` =
    * no filter.
    */
   status: z
@@ -119,7 +119,7 @@ const listQuerySchema = z.object({
         v === undefined ||
         v === "BELUM" ||
         TINDAK_LANJUT_SET.has(v as string),
-      { message: "status must be BELUM, DIBERIKAN_CATATAN or DIPERBAIKI" }
+      { message: "status must be BELUM, REJECTED or SOLVED" }
     ),
   /**
    * Filter by the assignment's status (from the datatable). Pass
@@ -312,8 +312,8 @@ anomaliRouter.get("/summary", async (_req, res, next) => {
 
     let totalKeluarga = 0
     let totalUsaha = 0
-    let totalDiberikanCatatan = 0
-    let totalDiperbaiki = 0
+    let totalRejected = 0
+    let totalSolved = 0
     let totalBelum = 0
     const kecCounts = new Map<string, number>()
 
@@ -322,8 +322,8 @@ anomaliRouter.get("/summary", async (_req, res, next) => {
       else if (r.sourceType === "usaha") totalUsaha += 1
 
       const s = normaliseStatus(r.status)
-      if (s === "DIBERIKAN_CATATAN") totalDiberikanCatatan += 1
-      else if (s === "DIPERBAIKI") totalDiperbaiki += 1
+      if (s === "REJECTED") totalRejected += 1
+      else if (s === "SOLVED") totalSolved += 1
       else totalBelum += 1
 
       if (r.namaKecamatan) {
@@ -345,8 +345,8 @@ anomaliRouter.get("/summary", async (_req, res, next) => {
       total: rows.length,
       totalKeluarga,
       totalUsaha,
-      totalDiberikanCatatan,
-      totalDiperbaiki,
+      totalRejected,
+      totalSolved,
       totalBelumDitindaklanjuti: totalBelum,
       totalKecamatan: kecCounts.size,
       topKecamatan,

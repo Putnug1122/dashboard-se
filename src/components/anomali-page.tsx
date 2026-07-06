@@ -41,11 +41,11 @@ import {
   Filter,
   Home,
   Loader2,
-  PencilLine,
   RefreshCw,
   Search,
   Wrench,
   X,
+  XCircle,
 } from "lucide-react"
 
 type SourceFilter = "all" | "keluarga" | "usaha"
@@ -56,8 +56,8 @@ const DEFAULT_SUMMARY: AnomaliSummary = {
   total: 0,
   totalKeluarga: 0,
   totalUsaha: 0,
-  totalDiberikanCatatan: 0,
-  totalDiperbaiki: 0,
+  totalRejected: 0,
+  totalSolved: 0,
   totalBelumDitindaklanjuti: 0,
   totalKecamatan: 0,
   topKecamatan: null,
@@ -231,22 +231,22 @@ export function AnomaliPage() {
       const prevStatus = current?.tindakLanjut
       if (prevStatus !== next) {
         setSummary((s) => {
-          let { totalDiberikanCatatan, totalDiperbaiki } = s
-          if (prevStatus === "DIBERIKAN_CATATAN")
-            totalDiberikanCatatan = Math.max(0, totalDiberikanCatatan - 1)
-          else if (prevStatus === "DIPERBAIKI")
-            totalDiperbaiki = Math.max(0, totalDiperbaiki - 1)
-          if (next === "DIBERIKAN_CATATAN") totalDiberikanCatatan += 1
-          else if (next === "DIPERBAIKI") totalDiperbaiki += 1
+          let { totalRejected, totalSolved } = s
+          if (prevStatus === "REJECTED")
+            totalRejected = Math.max(0, totalRejected - 1)
+          else if (prevStatus === "SOLVED")
+            totalSolved = Math.max(0, totalSolved - 1)
+          if (next === "REJECTED") totalRejected += 1
+          else if (next === "SOLVED") totalSolved += 1
           return {
             ...s,
-            totalDiberikanCatatan,
-            totalDiperbaiki,
+            totalRejected,
+            totalSolved,
             totalBelumDitindaklanjuti: Math.max(
               0,
               s.total -
-                totalDiberikanCatatan -
-                totalDiperbaiki
+                totalRejected -
+                totalSolved
             ),
           }
         })
@@ -324,24 +324,24 @@ export function AnomaliPage() {
           tone="default"
         />
         <KpiCard
-          title="Diberikan Catatan"
-          value={fmtNum(summary.totalDiberikanCatatan)}
+          title="Rejected by Admin"
+          value={fmtNum(summary.totalRejected)}
           hint={hasFilter ? "Sesuai filter aktif" : "Seluruh data"}
-          icon={<PencilLine className="size-4" />}
+          icon={<XCircle className="size-4" />}
           tone="warning"
         />
         <KpiCard
-          title="Diperbaiki"
-          value={fmtNum(summary.totalDiperbaiki)}
+          title="Solved by Admin"
+          value={fmtNum(summary.totalSolved)}
           hint={
             summary.total > 0
               ? `${fmtPct(
-                  (summary.totalDiberikanCatatan + summary.totalDiperbaiki) /
+                  (summary.totalRejected + summary.totalSolved) /
                     summary.total
                 )} selesai`
               : "—"
           }
-          icon={<Wrench className="size-4" />}
+          icon={<CheckCircle2 className="size-4" />}
           tone="success"
         />
       </div>
@@ -410,12 +410,12 @@ export function AnomaliPage() {
               }
               options={[
                 { value: "all", label: "Semua status" },
-                { value: "BELUM", label: "Belum Ditindaklanjuti" },
+                { value: "BELUM", label: "Belum" },
                 {
-                  value: "DIBERIKAN_CATATAN",
-                  label: "Diberikan Catatan",
+                  value: "REJECTED",
+                  label: "Rejected by Admin",
                 },
-                { value: "DIPERBAIKI", label: "Diperbaiki" },
+                { value: "SOLVED", label: "Solved by Admin" },
               ]}
             />
             <PageSizeSelect
@@ -898,8 +898,8 @@ function TindakLanjutToggle({
 }) {
   const status = row.tindakLanjut
   const isBelum = status === null
-  const isCatatan = status === "DIBERIKAN_CATATAN"
-  const isDiperbaiki = status === "DIPERBAIKI"
+  const isRejected = status === "REJECTED"
+  const isSolved = status === "SOLVED"
   return (
     <div className="flex flex-wrap items-center gap-1">
       {isBelum ? (
@@ -914,40 +914,40 @@ function TindakLanjutToggle({
       <Button
         type="button"
         size="xs"
-        variant={isCatatan ? "default" : "outline"}
-        aria-pressed={isCatatan}
-        onClick={() => onChange(row.id, "DIBERIKAN_CATATAN")}
+        variant={isRejected ? "default" : "outline"}
+        aria-pressed={isRejected}
+        onClick={() => onChange(row.id, "REJECTED")}
         disabled={pending}
         className={cn(
           "h-7 text-[11px]",
-          isCatatan &&
-            "bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-500 dark:hover:bg-amber-600",
+          isRejected &&
+            "bg-rose-600 text-white hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-700",
           pending && "opacity-60"
         )}
       >
-        <PencilLine className="size-3" />
-        Diberikan Catatan
+        <XCircle className="size-3" />
+        Rejected by Admin
       </Button>
       <Button
         type="button"
         size="xs"
-        variant={isDiperbaiki ? "default" : "outline"}
-        aria-pressed={isDiperbaiki}
-        onClick={() => onChange(row.id, "DIPERBAIKI")}
+        variant={isSolved ? "default" : "outline"}
+        aria-pressed={isSolved}
+        onClick={() => onChange(row.id, "SOLVED")}
         disabled={pending}
         className={cn(
           "h-7 text-[11px]",
-          isDiperbaiki &&
+          isSolved &&
             "bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700",
           pending && "opacity-60"
         )}
       >
-        {isDiperbaiki ? (
+        {isSolved ? (
           <CheckCircle2 className="size-3" />
         ) : (
           <Wrench className="size-3" />
         )}
-        Diperbaiki
+        Solved by Admin
       </Button>
     </div>
   )

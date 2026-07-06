@@ -214,6 +214,11 @@ export const anomali = pgTable(
  * User-controlled follow-up status for an anomali. One row per anomali
  * (PK = anomali id). Survives re-syncs because it joins by the stable
  * anomali id. If an anomali row is deleted, the cascade keeps this tidy.
+ *
+ * `status` is a free-text flag; valid values are:
+ *   - `REJECTED`  — admin rejected the anomali
+ *   - `SOLVED`    — admin marked the anomali solved
+ *   - (row absent) — belum ada tindak lanjut
  */
 export const anomaliTindakLanjut = pgTable("anomali_tindak_lanjut", {
   anomaliId: text("anomali_id")
