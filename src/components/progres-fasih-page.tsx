@@ -1024,20 +1024,40 @@ function RoleTableRows({
         <td className="px-3 py-2 text-right tabular-nums">
           {fmtNum(byStatus.draft)}
         </td>
-        <td className="px-3 py-2">
-          <Progress
-            value={
-              total > 0
-                ? (byStatus.approved +
-                    byStatus.submitted +
-                    byStatus.rejected +
-                    byStatus.draft) /
-                  total
-                : 0
-            }
-            showLabel
-            className="min-w-28"
-          />
+        <td className="px-3 py-2 align-top">
+          <div className="flex flex-col gap-1.5">
+            <Progress
+              value={
+                total > 0
+                  ? (byStatus.approved +
+                      byStatus.submitted +
+                      byStatus.rejected +
+                      byStatus.draft) /
+                    total
+                  : 0
+              }
+              showLabel
+              className="min-w-28"
+            />
+            <div className="text-muted-foreground flex items-center gap-1.5 text-[10px]">
+              <span className="w-16 shrink-0">Submitted+Approved</span>
+              <Progress
+                value={
+                  total > 0
+                    ? (byStatus.approved + byStatus.submitted) / total
+                    : 0
+                }
+                className="min-w-28 flex-1"
+              />
+              <span className="w-10 text-right tabular-nums">
+                {fmtPct(
+                  total > 0
+                    ? (byStatus.approved + byStatus.submitted) / total
+                    : 0
+                )}
+              </span>
+            </div>
+          </div>
         </td>
       </tr>
       {expanded ? (
@@ -1132,35 +1152,55 @@ function RoleCard({
           <StatusMini label="APR" value={byStatus.approved} tone="emerald" />
           <StatusMini label="DRF" value={byStatus.draft} tone="zinc" />
         </div>
-        <div className="flex items-center gap-2">
-          <Progress
-            value={
-              total > 0
-                ? (byStatus.approved +
-                    byStatus.submitted +
-                    byStatus.rejected +
-                    byStatus.draft) /
-                  total
-                : 0
-            }
-            className="flex-1"
-          />
-          <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
-            {fmtPct(
-              total > 0
-                ? (byStatus.approved +
-                    byStatus.submitted +
-                    byStatus.rejected +
-                    byStatus.draft) /
-                  total
-                : 0
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <Progress
+              value={
+                total > 0
+                  ? (byStatus.approved +
+                      byStatus.submitted +
+                      byStatus.rejected +
+                      byStatus.draft) /
+                    total
+                  : 0
+              }
+              className="flex-1"
+            />
+            <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+              {fmtPct(
+                total > 0
+                  ? (byStatus.approved +
+                      byStatus.submitted +
+                      byStatus.rejected +
+                      byStatus.draft) /
+                    total
+                  : 0
+              )}
+            </span>
+            {expanded ? (
+              <ChevronUp className="size-3.5 shrink-0 text-muted-foreground" />
+            ) : (
+              <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
             )}
-          </span>
-          {expanded ? (
-            <ChevronUp className="size-3.5 shrink-0 text-muted-foreground" />
-          ) : (
-            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
-          )}
+          </div>
+          <div className="text-muted-foreground flex items-center gap-2 text-[10px]">
+            <span className="w-24 shrink-0">Submitted+Approved</span>
+            <Progress
+              value={
+                total > 0
+                  ? (byStatus.approved + byStatus.submitted) / total
+                  : 0
+              }
+              className="flex-1"
+            />
+            <span className="w-10 shrink-0 text-right tabular-nums">
+              {fmtPct(
+                total > 0
+                  ? (byStatus.approved + byStatus.submitted) / total
+                  : 0
+              )}
+            </span>
+          </div>
         </div>
       </button>
       {expanded ? (

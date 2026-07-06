@@ -21,7 +21,6 @@ import { fmtNum, pct as fmtPct } from "@/lib/format"
 import {
   fetchAnomaliKecamatan,
   fetchAnomaliList,
-  fetchAnomaliStatusAssignment,
   fetchAnomaliSummary,
   setTindakLanjut,
   type AnomaliEntry,
@@ -69,16 +68,12 @@ export function AnomaliPage() {
   const [source, setSource] = useState<SourceFilter>("all")
   const [tindakFilter, setTindakFilter] =
     useState<TindakLanjutFilterLocal>("all")
-  const [statusAssignment, setStatusAssignment] = useState<string>("all")
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<number>(25)
 
   const [summary, setSummary] = useState<AnomaliSummary>(DEFAULT_SUMMARY)
   const [kecamatanOptions, setKecamatanOptions] = useState<string[]>([])
-  const [statusAssignmentOptions, setStatusAssignmentOptions] = useState<
-    string[]
-  >([])
   const [rows, setRows] = useState<AnomaliEntry[]>([])
   const [total, setTotal] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
@@ -99,10 +94,6 @@ export function AnomaliPage() {
     setTindakFilter(v)
     setPage(1)
   }
-  const setStatusAssignmentAndReset = (v: string) => {
-    setStatusAssignment(v)
-    setPage(1)
-  }
   const setQueryAndReset = (v: string) => {
     setQuery(v)
     setPage(1)
@@ -116,7 +107,6 @@ export function AnomaliPage() {
     setKecamatan("all")
     setSource("all")
     setTindakFilter("all")
-    setStatusAssignment("all")
     setQuery("")
     setPage(1)
   }
@@ -125,7 +115,6 @@ export function AnomaliPage() {
     kecamatan !== "all" ||
     source !== "all" ||
     tindakFilter !== "all" ||
-    statusAssignment !== "all" ||
     query.trim().length > 0
 
   const loadSummary = useCallback(async () => {
@@ -146,7 +135,6 @@ export function AnomaliPage() {
           kec: kecamatan,
           source: source === "all" ? undefined : source,
           status: tindakFilter === "all" ? undefined : tindakFilter,
-          statusAssignment,
           page,
           pageSize,
         })
@@ -162,15 +150,7 @@ export function AnomaliPage() {
         toast.error(msg)
       }
     },
-    [
-      kecamatan,
-      source,
-      tindakFilter,
-      statusAssignment,
-      query,
-      page,
-      pageSize,
-    ]
+    [kecamatan, source, tindakFilter, query, page, pageSize]
   )
 
   useEffect(() => {
@@ -213,36 +193,21 @@ export function AnomaliPage() {
     }
   }, [])
 
-  const loadStatusAssignmentOptions = useCallback(async () => {
-    try {
-      const aliases = await fetchAnomaliStatusAssignment()
-      setStatusAssignmentOptions(aliases)
-    } catch (err) {
-      console.error("[anomali] status-assignment list failed", err)
-    }
-  }, [])
-
   useEffect(() => {
     let cancelled = false
     queueMicrotask(() => {
       if (cancelled) return
       void loadKecamatan()
-      void loadStatusAssignmentOptions()
     })
     return () => {
       cancelled = true
     }
-  }, [loadKecamatan, loadStatusAssignmentOptions])
+  }, [loadKecamatan])
 
   const onRefresh = async () => {
     setRefreshing(true)
     try {
-      await Promise.all([
-        loadList(),
-        loadSummary(),
-        loadKecamatan(),
-        loadStatusAssignmentOptions(),
-      ])
+      await Promise.all([loadList(), loadSummary(), loadKecamatan()])
     } finally {
       setRefreshing(false)
     }
@@ -388,10 +353,11 @@ export function AnomaliPage() {
               <CardTitle className="text-base">Filter Anomali</CardTitle>
               <CardDescription>
                 Saring anomali berdasarkan kecamatan, jenis data, dan status
-                tindak lanjut. Nama petugas dicocokkan dari{" "}
-                <span className="font-mono text-[11px]">progress.json</span>{" "}
-                (relasi via <span className="font-mono text-[11px]">id_petugas</span>
-                ).
+                tindak lanjut. Lokasi ditampilkan sampai level SLS/Subsls, dan
+                nama petugas (PPL & PML) yang bertanggung jawab diambil
+                langsung dari data sumber (kolom{" "}
+                <span className="font-mono text-[11px]">ppl</span> &{" "}
+                <span className="font-mono text-[11px]">pml</span>).
               </CardDescription>
             </div>
             {hasFilter ? (
@@ -450,18 +416,6 @@ export function AnomaliPage() {
                   label: "Diberikan Catatan",
                 },
                 { value: "DIPERBAIKI", label: "Diperbaiki" },
-              ]}
-            />
-            <FilterSelect
-              label="Status Assignment"
-              value={statusAssignment}
-              onChange={setStatusAssignmentAndReset}
-              options={[
-                { value: "all", label: "Semua status" },
-                ...statusAssignmentOptions.map((s) => ({
-                  value: s,
-                  label: s,
-                })),
               ]}
             />
             <PageSizeSelect
@@ -663,11 +617,8 @@ function AnomaliTable({
                 Nama Tercantum
               </th>
               <th className="px-3 py-2 text-left font-medium">FASIH</th>
-              <th className="px-3 py-2 text-left font-medium">Kecamatan</th>
+              <th className="px-3 py-2 text-left font-medium">Lokasi</th>
               <th className="px-3 py-2 text-left font-medium">Petugas</th>
-              <th className="px-3 py-2 text-left font-medium">
-                Status Assignment
-              </th>
               <th className="px-3 py-2 text-left font-medium">Tindak Lanjut</th>
             </tr>
           </thead>
@@ -705,8 +656,11 @@ function AnomaliRow({
       row.anomaliTitle,
       row.namaTercantumResolved ?? "",
       row.namaPetugas ?? "",
+      row.ppl ?? "",
+      row.pml ?? "",
       row.namaKecamatan ?? "",
       row.namaDesa ?? "",
+      row.namaSls ?? "",
     ]
       .join(" ")
       .toLowerCase()
@@ -756,17 +710,10 @@ function AnomaliRow({
         )}
       </td>
       <td className="px-3 py-2 text-xs">
-        {row.namaKecamatan ?? (
-          <span className="text-muted-foreground italic">—</span>
-        )}
+        <LokasiCell row={row} />
       </td>
       <td className="px-3 py-2 text-xs">
-        {row.namaPetugas ?? (
-          <span className="text-muted-foreground italic">—</span>
-        )}
-      </td>
-      <td className="px-3 py-2">
-        <StatusAssignmentBadge status={row.statusAssignment} />
+        <PetugasCell row={row} />
       </td>
       <td className="px-3 py-2">
         <TindakLanjutToggle
@@ -776,6 +723,52 @@ function AnomaliRow({
         />
       </td>
     </tr>
+  )
+}
+
+/**
+ * Location column: kecamatan → desa → SLS (name + kode_sls.kode_subsls).
+ * `korwil` is deliberately not shown/stored anywhere in this page.
+ */
+function LokasiCell({ row }: { row: AnomaliEntry }) {
+  const hasSls = Boolean(row.namaSls || row.kodeSubsls || row.kodeSls)
+  return (
+    <div className="space-y-0.5">
+      <div className="font-medium">
+        {row.namaKecamatan ?? (
+          <span className="text-muted-foreground italic">—</span>
+        )}
+      </div>
+      <div className="text-muted-foreground">{row.namaDesa ?? "—"}</div>
+      {hasSls ? (
+        <div className="text-muted-foreground">
+          SLS {row.namaSls ?? "—"}
+          <span className="ml-1 tabular-nums">
+            ({row.kodeSls ?? "—"}.{row.kodeSubsls ?? "—"})
+          </span>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/**
+ * Petugas column: PPL and PML responsible for the listing, taken directly
+ * from the anomali row (`ppl` / `pml`). `korwil` is intentionally excluded.
+ */
+function PetugasCell({ row }: { row: AnomaliEntry }) {
+  const ppl = row.ppl ?? row.namaPetugas
+  return (
+    <div className="space-y-0.5">
+      <div>
+        <span className="text-muted-foreground">PPL </span>
+        {ppl ?? <span className="text-muted-foreground italic">—</span>}
+      </div>
+      <div>
+        <span className="text-muted-foreground">PML </span>
+        {row.pml ?? <span className="text-muted-foreground italic">—</span>}
+      </div>
+    </div>
   )
 }
 
@@ -796,8 +789,11 @@ function AnomaliCard({
       row.anomaliTitle,
       row.namaTercantumResolved ?? "",
       row.namaPetugas ?? "",
+      row.ppl ?? "",
+      row.pml ?? "",
       row.namaKecamatan ?? "",
       row.namaDesa ?? "",
+      row.namaSls ?? "",
     ]
       .join(" ")
       .toLowerCase()
@@ -833,7 +829,10 @@ function AnomaliCard({
           <div className="text-muted-foreground mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
             <div>Kec. {row.namaKecamatan ?? "—"}</div>
             <div>Desa {row.namaDesa ?? "—"}</div>
-            <div>PPL {row.namaPetugas ?? "—"}</div>
+            <div>
+              SLS {row.namaSls ?? "—"}
+              {row.kodeSubsls ? ` (${row.kodeSls ?? "—"}.${row.kodeSubsls})` : ""}
+            </div>
             <div>
               {row.linkFasih ? (
                 <a
@@ -848,10 +847,8 @@ function AnomaliCard({
                 "FASIH —"
               )}
             </div>
-            <div className="col-span-2 flex items-center gap-1 pt-1">
-              <span className="text-muted-foreground">Status:</span>
-              <StatusAssignmentBadge status={row.statusAssignment} />
-            </div>
+            <div>PPL {row.ppl ?? row.namaPetugas ?? "—"}</div>
+            <div>PML {row.pml ?? "—"}</div>
           </div>
         </div>
       </div>
@@ -886,50 +883,6 @@ function SourceBadge({ source }: { source: "keluarga" | "usaha" }) {
         )}
         {source}
       </span>
-    </Badge>
-  )
-}
-
-/**
- * Map an `assignmentStatusAlias` to a Tailwind colour. We keep this
- * tiny and table-driven because the publisher only ships a small set
- * of values; an unknown alias falls back to a neutral zinc colour.
- */
-function assignmentAliasTone(alias: string): string {
-  const a = alias.toUpperCase()
-  if (a === "OPEN") return "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
-  if (a === "DRAFT") return "bg-zinc-100 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
-  if (a.startsWith("SUBMITTED"))
-    return "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-  if (a.startsWith("APPROVED"))
-    return "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-  if (a.startsWith("REJECTED"))
-    return "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
-  if (a.startsWith("REVOKED") || a.startsWith("EDITED"))
-    return "bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300"
-  return "bg-zinc-100 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
-}
-
-function StatusAssignmentBadge({ status }: { status: string | null }) {
-  if (!status) {
-    return (
-      <span
-        className="inline-flex h-5 items-center rounded-full border border-dashed border-zinc-300 px-2 text-[10px] font-medium text-zinc-500 dark:border-zinc-700 dark:text-zinc-400"
-        title="Status assignment tidak tersedia"
-      >
-        Tidak tersedia
-      </span>
-    )
-  }
-  return (
-    <Badge
-      variant="secondary"
-      className={cn(
-        "rounded-full px-2 py-0 text-[10px] font-semibold uppercase",
-        assignmentAliasTone(status)
-      )}
-    >
-      {status}
     </Badge>
   )
 }

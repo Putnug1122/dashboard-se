@@ -182,6 +182,16 @@ export const anomali = pgTable(
     namaKabupaten: text("nama_kabupaten"),
     namaKecamatan: text("nama_kecamatan"),
     namaDesa: text("nama_desa"),
+    /** SLS code, e.g. "0001" — pairs with `kodeSubsls` to form the full SLS code. */
+    kodeSls: text("kode_sls"),
+    /** SLS name, e.g. "DUSUN I". */
+    namaSls: text("nama_sls"),
+    /** Sub-SLS code, e.g. "00". */
+    kodeSubsls: text("kode_subsls"),
+    /** PPL (pencacah) name responsible for this listing, straight from the source dump. */
+    ppl: text("ppl"),
+    /** PML (pengawas) name responsible for this listing, straight from the source dump. */
+    pml: text("pml"),
     level6Code: text("level_6_code"),
     kodeWilayah: text("kode_wilayah"),
     isResolved: boolean("is_resolved").notNull().default(false),

@@ -79,6 +79,11 @@ type AnomaliFile = Array<{
   nama_kabupaten?: string | null
   nama_kecamatan?: string | null
   nama_desa?: string | null
+  kode_sls?: string | null
+  nama_sls?: string | null
+  kode_subsls?: string | null
+  ppl?: string | null
+  pml?: string | null
   level_6_code?: string | null
   kode_wilayah?: string | null
   is_resolved?: boolean
@@ -159,6 +164,20 @@ function normaliseAnomali(
       typeof raw.nama_desa === "string" && raw.nama_desa.length > 0
         ? raw.nama_desa
         : null,
+    kodeSls:
+      typeof raw.kode_sls === "string" && raw.kode_sls.length > 0
+        ? raw.kode_sls
+        : null,
+    namaSls:
+      typeof raw.nama_sls === "string" && raw.nama_sls.length > 0
+        ? raw.nama_sls
+        : null,
+    kodeSubsls:
+      typeof raw.kode_subsls === "string" && raw.kode_subsls.length > 0
+        ? raw.kode_subsls
+        : null,
+    ppl: typeof raw.ppl === "string" && raw.ppl.length > 0 ? raw.ppl : null,
+    pml: typeof raw.pml === "string" && raw.pml.length > 0 ? raw.pml : null,
     level6Code:
       typeof raw.level_6_code === "string" && raw.level_6_code.length > 0
         ? raw.level_6_code
@@ -349,6 +368,11 @@ async function syncDir(
             namaKabupaten: sql`excluded.nama_kabupaten`,
             namaKecamatan: sql`excluded.nama_kecamatan`,
             namaDesa: sql`excluded.nama_desa`,
+            kodeSls: sql`excluded.kode_sls`,
+            namaSls: sql`excluded.nama_sls`,
+            kodeSubsls: sql`excluded.kode_subsls`,
+            ppl: sql`excluded.ppl`,
+            pml: sql`excluded.pml`,
             level6Code: sql`excluded.level_6_code`,
             kodeWilayah: sql`excluded.kode_wilayah`,
             isResolved: sql`excluded.is_resolved`,

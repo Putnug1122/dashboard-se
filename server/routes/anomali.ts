@@ -8,9 +8,18 @@
  *   PUT /api/anomali/:id/tindak-lanjut     update follow-up status
  *   POST /api/anomali/sync                 trigger a sync (admin only)
  *
- * The list rows are enriched in JS using the in-memory snapshot
+ * Location is denormalised straight from the source dumps down to SLS /
+ * sub-SLS level: `namaKecamatan`, `namaDesa`, `kodeSls`, `namaSls`,
+ * `kodeSubsls`. The officers responsible for a listing (`ppl`, `pml`) are
+ * also read straight off the row — the publisher started shipping them
+ * directly instead of only an `id_petugas` to look up. `korwil` is present
+ * in the source dumps too but intentionally not synced/exposed here.
+ *
+ * The list rows are further enriched in JS using the in-memory snapshot
  * (`server/lib/anomali-datatable.ts`):
- *   - `namaPetugas`              ← `progress.json` by `id_petugas`
+ *   - `namaPetugas`              ← the row's own `ppl`, falling back to
+ *                                  `progress.json` by `id_petugas` for
+ *                                  legacy rows that still rely on it
  *   - `namaTercantumResolved`    ← anomali's own `nama_tercantum`, falling
  *                                  back to the datatable's `data1` by
  *                                  `assignment_id`
@@ -72,6 +81,11 @@ type DbAnomaliRow = {
   email: string | null
   namaKecamatan: string | null
   namaDesa: string | null
+  kodeSls: string | null
+  namaSls: string | null
+  kodeSubsls: string | null
+  ppl: string | null
+  pml: string | null
   status: string | null
 }
 
@@ -142,6 +156,9 @@ function buildListConditions(f: ListFilters) {
         like(sql`lower(coalesce(${anomali.namaTercantum}, ''))`, term),
         like(sql`lower(coalesce(${anomali.namaKecamatan}, ''))`, term),
         like(sql`lower(coalesce(${anomali.namaDesa}, ''))`, term),
+        like(sql`lower(coalesce(${anomali.namaSls}, ''))`, term),
+        like(sql`lower(coalesce(${anomali.ppl}, ''))`, term),
+        like(sql`lower(coalesce(${anomali.pml}, ''))`, term),
         like(sql`lower(${anomali.sourceType})`, term),
         like(sql`lower(${anomali.anomaliNo}::text)`, term)
       )
@@ -172,12 +189,20 @@ function enrichRow(
     email: row.email,
     namaKecamatan: row.namaKecamatan,
     namaDesa: row.namaDesa,
+    kodeSls: row.kodeSls,
+    namaSls: row.namaSls,
+    kodeSubsls: row.kodeSubsls,
+    ppl: row.ppl,
+    pml: row.pml,
     namaTercantumResolved: resolveNamaTercantum(
       snap,
       row.namaTercantum,
       row.assignmentId
     ),
-    namaPetugas: resolveNamaPetugas(snap, row.idPetugas),
+    // Prefer the officer name that ships directly on the anomali row
+    // (`ppl`); fall back to the old progress.json lookup by `id_petugas`
+    // for any legacy rows that still rely on it.
+    namaPetugas: row.ppl ?? resolveNamaPetugas(snap, row.idPetugas),
     statusAssignment: status?.alias ?? null,
     statusAssignmentId: status?.id ?? null,
     tindakLanjut: normaliseStatus(row.status),
@@ -382,6 +407,11 @@ anomaliRouter.get("/", async (req, res, next) => {
         email: anomali.email,
         namaKecamatan: anomali.namaKecamatan,
         namaDesa: anomali.namaDesa,
+        kodeSls: anomali.kodeSls,
+        namaSls: anomali.namaSls,
+        kodeSubsls: anomali.kodeSubsls,
+        ppl: anomali.ppl,
+        pml: anomali.pml,
         status: anomaliTindakLanjut.status,
       })
       .from(anomali)
