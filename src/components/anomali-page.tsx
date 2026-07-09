@@ -21,6 +21,7 @@ import { fmtNum, pct as fmtPct } from "@/lib/format"
 import {
   fetchAnomaliKecamatan,
   fetchAnomaliList,
+  fetchAnomaliPetugas,
   fetchAnomaliSummary,
   setTindakLanjut,
   type AnomaliEntry,
@@ -50,6 +51,8 @@ import {
 
 type SourceFilter = "all" | "keluarga" | "usaha"
 type TindakLanjutFilterLocal = "all" | TindakLanjutFilter
+/** Sentinel value for the PPL/PML dropdowns that matches rows with no officer assigned. */
+const NO_PETUGAS = "__UNKNOWN__"
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
 const DEFAULT_SUMMARY: AnomaliSummary = {
@@ -68,12 +71,16 @@ export function AnomaliPage() {
   const [source, setSource] = useState<SourceFilter>("all")
   const [tindakFilter, setTindakFilter] =
     useState<TindakLanjutFilterLocal>("all")
+  const [pplFilter, setPplFilter] = useState<string>("all")
+  const [pmlFilter, setPmlFilter] = useState<string>("all")
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<number>(25)
 
   const [summary, setSummary] = useState<AnomaliSummary>(DEFAULT_SUMMARY)
   const [kecamatanOptions, setKecamatanOptions] = useState<string[]>([])
+  const [pplOptions, setPplOptions] = useState<string[]>([])
+  const [pmlOptions, setPmlOptions] = useState<string[]>([])
   const [rows, setRows] = useState<AnomaliEntry[]>([])
   const [total, setTotal] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
@@ -94,6 +101,14 @@ export function AnomaliPage() {
     setTindakFilter(v)
     setPage(1)
   }
+  const setPplFilterAndReset = (v: string) => {
+    setPplFilter(v)
+    setPage(1)
+  }
+  const setPmlFilterAndReset = (v: string) => {
+    setPmlFilter(v)
+    setPage(1)
+  }
   const setQueryAndReset = (v: string) => {
     setQuery(v)
     setPage(1)
@@ -107,6 +122,8 @@ export function AnomaliPage() {
     setKecamatan("all")
     setSource("all")
     setTindakFilter("all")
+    setPplFilter("all")
+    setPmlFilter("all")
     setQuery("")
     setPage(1)
   }
@@ -115,6 +132,8 @@ export function AnomaliPage() {
     kecamatan !== "all" ||
     source !== "all" ||
     tindakFilter !== "all" ||
+    pplFilter !== "all" ||
+    pmlFilter !== "all" ||
     query.trim().length > 0
 
   const loadSummary = useCallback(async () => {
@@ -135,6 +154,8 @@ export function AnomaliPage() {
           kec: kecamatan,
           source: source === "all" ? undefined : source,
           status: tindakFilter === "all" ? undefined : tindakFilter,
+          ppl: pplFilter === "all" ? undefined : pplFilter,
+          pml: pmlFilter === "all" ? undefined : pmlFilter,
           page,
           pageSize,
         })
@@ -150,7 +171,7 @@ export function AnomaliPage() {
         toast.error(msg)
       }
     },
-    [kecamatan, source, tindakFilter, query, page, pageSize]
+    [kecamatan, source, tindakFilter, pplFilter, pmlFilter, query, page, pageSize]
   )
 
   useEffect(() => {
@@ -193,6 +214,18 @@ export function AnomaliPage() {
     }
   }, [])
 
+  // PPL/PML option lists for the filter dropdowns. Loaded together with
+  // kecamatan since a sync can introduce new officers.
+  const loadPetugas = useCallback(async () => {
+    try {
+      const r = await fetchAnomaliPetugas()
+      setPplOptions(r.ppl)
+      setPmlOptions(r.pml)
+    } catch (err) {
+      console.error("[anomali] petugas list failed", err)
+    }
+  }, [])
+
   useEffect(() => {
     let cancelled = false
     queueMicrotask(() => {
@@ -204,10 +237,21 @@ export function AnomaliPage() {
     }
   }, [loadKecamatan])
 
+  useEffect(() => {
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+      void loadPetugas()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [loadPetugas])
+
   const onRefresh = async () => {
     setRefreshing(true)
     try {
-      await Promise.all([loadList(), loadSummary(), loadKecamatan()])
+      await Promise.all([loadList(), loadSummary(), loadKecamatan(), loadPetugas()])
     } finally {
       setRefreshing(false)
     }
@@ -374,7 +418,7 @@ export function AnomaliPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <SearchInput
               value={query}
               onChange={setQueryAndReset}
@@ -418,6 +462,26 @@ export function AnomaliPage() {
                 { value: "SOLVED", label: "Solved by Admin" },
               ]}
             />
+            <FilterSelect
+              label="PPL"
+              value={pplFilter}
+              onChange={setPplFilterAndReset}
+              options={[
+                { value: "all", label: "Semua PPL" },
+                { value: NO_PETUGAS, label: "— tanpa PPL" },
+                ...pplOptions.map((p) => ({ value: p, label: p })),
+              ]}
+            />
+            <FilterSelect
+              label="PML"
+              value={pmlFilter}
+              onChange={setPmlFilterAndReset}
+              options={[
+                { value: "all", label: "Semua PML" },
+                { value: NO_PETUGAS, label: "— tanpa PML" },
+                ...pmlOptions.map((p) => ({ value: p, label: p })),
+              ]}
+            />
             <PageSizeSelect
               value={pageSize}
               onChange={setPageSizeAndReset}
@@ -448,6 +512,24 @@ export function AnomaliPage() {
                     · jenis{" "}
                     <span className="font-semibold text-foreground">
                       {source}
+                    </span>
+                  </>
+                ) : null}
+                {pplFilter !== "all" ? (
+                  <>
+                    {" "}
+                    · PPL{" "}
+                    <span className="font-semibold text-foreground">
+                      {pplFilter === NO_PETUGAS ? "(tanpa PPL)" : pplFilter}
+                    </span>
+                  </>
+                ) : null}
+                {pmlFilter !== "all" ? (
+                  <>
+                    {" "}
+                    · PML{" "}
+                    <span className="font-semibold text-foreground">
+                      {pmlFilter === NO_PETUGAS ? "(tanpa PML)" : pmlFilter}
                     </span>
                   </>
                 ) : null}

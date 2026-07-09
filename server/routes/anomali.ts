@@ -4,6 +4,7 @@
  *   GET /api/anomali                       paginated, filtered list of anomali
  *   GET /api/anomali/summary               totals for the summary cards
  *   GET /api/anomali/kecamatan             distinct kecamatan names
+ *   GET /api/anomali/petugas               distinct PPL & PML names
  *   GET /api/anomali/status-assignment     distinct assignment status aliases
  *   PUT /api/anomali/:id/tindak-lanjut     update follow-up status
  *   POST /api/anomali/sync                 trigger a sync (admin only)
@@ -136,6 +137,24 @@ const listQuerySchema = z.object({
     .transform((v) => (v && v !== "all" ? v : undefined)),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(200).default(25),
+  /**
+   * Filter by PPL (pencacah) name. Empty string / "all" / undefined = no
+   * filter. "__UNKNOWN__" matches rows where `ppl` is null.
+   */
+  ppl: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v !== "all" ? v : undefined)),
+  /**
+   * Filter by PML (pengawas) name. Empty string / "all" / undefined = no
+   * filter. "__UNKNOWN__" matches rows where `pml` is null.
+   */
+  pml: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v !== "all" ? v : undefined)),
 })
 
 type ListFilters = z.infer<typeof listQuerySchema>
@@ -147,6 +166,20 @@ function buildListConditions(f: ListFilters) {
   }
   if (f.source) {
     conds.push(eq(anomali.sourceType, f.source))
+  }
+  if (f.ppl) {
+    conds.push(
+      f.ppl === "__UNKNOWN__"
+        ? isNull(anomali.ppl)
+        : eq(anomali.ppl, f.ppl)
+    )
+  }
+  if (f.pml) {
+    conds.push(
+      f.pml === "__UNKNOWN__"
+        ? isNull(anomali.pml)
+        : eq(anomali.pml, f.pml)
+    )
   }
   if (f.q) {
     const term = `%${f.q.toLowerCase()}%`
@@ -277,6 +310,35 @@ anomaliRouter.get("/kecamatan", async (_req, res, next) => {
       .filter((n): n is string => typeof n === "string" && n.length > 0)
       .sort((a, b) => a.localeCompare(b))
     res.json({ items: names })
+  } catch (err) {
+    next(err)
+  }
+})
+
+/* -------------------------------------------------------------------------- */
+/*  GET /api/anomali/petugas                                                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Returns the distinct PPL and PML names that appear in the anomali
+ * table. Used to populate the PPL & PML filter dropdowns on the page.
+ * Names are deduplicated, blanks dropped, and sorted alphabetically.
+ */
+anomaliRouter.get("/petugas", async (_req, res, next) => {
+  try {
+    const rows = await db
+      .selectDistinct({ ppl: anomali.ppl, pml: anomali.pml })
+      .from(anomali)
+    const ppl = new Set<string>()
+    const pml = new Set<string>()
+    for (const r of rows) {
+      if (typeof r.ppl === "string" && r.ppl.length > 0) ppl.add(r.ppl)
+      if (typeof r.pml === "string" && r.pml.length > 0) pml.add(r.pml)
+    }
+    res.json({
+      ppl: Array.from(ppl).sort((a, b) => a.localeCompare(b)),
+      pml: Array.from(pml).sort((a, b) => a.localeCompare(b)),
+    })
   } catch (err) {
     next(err)
   }

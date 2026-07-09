@@ -102,6 +102,8 @@ export type ListFilters = {
   kec?: string
   source?: "keluarga" | "usaha"
   status?: TindakLanjutFilter
+  ppl?: string
+  pml?: string
   page?: number
   pageSize?: number
 }
@@ -112,6 +114,8 @@ export async function fetchAnomaliList(filters: ListFilters): Promise<AnomaliLis
   if (filters.kec && filters.kec !== "all") qs.set("kec", filters.kec)
   if (filters.source) qs.set("source", filters.source)
   if (filters.status) qs.set("status", filters.status)
+  if (filters.ppl && filters.ppl !== "all") qs.set("ppl", filters.ppl)
+  if (filters.pml && filters.pml !== "all") qs.set("pml", filters.pml)
   if (filters.page) qs.set("page", String(filters.page))
   if (filters.pageSize) qs.set("pageSize", String(filters.pageSize))
   const suffix = qs.toString() ? `?${qs.toString()}` : ""
@@ -125,6 +129,15 @@ export async function fetchAnomaliSummary(): Promise<AnomaliSummary> {
 export async function fetchAnomaliKecamatan(): Promise<string[]> {
   const r = await api<{ items: string[] }>("/api/anomali/kecamatan")
   return r.items
+}
+
+export type AnomaliPetugas = {
+  ppl: string[]
+  pml: string[]
+}
+
+export async function fetchAnomaliPetugas(): Promise<AnomaliPetugas> {
+  return api<AnomaliPetugas>("/api/anomali/petugas")
 }
 
 export async function setTindakLanjut(
