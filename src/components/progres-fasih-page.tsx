@@ -780,6 +780,7 @@ function PplTable({
             query={query}
             expanded={expanded.has(g.id)}
             onToggle={() => onToggle(g.id)}
+            isPml={false}
             matchCheck={(row, q) =>
               row.name.toLowerCase().includes(q) ||
               (row.metaName ?? "").toLowerCase().includes(q) ||
@@ -822,6 +823,7 @@ function PplTable({
                 query={query}
                 expanded={expanded.has(g.id)}
                 onToggle={() => onToggle(g.id)}
+                isPml={false}
                 matchCheck={(g, q) =>
                   g.name.toLowerCase().includes(q) ||
                   (g.pmlName ?? "").toLowerCase().includes(q) ||
@@ -873,6 +875,7 @@ function PmlTable({
             query={query}
             expanded={expanded.has(g.id)}
             onToggle={() => onToggle(g.id)}
+            isPml
             matchCheck={(row, q) => row.name.toLowerCase().includes(q)}
           />
         ))}
@@ -910,6 +913,7 @@ function PmlTable({
                 query={query}
                 expanded={expanded.has(g.id)}
                 onToggle={() => onToggle(g.id)}
+                isPml
                 matchCheck={(g, q) => g.name.toLowerCase().includes(q)}
                 hideMetaCol
               />
@@ -935,6 +939,7 @@ function RoleTableRows({
   onToggle,
   matchCheck,
   hideMetaCol,
+  isPml,
 }: {
   name: string
   email: string
@@ -952,7 +957,12 @@ function RoleTableRows({
     q: string
   ) => boolean
   hideMetaCol?: boolean
+  isPml?: boolean
 }) {
+  const approvedRatio = total > 0 ? byStatus.approved / total : 0
+  const submittedApprovedRatio =
+    total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
+  const secondaryRatio = isPml ? approvedRatio : submittedApprovedRatio
   const matched =
     !!query && matchCheck({ name, pmlName: metaName, kecamatanSet }, query)
   return (
@@ -1040,21 +1050,12 @@ function RoleTableRows({
               className="min-w-28"
             />
             <div className="text-muted-foreground flex items-center gap-1.5 text-[10px]">
-              <span className="w-16 shrink-0">Submitted+Approved</span>
-              <Progress
-                value={
-                  total > 0
-                    ? (byStatus.approved + byStatus.submitted) / total
-                    : 0
-                }
-                className="min-w-28 flex-1"
-              />
+              <span className="w-16 shrink-0">
+                {isPml ? "Approved" : "Submitted+Approved"}
+              </span>
+              <Progress value={secondaryRatio} className="min-w-28 flex-1" />
               <span className="w-10 text-right tabular-nums">
-                {fmtPct(
-                  total > 0
-                    ? (byStatus.approved + byStatus.submitted) / total
-                    : 0
-                )}
+                {fmtPct(secondaryRatio)}
               </span>
             </div>
           </div>
@@ -1084,6 +1085,7 @@ function RoleCard({
   expanded,
   onToggle,
   matchCheck,
+  isPml,
 }: {
   id: string
   name: string
@@ -1101,8 +1103,13 @@ function RoleCard({
     g: { name: string; metaName?: string; kecamatanSet: string[] },
     q: string
   ) => boolean
+  isPml?: boolean
 }) {
   const matched = !!query && matchCheck({ name, metaName, kecamatanSet }, query)
+  const approvedRatio = total > 0 ? byStatus.approved / total : 0
+  const submittedApprovedRatio =
+    total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
+  const secondaryRatio = isPml ? approvedRatio : submittedApprovedRatio
   return (
     <div
       className={
@@ -1184,21 +1191,12 @@ function RoleCard({
             )}
           </div>
           <div className="text-muted-foreground flex items-center gap-2 text-[10px]">
-            <span className="w-24 shrink-0">Submitted+Approved</span>
-            <Progress
-              value={
-                total > 0
-                  ? (byStatus.approved + byStatus.submitted) / total
-                  : 0
-              }
-              className="flex-1"
-            />
+            <span className="w-24 shrink-0">
+              {isPml ? "Approved" : "Submitted+Approved"}
+            </span>
+            <Progress value={secondaryRatio} className="flex-1" />
             <span className="w-10 shrink-0 text-right tabular-nums">
-              {fmtPct(
-                total > 0
-                  ? (byStatus.approved + byStatus.submitted) / total
-                  : 0
-              )}
+              {fmtPct(secondaryRatio)}
             </span>
           </div>
         </div>
