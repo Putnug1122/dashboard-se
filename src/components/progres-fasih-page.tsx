@@ -84,6 +84,7 @@ type PmlRow = {
 }
 
 const PAGE_SIZE = 15
+const PAYMENT_THRESHOLD = 0.4
 
 function formatRelative(d: Date | null): string {
   if (!d) return "—"
@@ -447,12 +448,24 @@ function TabShell<
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-3">
-            <div>
-              <CardTitle className="text-base">Filter Penugasan</CardTitle>
-              <CardDescription>
-                Saring berdasarkan status, kecamatan, PML, atau cari
-                nama/email/lokasi.
-              </CardDescription>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <CardTitle className="text-base">Filter Penugasan</CardTitle>
+                <CardDescription>
+                  Saring berdasarkan status, kecamatan, PML, atau cari
+                  nama/email/lokasi.
+                </CardDescription>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-block size-3 rounded-sm border-l-4 border-l-emerald-500 border bg-emerald-100/80 dark:bg-emerald-900/50" />
+                  Layak dibayar (≥ 40%)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-block size-3 rounded-sm border bg-amber-100/80 dark:bg-amber-900/50" />
+                  Hasil pencarian
+                </span>
+              </div>
             </div>
             {filters}
           </div>
@@ -963,6 +976,7 @@ function RoleTableRows({
   const submittedApprovedRatio =
     total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
   const secondaryRatio = isPml ? approvedRatio : submittedApprovedRatio
+  const worthToPay = secondaryRatio >= PAYMENT_THRESHOLD
   const matched =
     !!query && matchCheck({ name, pmlName: metaName, kecamatanSet }, query)
   return (
@@ -970,8 +984,10 @@ function RoleTableRows({
       <tr
         className={
           matched
-            ? "border-t bg-amber-50/60 hover:bg-amber-50 dark:bg-amber-950/20 dark:hover:bg-amber-950/30"
-            : "border-t hover:bg-muted/30"
+            ? "border-t bg-amber-100/70 hover:bg-amber-100 dark:bg-amber-900/40 dark:hover:bg-amber-900/60"
+            : worthToPay
+              ? "border-t border-l-4 border-l-emerald-500 bg-emerald-100/80 hover:bg-emerald-100 dark:border-l-emerald-400 dark:bg-emerald-900/50 dark:hover:bg-emerald-900/70"
+              : "border-t hover:bg-muted/30"
         }
       >
         <td className="px-2 py-2 align-middle">
@@ -1110,12 +1126,15 @@ function RoleCard({
   const submittedApprovedRatio =
     total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
   const secondaryRatio = isPml ? approvedRatio : submittedApprovedRatio
+  const worthToPay = secondaryRatio >= PAYMENT_THRESHOLD
   return (
     <div
       className={
         matched
-          ? "rounded-md border border-amber-300 bg-amber-50/60 dark:border-amber-700 dark:bg-amber-950/20"
-          : "rounded-md border"
+          ? "rounded-md border border-amber-300 bg-amber-100/70 dark:border-amber-700 dark:bg-amber-900/40"
+          : worthToPay
+            ? "rounded-md border-l-4 border-l-emerald-500 border-emerald-300 bg-emerald-100/80 dark:border-l-emerald-400 dark:border-emerald-800 dark:bg-emerald-900/50"
+            : "rounded-md border"
       }
     >
       <button
