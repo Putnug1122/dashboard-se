@@ -86,6 +86,19 @@ type PmlRow = {
 const PAGE_SIZE = 15
 const PAYMENT_THRESHOLD = 0.4
 
+type LayakKey = "all" | "yes" | "no"
+type ProgressSortKey = "default" | "progress-desc" | "progress-asc"
+
+function secondaryRatio(
+  total: number,
+  byStatus: Record<StatusKey, number>,
+  isPml: boolean
+): number {
+  if (total <= 0) return 0
+  if (isPml) return byStatus.approved / total
+  return (byStatus.approved + byStatus.submitted) / total
+}
+
 function formatRelative(d: Date | null): string {
   if (!d) return "—"
   const diff = Date.now() - d.getTime()
@@ -159,6 +172,8 @@ export function ProgresFasihPage() {
   const [status, setStatus] = useState<StatusKey | "all">("all")
   const [kec, setKec] = useState<string>("all")
   const [pml, setPml] = useState<string>("all")
+  const [layak, setLayak] = useState<LayakKey>("all")
+  const [sort, setSort] = useState<ProgressSortKey>("default")
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
@@ -233,6 +248,16 @@ export function ProgresFasihPage() {
               setPml(v)
               setPage(1)
             }}
+            layak={layak}
+            onLayakChange={(v) => {
+              setLayak(v)
+              setPage(1)
+            }}
+            sort={sort}
+            onSortChange={(v) => {
+              setSort(v)
+              setPage(1)
+            }}
             query={query}
             onQueryChange={(v) => {
               setQuery(v)
@@ -255,6 +280,16 @@ export function ProgresFasihPage() {
             kec={kec}
             onKecChange={(v) => {
               setKec(v)
+              setPage(1)
+            }}
+            layak={layak}
+            onLayakChange={(v) => {
+              setLayak(v)
+              setPage(1)
+            }}
+            sort={sort}
+            onSortChange={(v) => {
+              setSort(v)
               setPage(1)
             }}
             query={query}
@@ -280,6 +315,10 @@ type FilterProps = {
   onKecChange: (v: string) => void
   pml?: string
   onPmlChange?: (v: string) => void
+  layak: LayakKey
+  onLayakChange: (v: LayakKey) => void
+  sort: ProgressSortKey
+  onSortChange: (v: ProgressSortKey) => void
   query: string
   onQueryChange: (v: string) => void
   page: number
@@ -307,7 +346,7 @@ function PplTab({
 
   const filtered = useMemo(
     () => filterPpl(groups, { ...fp, pml, query: fp.query }),
-    [groups, fp.status, fp.kec, pml, fp.query]
+    [groups, fp.status, fp.kec, pml, fp.layak, fp.sort, fp.query]
   )
 
   const paged = useMemo(() => paginate(filtered, fp.page), [filtered, fp.page])
@@ -348,7 +387,7 @@ function PmlTab({ groups, ...fp }: FilterProps & { groups: PmlRow[] }) {
   const filtered = useMemo(
     () => filterPml(groups, fp),
     // fp is captured as the source of truth; we list the leaves we read
-    [groups, fp.status, fp.kec, fp.query]
+    [groups, fp.status, fp.kec, fp.layak, fp.sort, fp.query]
   )
 
   const paged = useMemo(() => paginate(filtered, fp.page), [filtered, fp.page])
@@ -539,13 +578,25 @@ function paginate<T>(rows: T[], page: number): T[] {
 
 function filterPpl(
   groups: PplRow[],
-  fp: { status: StatusKey | "all"; kec: string; pml: string; query: string }
+  fp: {
+    status: StatusKey | "all"
+    kec: string
+    pml: string
+    layak: LayakKey
+    sort: ProgressSortKey
+    query: string
+  }
 ): PplRow[] {
   const q = fp.query.trim().toLowerCase()
-  return groups.filter((g) => {
+  const rows = groups.filter((g) => {
     if (fp.kec !== "all" && !g.kecamatanSet.includes(fp.kec)) return false
     if (fp.pml !== "all" && g.pmlName !== fp.pml) return false
     if (fp.status !== "all" && !g.byStatus[fp.status]) return false
+    if (fp.layak !== "all") {
+      const worth = secondaryRatio(g.total, g.byStatus, false) >= PAYMENT_THRESHOLD
+      if (fp.layak === "yes" && !worth) return false
+      if (fp.layak === "no" && worth) return false
+    }
     if (q) {
       const hay = [
         g.name,
@@ -561,16 +612,28 @@ function filterPpl(
     }
     return true
   })
+  return sortByProgress(rows, fp.sort, false)
 }
 
 function filterPml(
   groups: PmlRow[],
-  fp: { status: StatusKey | "all"; kec: string; query: string }
+  fp: {
+    status: StatusKey | "all"
+    kec: string
+    layak: LayakKey
+    sort: ProgressSortKey
+    query: string
+  }
 ): PmlRow[] {
   const q = fp.query.trim().toLowerCase()
-  return groups.filter((g) => {
+  const rows = groups.filter((g) => {
     if (fp.kec !== "all" && !g.kecamatanSet.includes(fp.kec)) return false
     if (fp.status !== "all" && !g.byStatus[fp.status]) return false
+    if (fp.layak !== "all") {
+      const worth = secondaryRatio(g.total, g.byStatus, true) >= PAYMENT_THRESHOLD
+      if (fp.layak === "yes" && !worth) return false
+      if (fp.layak === "no" && worth) return false
+    }
     if (q) {
       const hay = [
         g.name,
@@ -584,6 +647,22 @@ function filterPml(
     }
     return true
   })
+  return sortByProgress(rows, fp.sort, true)
+}
+
+function sortByProgress<T extends { total: number; byStatus: Record<StatusKey, number> }>(
+  rows: T[],
+  sort: ProgressSortKey,
+  isPml: boolean
+): T[] {
+  if (sort === "default") return rows
+  const copy = rows.slice()
+  copy.sort((a, b) => {
+    const ra = secondaryRatio(a.total, a.byStatus, isPml)
+    const rb = secondaryRatio(b.total, b.byStatus, isPml)
+    return sort === "progress-desc" ? rb - ra : ra - rb
+  })
+  return copy
 }
 
 function PplFilterBar({
@@ -593,6 +672,10 @@ function PplFilterBar({
   onKecChange,
   pml,
   onPmlChange,
+  layak,
+  onLayakChange,
+  sort,
+  onSortChange,
   query,
   onQueryChange,
   kecOptions,
@@ -604,49 +687,85 @@ function PplFilterBar({
   onKecChange: (v: string) => void
   pml: string
   onPmlChange: (v: string) => void
+  layak: LayakKey
+  onLayakChange: (v: LayakKey) => void
+  sort: ProgressSortKey
+  onSortChange: (v: ProgressSortKey) => void
   query: string
   onQueryChange: (v: string) => void
   kecOptions: string[]
   pmlOptions: string[]
 }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      <SearchInput
-        value={query}
-        onChange={onQueryChange}
-        placeholder="Nama PPL, desa, SLS…"
-      />
-      <FilterSelect
-        label="Status"
-        value={status}
-        onChange={(v) => onStatusChange(v as StatusKey | "all")}
-        options={[
-          { value: "all", label: "Semua status" },
-          { value: "open", label: "OPEN" },
-          { value: "submitted", label: "SUBMITTED" },
-          { value: "rejected", label: "REJECTED" },
-          { value: "approved", label: "APPROVED" },
-          { value: "draft", label: "DRAFT" },
-        ]}
-      />
-      <FilterSelect
-        label="Kecamatan"
-        value={kec}
-        onChange={onKecChange}
-        options={[
-          { value: "all", label: "Semua kecamatan" },
-          ...kecOptions.map((k) => ({ value: k, label: k })),
-        ]}
-      />
-      <FilterSelect
-        label="PML"
-        value={pml}
-        onChange={onPmlChange}
-        options={[
-          { value: "all", label: "Semua PML" },
-          ...pmlOptions.map((p) => ({ value: p, label: p })),
-        ]}
-      />
+    <div className="flex flex-wrap gap-3">
+      <div className="min-w-[200px] flex-[2]">
+        <SearchInput
+          value={query}
+          onChange={onQueryChange}
+          placeholder="Nama PPL, desa, SLS…"
+        />
+      </div>
+      <div className="min-w-[150px] flex-1">
+        <FilterSelect
+          label="Status"
+          value={status}
+          onChange={(v) => onStatusChange(v as StatusKey | "all")}
+          options={[
+            { value: "all", label: "Semua status" },
+            { value: "open", label: "OPEN" },
+            { value: "submitted", label: "SUBMITTED" },
+            { value: "rejected", label: "REJECTED" },
+            { value: "approved", label: "APPROVED" },
+            { value: "draft", label: "DRAFT" },
+          ]}
+        />
+      </div>
+      <div className="min-w-[150px] flex-1">
+        <FilterSelect
+          label="Kecamatan"
+          value={kec}
+          onChange={onKecChange}
+          options={[
+            { value: "all", label: "Semua kecamatan" },
+            ...kecOptions.map((k) => ({ value: k, label: k })),
+          ]}
+        />
+      </div>
+      <div className="min-w-[150px] flex-1">
+        <FilterSelect
+          label="PML"
+          value={pml}
+          onChange={onPmlChange}
+          options={[
+            { value: "all", label: "Semua PML" },
+            ...pmlOptions.map((p) => ({ value: p, label: p })),
+          ]}
+        />
+      </div>
+      <div className="min-w-[150px] flex-1">
+        <FilterSelect
+          label="Layak dibayar"
+          value={layak}
+          onChange={(v) => onLayakChange(v as LayakKey)}
+          options={[
+            { value: "all", label: "Semua" },
+            { value: "yes", label: "Layak dibayar (≥ 40%)" },
+            { value: "no", label: "Tidak layak" },
+          ]}
+        />
+      </div>
+      <div className="min-w-[160px] flex-1">
+        <FilterSelect
+          label="Urutkan progress"
+          value={sort}
+          onChange={(v) => onSortChange(v as ProgressSortKey)}
+          options={[
+            { value: "default", label: "Default" },
+            { value: "progress-desc", label: "Progress tertinggi" },
+            { value: "progress-asc", label: "Progress terendah" },
+          ]}
+        />
+      </div>
     </div>
   )
 }
@@ -656,6 +775,10 @@ function PmlFilterBar({
   onStatusChange,
   kec,
   onKecChange,
+  layak,
+  onLayakChange,
+  sort,
+  onSortChange,
   query,
   onQueryChange,
   kecOptions,
@@ -664,39 +787,73 @@ function PmlFilterBar({
   onStatusChange: (v: StatusKey | "all") => void
   kec: string
   onKecChange: (v: string) => void
+  layak: LayakKey
+  onLayakChange: (v: LayakKey) => void
+  sort: ProgressSortKey
+  onSortChange: (v: ProgressSortKey) => void
   query: string
   onQueryChange: (v: string) => void
   kecOptions: string[]
 }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <SearchInput
-        value={query}
-        onChange={onQueryChange}
-        placeholder="Nama PML, desa, SLS…"
-      />
-      <FilterSelect
-        label="Status"
-        value={status}
-        onChange={(v) => onStatusChange(v as StatusKey | "all")}
-        options={[
-          { value: "all", label: "Semua status" },
-          { value: "open", label: "OPEN" },
-          { value: "submitted", label: "SUBMITTED" },
-          { value: "rejected", label: "REJECTED" },
-          { value: "approved", label: "APPROVED" },
-          { value: "draft", label: "DRAFT" },
-        ]}
-      />
-      <FilterSelect
-        label="Kecamatan"
-        value={kec}
-        onChange={onKecChange}
-        options={[
-          { value: "all", label: "Semua kecamatan" },
-          ...kecOptions.map((k) => ({ value: k, label: k })),
-        ]}
-      />
+    <div className="flex flex-wrap gap-3">
+      <div className="min-w-[200px] flex-[2]">
+        <SearchInput
+          value={query}
+          onChange={onQueryChange}
+          placeholder="Nama PML, desa, SLS…"
+        />
+      </div>
+      <div className="min-w-[150px] flex-1">
+        <FilterSelect
+          label="Status"
+          value={status}
+          onChange={(v) => onStatusChange(v as StatusKey | "all")}
+          options={[
+            { value: "all", label: "Semua status" },
+            { value: "open", label: "OPEN" },
+            { value: "submitted", label: "SUBMITTED" },
+            { value: "rejected", label: "REJECTED" },
+            { value: "approved", label: "APPROVED" },
+            { value: "draft", label: "DRAFT" },
+          ]}
+        />
+      </div>
+      <div className="min-w-[150px] flex-1">
+        <FilterSelect
+          label="Kecamatan"
+          value={kec}
+          onChange={onKecChange}
+          options={[
+            { value: "all", label: "Semua kecamatan" },
+            ...kecOptions.map((k) => ({ value: k, label: k })),
+          ]}
+        />
+      </div>
+      <div className="min-w-[150px] flex-1">
+        <FilterSelect
+          label="Layak dibayar"
+          value={layak}
+          onChange={(v) => onLayakChange(v as LayakKey)}
+          options={[
+            { value: "all", label: "Semua" },
+            { value: "yes", label: "Layak dibayar (≥ 40%)" },
+            { value: "no", label: "Tidak layak" },
+          ]}
+        />
+      </div>
+      <div className="min-w-[160px] flex-1">
+        <FilterSelect
+          label="Urutkan progress"
+          value={sort}
+          onChange={(v) => onSortChange(v as ProgressSortKey)}
+          options={[
+            { value: "default", label: "Default" },
+            { value: "progress-desc", label: "Progress tertinggi" },
+            { value: "progress-asc", label: "Progress terendah" },
+          ]}
+        />
+      </div>
     </div>
   )
 }
