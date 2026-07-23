@@ -3,7 +3,13 @@ import { Button } from "@/components/ui/button"
 import { Menu, MapPinned, Moon, Sun } from "lucide-react"
 import { Sidebar } from "./sidebar"
 
-type View = "overview" | `kec:${string}` | "petunjuk" | "progres-fasih" | "anomali"
+type View =
+  | "overview"
+  | `kec:${string}`
+  | "petunjuk"
+  | "progres-fasih"
+  | "anomali"
+  | "anomali-provinsi"
 
 type Props = {
   current: View
@@ -22,7 +28,9 @@ export function Header({ current, onNavigate }: Props) {
           ? "Progres FASIH"
           : current === "anomali"
             ? "Anomali Data"
-            : `Kecamatan ${current.slice(4)}`
+            : current === "anomali-provinsi"
+              ? "Anomali Provinsi"
+              : `Kecamatan ${current.slice(4)}`
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b bg-background px-4">

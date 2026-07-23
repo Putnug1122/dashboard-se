@@ -6,6 +6,7 @@ import { KecamatanPage } from "@/components/kecamatan-page"
 import { PetunjukPage } from "@/components/petunjuk-page"
 import { ProgresFasihPage } from "@/components/progres-fasih-page"
 import { AnomaliPage } from "@/components/anomali-page"
+import { AnomaliProvinsiPage } from "@/components/anomali-provinsi-page"
 import { AdminLogin } from "@/components/admin-login"
 import { AdminPage } from "@/components/admin-page"
 import { Toaster } from "@/components/ui/sonner"
@@ -18,6 +19,7 @@ type View =
   | "petunjuk"
   | "progres-fasih"
   | "anomali"
+  | "anomali-provinsi"
   | "admin"
   | "admin/login"
 
@@ -28,6 +30,8 @@ function parseHash(): View {
   if (h === "petunjuk") return "petunjuk"
   if (h === "progres-fasih" || h === "progres") return "progres-fasih"
   if (h === "anomali" || h === "anomali-data") return "anomali"
+  if (h === "anomali-provinsi" || h === "anomali/provinsi")
+    return "anomali-provinsi"
   if (h === "admin") return "admin"
   if (h === "admin/login" || h === "admin/login/") return "admin/login"
   if (h.startsWith("kec/"))
@@ -91,6 +95,8 @@ export function App() {
     else if (v === "petunjuk") window.location.hash = "#/petunjuk"
     else if (v === "progres-fasih") window.location.hash = "#/progres-fasih"
     else if (v === "anomali") window.location.hash = "#/anomali"
+    else if (v === "anomali-provinsi")
+      window.location.hash = "#/anomali-provinsi"
     else if (v === "admin") window.location.hash = "#/admin"
     else if (v === "admin/login") window.location.hash = "#/admin/login"
     else window.location.hash = `#/kec/${encodeURIComponent(v.slice(4))}`
@@ -177,6 +183,7 @@ export function App() {
           {view === "petunjuk" && <PetunjukPage />}
           {view === "progres-fasih" && <ProgresFasihPage />}
           {view === "anomali" && <AnomaliPage />}
+          {view === "anomali-provinsi" && <AnomaliProvinsiPage />}
           {view.startsWith("kec:") && (
             <KecamatanPage kecName={view.slice(4)} onNavigate={navigate} />
           )}
