@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   Card,
   CardContent,
@@ -17,33 +17,40 @@ import {
 } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { KpiCard } from "@/components/kpi-card"
-import { fmtNum } from "@/lib/format"
+import { fmtNum, pct as fmtPct } from "@/lib/format"
 import {
-  getAllAnomaliProvinsi,
-  getAnomaliProvinsiSummary,
+  clearAnomaliProvinsiTindakLanjut,
+  loadAnomaliProvinsiBundle,
+  setAnomaliProvinsiTindakLanjut,
   uniqueSorted,
   type AnomaliProvinsiEntry,
   type AnomaliProvinsiSummary,
+  type TindakLanjutProvinsi,
+  type TindakLanjutProvinsiFilter,
 } from "@/lib/anomali-provinsi-data"
 import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 import {
   AlertTriangle,
   Building2,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  CircleDashed,
   ExternalLink,
   Filter,
-  Layers,
   Loader2,
-  MapPin,
+  RefreshCw,
   Search,
   User,
+  Wrench,
   X,
 } from "lucide-react"
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
 /** Sentinel value for the Pencacah filter that matches rows with no officer. */
 const NO_PENCACAH = "__UNKNOWN__"
+type TindakLanjutFilterLocal = "all" | TindakLanjutProvinsiFilter
 
 const DEFAULT_SUMMARY: AnomaliProvinsiSummary = {
   total: 0,
@@ -52,6 +59,8 @@ const DEFAULT_SUMMARY: AnomaliProvinsiSummary = {
   totalDesa: 0,
   totalPencacah: 0,
   totalKategori: 0,
+  totalPerbaiki: 0,
+  totalBelum: 0,
   topKecamatan: null,
   topPencacah: null,
   topKategori: null,
@@ -62,6 +71,7 @@ export function AnomaliProvinsiPage() {
   const [kategori, setKategori] = useState<string>("all")
   const [jenisUsaha, setJenisUsaha] = useState<string>("all")
   const [pencacah, setPencacah] = useState<string>("all")
+  const [status, setStatus] = useState<TindakLanjutFilterLocal>("all")
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<number>(25)
@@ -69,6 +79,9 @@ export function AnomaliProvinsiPage() {
   const [summary, setSummary] = useState<AnomaliProvinsiSummary>(DEFAULT_SUMMARY)
   const [allRows, setAllRows] = useState<AnomaliProvinsiEntry[]>([])
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [pendingStatus, setPendingStatus] = useState<Set<string>>(new Set())
 
   const setKecAndReset = (v: string) => {
     setKec(v)
@@ -86,6 +99,10 @@ export function AnomaliProvinsiPage() {
     setPencacah(v)
     setPage(1)
   }
+  const setStatusAndReset = (v: TindakLanjutFilterLocal) => {
+    setStatus(v)
+    setPage(1)
+  }
   const setQueryAndReset = (v: string) => {
     setQuery(v)
     setPage(1)
@@ -100,6 +117,7 @@ export function AnomaliProvinsiPage() {
     setKategori("all")
     setJenisUsaha("all")
     setPencacah("all")
+    setStatus("all")
     setQuery("")
     setPage(1)
   }
@@ -109,27 +127,101 @@ export function AnomaliProvinsiPage() {
     kategori !== "all" ||
     jenisUsaha !== "all" ||
     pencacah !== "all" ||
+    status !== "all" ||
     query.trim().length > 0
+
+  const loadBundle = useCallback(async () => {
+    try {
+      const { rows, summary: s } = await loadAnomaliProvinsiBundle()
+      setAllRows(rows)
+      setSummary(s)
+      setLoadError(null)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Gagal memuat data."
+      setLoadError(msg)
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
     queueMicrotask(() => {
       if (cancelled) return
       setLoading(true)
-      try {
-        const rows = getAllAnomaliProvinsi()
-        const s = getAnomaliProvinsiSummary()
-        if (cancelled) return
-        setAllRows(rows)
-        setSummary(s)
-      } finally {
+      void loadBundle().finally(() => {
         if (!cancelled) setLoading(false)
-      }
+      })
     })
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [loadBundle])
+
+  const onRefresh = async () => {
+    setRefreshing(true)
+    try {
+      await loadBundle()
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
+  const updateStatus = async (
+    assignmentId: string,
+    next: TindakLanjutProvinsi | null
+  ) => {
+    const current = allRows.find((r) => r.assignmentId === assignmentId)
+    if (current?.tindakLanjut === next) return
+    setPendingStatus((prev) => {
+      const s = new Set(prev)
+      s.add(assignmentId)
+      return s
+    })
+    // Optimistic update so the button reflects the click immediately.
+    setAllRows((prev) =>
+      prev.map((r) =>
+        r.assignmentId === assignmentId ? { ...r, tindakLanjut: next } : r
+      )
+    )
+    try {
+      if (next === "PERBAIKI") {
+        await setAnomaliProvinsiTindakLanjut(assignmentId, "PERBAIKI")
+      } else {
+        await clearAnomaliProvinsiTindakLanjut(assignmentId)
+      }
+      // Adjust the running totals so the cards stay in sync.
+      const prevStatus = current?.tindakLanjut
+      if (prevStatus !== next) {
+        setSummary((s) => {
+          let totalPerbaiki = s.totalPerbaiki
+          if (prevStatus === "PERBAIKI") totalPerbaiki = Math.max(0, totalPerbaiki - 1)
+          if (next === "PERBAIKI") totalPerbaiki += 1
+          return {
+            ...s,
+            totalPerbaiki,
+            totalBelum: s.total - totalPerbaiki,
+          }
+        })
+      }
+    } catch (err) {
+      // Roll back on error.
+      setAllRows((prev) =>
+        prev.map((r) =>
+          r.assignmentId === assignmentId && current
+            ? { ...r, tindakLanjut: current.tindakLanjut }
+            : r
+        )
+      )
+      const msg =
+        err instanceof Error ? err.message : "Gagal menyimpan status."
+      toast.error(msg)
+    } finally {
+      setPendingStatus((prev) => {
+        const s = new Set(prev)
+        s.delete(assignmentId)
+        return s
+      })
+    }
+  }
 
   const kecOptions = useMemo(
     () => uniqueSorted(allRows.map((r) => r.kec)),
@@ -159,6 +251,10 @@ export function AnomaliProvinsiPage() {
         if (isNone && r.pencacah) return false
         if (!isNone && r.pencacah !== pencacah) return false
       }
+      if (status !== "all") {
+        if (status === "BELUM" && r.tindakLanjut !== null) return false
+        if (status !== "BELUM" && r.tindakLanjut !== status) return false
+      }
       if (q) {
         const hay = [
           r.assignmentId,
@@ -180,7 +276,7 @@ export function AnomaliProvinsiPage() {
       }
       return true
     })
-  }, [allRows, kec, kategori, jenisUsaha, pencacah, query])
+  }, [allRows, kec, kategori, jenisUsaha, pencacah, status, query])
 
   const total = filtered.length
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
@@ -203,10 +299,26 @@ export function AnomaliProvinsiPage() {
             <p className="text-sm text-muted-foreground">
               Daftar anomali tingkat provinsi yang bersumber dari{" "}
               <span className="font-mono text-[11px]">anomali37.csv</span>{" "}
-              (sampel usaha di Kabupaten Lebong). Data dimuat langsung dari
-              file CSV yang dibundel bersama aplikasi.
+              (sampel usaha di Kabupaten Lebong). Status{" "}
+              <span className="font-semibold text-foreground">perbaiki</span>{" "}
+              disimpan di basis data agar tetap konsisten antar sesi.
             </p>
           </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onRefresh}
+            disabled={refreshing || loading}
+            className="h-9"
+          >
+            {refreshing ? (
+              <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="mr-1.5 size-3.5" />
+            )}
+            Muat ulang
+          </Button>
         </div>
       </div>
 
@@ -221,17 +333,26 @@ export function AnomaliProvinsiPage() {
           tone="warning"
         />
         <KpiCard
-          title="Total Kecamatan"
-          value={fmtNum(summary.totalKecamatan)}
+          title="Sudah Diperbaiki"
+          value={fmtNum(summary.totalPerbaiki)}
           hint={
-            summary.topKecamatan
-              ? `Terbanyak: ${summary.topKecamatan.name} (${fmtNum(
-                  summary.topKecamatan.count
-                )})`
+            summary.total > 0
+              ? `${fmtPct(summary.totalPerbaiki / summary.total)} dari total`
               : "—"
           }
-          icon={<MapPin className="size-4" />}
-          tone="primary"
+          icon={<CheckCircle2 className="size-4" />}
+          tone="success"
+        />
+        <KpiCard
+          title="Belum Diperbaiki"
+          value={fmtNum(summary.totalBelum)}
+          hint={
+            summary.totalBelum > 0
+              ? "Menunggu tindak lanjut"
+              : "Semua sudah diperbaiki"
+          }
+          icon={<CircleDashed className="size-4" />}
+          tone="default"
         />
         <KpiCard
           title="Total Pencacah"
@@ -244,20 +365,7 @@ export function AnomaliProvinsiPage() {
               : "—"
           }
           icon={<User className="size-4" />}
-          tone="default"
-        />
-        <KpiCard
-          title="Total Kategori"
-          value={fmtNum(summary.totalKategori)}
-          hint={
-            summary.topKategori
-              ? `Terbanyak: ${summary.topKategori.name} (${fmtNum(
-                  summary.topKategori.count
-                )})`
-              : "—"
-          }
-          icon={<Layers className="size-4" />}
-          tone="default"
+          tone="primary"
         />
       </div>
 
@@ -308,6 +416,16 @@ export function AnomaliProvinsiPage() {
                 { value: "all", label: "Semua pencacah" },
                 { value: NO_PENCACAH, label: "— tanpa pencacah" },
                 ...pencacahOptions.map((p) => ({ value: p, label: p })),
+              ]}
+            />
+            <FilterSelect
+              label="Tindak Lanjut"
+              value={status}
+              onChange={(v) => setStatusAndReset(v as TindakLanjutFilterLocal)}
+              options={[
+                { value: "all", label: "Semua status" },
+                { value: "BELUM", label: "Belum" },
+                { value: "PERBAIKI", label: "Perbaiki" },
               ]}
             />
             <FilterSelect
@@ -376,23 +494,42 @@ export function AnomaliProvinsiPage() {
                     </span>
                   </>
                 ) : null}
+                {status !== "all" ? (
+                  <>
+                    {" "}
+                    · tindak lanjut{" "}
+                    <span className="font-semibold text-foreground">
+                      {status === "BELUM" ? "belum" : "perbaiki"}
+                    </span>
+                  </>
+                ) : null}
                 .
               </CardDescription>
             </div>
             <div className="text-muted-foreground flex items-center gap-1 text-xs">
-              <Filter className="size-3.5" /> Klik baris untuk membuka
-              assignment di FASIH
+              <Filter className="size-3.5" /> Klik tombol pada kolom Tindak
+              Lanjut untuk mengubah status perbaiki/belum
             </div>
           </div>
         </CardHeader>
         <CardContent>
+          {loadError ? (
+            <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300">
+              {loadError}
+            </div>
+          ) : null}
           {loading ? (
             <div className="text-muted-foreground flex items-center gap-2 rounded-md border border-dashed px-3 py-10 text-center text-sm">
               <Loader2 className="size-3.5 animate-spin" /> Memuat data…
             </div>
           ) : (
             <>
-              <AnomaliProvinsiTable rows={pageRows} query={query.trim().toLowerCase()} />
+              <AnomaliProvinsiTable
+                rows={pageRows}
+                query={query.trim().toLowerCase()}
+                pending={pendingStatus}
+                onTindakLanjut={updateStatus}
+              />
               <Pagination
                 page={safePage}
                 totalPages={totalPages}
@@ -495,9 +632,16 @@ function PageSizeSelect({
 function AnomaliProvinsiTable({
   rows,
   query,
+  pending,
+  onTindakLanjut,
 }: {
   rows: AnomaliProvinsiEntry[]
   query: string
+  pending: Set<string>
+  onTindakLanjut: (
+    assignmentId: string,
+    next: TindakLanjutProvinsi | null
+  ) => void
 }) {
   if (rows.length === 0) {
     return (
@@ -515,11 +659,13 @@ function AnomaliProvinsiTable({
             row={r}
             index={i}
             query={query}
+            pending={pending.has(r.assignmentId)}
+            onTindakLanjut={onTindakLanjut}
           />
         ))}
       </div>
       <div className="hidden overflow-x-auto rounded-md border sm:block">
-        <table className="w-full min-w-[1080px] text-sm">
+        <table className="w-full min-w-[1280px] text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
             <tr>
               <th className="px-3 py-2 text-left font-medium">#</th>
@@ -528,6 +674,7 @@ function AnomaliProvinsiTable({
               <th className="px-3 py-2 text-left font-medium">SLS</th>
               <th className="px-3 py-2 text-left font-medium">Pencacah</th>
               <th className="px-3 py-2 text-left font-medium">FASIH</th>
+              <th className="px-3 py-2 text-left font-medium">Tindak Lanjut</th>
             </tr>
           </thead>
           <tbody>
@@ -537,6 +684,8 @@ function AnomaliProvinsiTable({
                 row={r}
                 index={i}
                 query={query}
+                pending={pending.has(r.assignmentId)}
+                onTindakLanjut={onTindakLanjut}
               />
             ))}
           </tbody>
@@ -571,10 +720,17 @@ function AnomaliProvinsiRow({
   row,
   index,
   query,
+  pending,
+  onTindakLanjut,
 }: {
   row: AnomaliProvinsiEntry
   index: number
   query: string
+  pending: boolean
+  onTindakLanjut: (
+    assignmentId: string,
+    next: TindakLanjutProvinsi | null
+  ) => void
 }) {
   const matched = rowMatches(row, query)
   return (
@@ -638,6 +794,13 @@ function AnomaliProvinsiRow({
           <span className="text-muted-foreground text-xs">—</span>
         )}
       </td>
+      <td className="px-3 py-2">
+        <TindakLanjutToggle
+          row={row}
+          pending={pending}
+          onChange={onTindakLanjut}
+        />
+      </td>
     </tr>
   )
 }
@@ -683,14 +846,81 @@ function PencacahCell({ value }: { value: string }) {
   )
 }
 
+/**
+ * Perbaiki/belum toggle. Two visible states:
+ *  - `null` (belum) — show a dashed "Belum" badge + a "Perbaiki" button
+ *  - `PERBAIKI`     — show the "Perbaiki" button in its active style +
+ *                     a "Batalkan" (revert) button
+ * Clicking the active "Perbaiki" button reverts to "belum" via DELETE.
+ */
+function TindakLanjutToggle({
+  row,
+  pending,
+  onChange,
+}: {
+  row: AnomaliProvinsiEntry
+  pending: boolean
+  onChange: (
+    assignmentId: string,
+    next: TindakLanjutProvinsi | null
+  ) => void
+}) {
+  const status = row.tindakLanjut
+  const isBelum = status === null
+  const isPerbaiki = status === "PERBAIKI"
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {isBelum ? (
+        <span
+          className="inline-flex h-7 items-center gap-1 rounded-full border border-dashed border-zinc-300 px-2 text-[10px] font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+          title="Belum ada tindak lanjut"
+        >
+          <CircleDashed className="size-3" />
+          Belum
+        </span>
+      ) : null}
+      <Button
+        type="button"
+        size="xs"
+        variant={isPerbaiki ? "default" : "outline"}
+        aria-pressed={isPerbaiki}
+        onClick={() =>
+          onChange(row.assignmentId, isPerbaiki ? null : "PERBAIKI")
+        }
+        disabled={pending}
+        className={cn(
+          "h-7 text-[11px]",
+          isPerbaiki &&
+            "bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700",
+          pending && "opacity-60"
+        )}
+      >
+        {isPerbaiki ? (
+          <CheckCircle2 className="size-3" />
+        ) : (
+          <Wrench className="size-3" />
+        )}
+        {isPerbaiki ? "Sudah diperbaiki" : "Perbaiki"}
+      </Button>
+    </div>
+  )
+}
+
 function AnomaliProvinsiCard({
   row,
   index,
   query,
+  pending,
+  onTindakLanjut,
 }: {
   row: AnomaliProvinsiEntry
   index: number
   query: string
+  pending: boolean
+  onTindakLanjut: (
+    assignmentId: string,
+    next: TindakLanjutProvinsi | null
+  ) => void
 }) {
   const matched = rowMatches(row, query)
   return (
@@ -755,6 +985,13 @@ function AnomaliProvinsiCard({
                 "FASIH —"
               )}
             </div>
+          </div>
+          <div className="mt-3">
+            <TindakLanjutToggle
+              row={row}
+              pending={pending}
+              onChange={onTindakLanjut}
+            />
           </div>
         </div>
       </div>

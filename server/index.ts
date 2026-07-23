@@ -7,6 +7,7 @@ import { authRouter } from "./routes/auth"
 import { adminRouter } from "./routes/admin"
 import { fasihGitHubRouter } from "./routes/fasih-github"
 import { anomaliRouter } from "./routes/anomali"
+import { anomaliProvinsiRouter } from "./routes/anomali-provinsi"
 import { purgeExpiredSessions } from "./auth"
 import { preloadAnomaliDatatable } from "./lib/anomali-datatable"
 
@@ -50,6 +51,7 @@ app.use("/api/auth", authRouter)
 app.use("/api/admin", adminRouter)
 app.use("/api/fasih/github", fasihGitHubRouter)
 app.use("/api/anomali", anomaliRouter)
+app.use("/api/anomali-provinsi", anomaliProvinsiRouter)
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use(

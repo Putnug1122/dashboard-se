@@ -43,6 +43,13 @@
       "when": 1783345806501,
       "tag": "0005_rename_tindak_lanjut_statuses",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1784800450670,
+      "tag": "0006_sparkling_newton_destine",
+      "breakpoints": true
     }
   ]
 }

@@ -234,3 +234,35 @@ export type Anomali = typeof anomali.$inferSelect
 export type NewAnomali = typeof anomali.$inferInsert
 export type AnomaliTindakLanjut = typeof anomaliTindakLanjut.$inferSelect
 export type NewAnomaliTindakLanjut = typeof anomaliTindakLanjut.$inferInsert
+
+/* -------------------------------------------------------------------------- */
+/*  Anomali Provinsi (sample CSV from src/data/anomali37.csv)                  */
+/*                                                                            */
+/*  The CSV is bundled in the SPA (no separate ingest needed). We only keep   */
+/*  a side table for the user-controlled "perbaiki" indicator, keyed by the  */
+/*  CSV's `assignment_id`. Absence of a row means "belum" (not yet).         */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * One row per assignment_id that has been marked as "perbaiki" (fixed)
+ * by the user. `status` is a free-text flag; the only valid value today
+ * is `PERBAIKI`. The table is intentionally separate from the source
+ * CSV: we don't denormalise the row data into Postgres, only the
+ * follow-up flag the user has set, so adding/removing CSV columns
+ * doesn't require a migration.
+ */
+export const anomaliProvinsiTindakLanjut = pgTable(
+  "anomali_provinsi_tindak_lanjut",
+  {
+    assignmentId: text("assignment_id").primaryKey(),
+    status: text("status").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  }
+)
+
+export type AnomaliProvinsiTindakLanjut =
+  typeof anomaliProvinsiTindakLanjut.$inferSelect
+export type NewAnomaliProvinsiTindakLanjut =
+  typeof anomaliProvinsiTindakLanjut.$inferInsert
