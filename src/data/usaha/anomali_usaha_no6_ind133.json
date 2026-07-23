@@ -17,7 +17,7 @@
     "nama_kecamatan": "TUBEI",
     "nama_desa": "KOTA BARU SANTAN",
     "extra_columns": {
-      "internet": "2. Tidak",
+      "internet": "2",
       "skala_unit_usaha": "Besar"
     },
     "level_1_code": "17",
@@ -53,7 +53,7 @@
     "nama_kecamatan": "PINANG BELAPIS",
     "nama_desa": "KETENONG SATU",
     "extra_columns": {
-      "internet": "2. Tidak",
+      "internet": "2",
       "skala_unit_usaha": "Besar"
     },
     "level_1_code": "17",

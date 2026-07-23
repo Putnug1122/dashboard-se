@@ -88,6 +88,7 @@ type DbAnomaliRow = {
   ppl: string | null
   pml: string | null
   status: string | null
+  isResolved: boolean
 }
 
 const listQuerySchema = z.object({
@@ -155,6 +156,24 @@ const listQuerySchema = z.object({
     .trim()
     .optional()
     .transform((v) => (v && v !== "all" ? v : undefined)),
+  /**
+   * Filter by the JSON-file's `is_resolved` flag (true/false).
+   * "true" / "false" come in as strings, anything else (including
+   * "all" / undefined / empty) is treated as no filter.
+   */
+  isResolved: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => {
+      if (!v || v === "all") return undefined
+      if (v === "true") return true
+      if (v === "false") return false
+      return undefined
+    })
+    .refine((v) => v === undefined || typeof v === "boolean", {
+      message: "isResolved must be 'true', 'false' or 'all'",
+    }),
 })
 
 type ListFilters = z.infer<typeof listQuerySchema>
@@ -180,6 +199,9 @@ function buildListConditions(f: ListFilters) {
         ? isNull(anomali.pml)
         : eq(anomali.pml, f.pml)
     )
+  }
+  if (typeof f.isResolved === "boolean") {
+    conds.push(eq(anomali.isResolved, f.isResolved))
   }
   if (f.q) {
     const term = `%${f.q.toLowerCase()}%`
@@ -239,6 +261,7 @@ function enrichRow(
     statusAssignment: status?.alias ?? null,
     statusAssignmentId: status?.id ?? null,
     tindakLanjut: normaliseStatus(row.status),
+    isResolved: row.isResolved,
   }
 }
 
@@ -474,6 +497,7 @@ anomaliRouter.get("/", async (req, res, next) => {
         kodeSubsls: anomali.kodeSubsls,
         ppl: anomali.ppl,
         pml: anomali.pml,
+        isResolved: anomali.isResolved,
         status: anomaliTindakLanjut.status,
       })
       .from(anomali)

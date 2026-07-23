@@ -51,6 +51,7 @@ import {
 
 type SourceFilter = "all" | "keluarga" | "usaha"
 type TindakLanjutFilterLocal = "all" | TindakLanjutFilter
+type IsResolvedFilter = "all" | "true" | "false"
 /** Sentinel value for the PPL/PML dropdowns that matches rows with no officer assigned. */
 const NO_PETUGAS = "__UNKNOWN__"
 
@@ -73,6 +74,8 @@ export function AnomaliPage() {
     useState<TindakLanjutFilterLocal>("all")
   const [pplFilter, setPplFilter] = useState<string>("all")
   const [pmlFilter, setPmlFilter] = useState<string>("all")
+  const [isResolvedFilter, setIsResolvedFilter] =
+    useState<IsResolvedFilter>("all")
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<number>(25)
@@ -109,6 +112,10 @@ export function AnomaliPage() {
     setPmlFilter(v)
     setPage(1)
   }
+  const setIsResolvedFilterAndReset = (v: IsResolvedFilter) => {
+    setIsResolvedFilter(v)
+    setPage(1)
+  }
   const setQueryAndReset = (v: string) => {
     setQuery(v)
     setPage(1)
@@ -124,6 +131,7 @@ export function AnomaliPage() {
     setTindakFilter("all")
     setPplFilter("all")
     setPmlFilter("all")
+    setIsResolvedFilter("all")
     setQuery("")
     setPage(1)
   }
@@ -134,6 +142,7 @@ export function AnomaliPage() {
     tindakFilter !== "all" ||
     pplFilter !== "all" ||
     pmlFilter !== "all" ||
+    isResolvedFilter !== "all" ||
     query.trim().length > 0
 
   const loadSummary = useCallback(async () => {
@@ -156,6 +165,8 @@ export function AnomaliPage() {
           status: tindakFilter === "all" ? undefined : tindakFilter,
           ppl: pplFilter === "all" ? undefined : pplFilter,
           pml: pmlFilter === "all" ? undefined : pmlFilter,
+          isResolved:
+            isResolvedFilter === "all" ? undefined : isResolvedFilter === "true",
           page,
           pageSize,
         })
@@ -171,7 +182,17 @@ export function AnomaliPage() {
         toast.error(msg)
       }
     },
-    [kecamatan, source, tindakFilter, pplFilter, pmlFilter, query, page, pageSize]
+    [
+      kecamatan,
+      source,
+      tindakFilter,
+      pplFilter,
+      pmlFilter,
+      isResolvedFilter,
+      query,
+      page,
+      pageSize,
+    ]
   )
 
   useEffect(() => {
@@ -482,6 +503,18 @@ export function AnomaliPage() {
                 ...pmlOptions.map((p) => ({ value: p, label: p })),
               ]}
             />
+            <FilterSelect
+              label="Status Resolved"
+              value={isResolvedFilter}
+              onChange={(v) =>
+                setIsResolvedFilterAndReset(v as IsResolvedFilter)
+              }
+              options={[
+                { value: "all", label: "Semua" },
+                { value: "true", label: "Sudah resolved" },
+                { value: "false", label: "Belum resolved" },
+              ]}
+            />
             <PageSizeSelect
               value={pageSize}
               onChange={setPageSizeAndReset}
@@ -530,6 +563,17 @@ export function AnomaliPage() {
                     · PML{" "}
                     <span className="font-semibold text-foreground">
                       {pmlFilter === NO_PETUGAS ? "(tanpa PML)" : pmlFilter}
+                    </span>
+                  </>
+                ) : null}
+                {isResolvedFilter !== "all" ? (
+                  <>
+                    {" "}
+                    · resolved{" "}
+                    <span className="font-semibold text-foreground">
+                      {isResolvedFilter === "true"
+                        ? "sudah"
+                        : "belum"}
                     </span>
                   </>
                 ) : null}
@@ -762,6 +806,7 @@ function AnomaliRow({
           <span className="text-muted-foreground text-[11px] tabular-nums">
             #{row.anomaliNo}
           </span>
+          <ResolvedBadge isResolved={row.isResolved} />
         </div>
         <div className="mt-0.5 text-sm leading-snug font-medium">
           {row.anomaliTitle}
@@ -896,6 +941,7 @@ function AnomaliCard({
             <span className="text-muted-foreground text-[11px] tabular-nums">
               #{row.anomaliNo}
             </span>
+            <ResolvedBadge isResolved={row.isResolved} />
           </div>
           <div className="mt-1 text-sm leading-snug font-medium">
             {row.anomaliTitle}
@@ -964,6 +1010,39 @@ function SourceBadge({ source }: { source: "keluarga" | "usaha" }) {
           <Building2 className="size-3" />
         )}
         {source}
+      </span>
+    </Badge>
+  )
+}
+
+/**
+ * Badge showing the `is_resolved` flag straight from the source JSON.
+ * Distinct from the user-controlled `tindakLanjut` toggle on the right
+ * of the row — this just reflects what the publisher claimed.
+ */
+function ResolvedBadge({ isResolved }: { isResolved: boolean }) {
+  return (
+    <Badge
+      variant="secondary"
+      title={
+        isResolved
+          ? "is_resolved = true (sumber JSON)"
+          : "is_resolved = false (sumber JSON)"
+      }
+      className={cn(
+        "rounded-full px-2 py-0 text-[10px] font-semibold uppercase",
+        isResolved
+          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+          : "bg-zinc-100 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400"
+      )}
+    >
+      <span className="inline-flex items-center gap-1">
+        {isResolved ? (
+          <CheckCircle2 className="size-3" />
+        ) : (
+          <CircleDashed className="size-3" />
+        )}
+        {isResolved ? "Resolved" : "Unresolved"}
       </span>
     </Badge>
   )

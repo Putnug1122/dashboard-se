@@ -44,6 +44,12 @@ export type AnomaliEntry = {
   /** Numeric `assignmentStatusId` from the datatable. */
   statusAssignmentId: number | null
   tindakLanjut: TindakLanjut | null
+  /**
+   * `is_resolved` flag straight from the source JSON. Independent of
+   * the user-controlled `tindakLanjut` status above: this is the
+   * publisher's claim about whether the listing has been resolved.
+   */
+  isResolved: boolean
 }
 
 export type AnomaliList = {
@@ -104,6 +110,8 @@ export type ListFilters = {
   status?: TindakLanjutFilter
   ppl?: string
   pml?: string
+  /** Filter by the JSON's `is_resolved` flag. `undefined` = no filter. */
+  isResolved?: boolean
   page?: number
   pageSize?: number
 }
@@ -116,6 +124,8 @@ export async function fetchAnomaliList(filters: ListFilters): Promise<AnomaliLis
   if (filters.status) qs.set("status", filters.status)
   if (filters.ppl && filters.ppl !== "all") qs.set("ppl", filters.ppl)
   if (filters.pml && filters.pml !== "all") qs.set("pml", filters.pml)
+  if (typeof filters.isResolved === "boolean")
+    qs.set("isResolved", String(filters.isResolved))
   if (filters.page) qs.set("page", String(filters.page))
   if (filters.pageSize) qs.set("pageSize", String(filters.pageSize))
   const suffix = qs.toString() ? `?${qs.toString()}` : ""

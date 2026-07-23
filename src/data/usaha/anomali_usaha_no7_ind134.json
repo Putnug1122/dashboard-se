@@ -17,7 +17,7 @@
     "nama_kecamatan": "TUBEI",
     "nama_desa": "KOTA BARU SANTAN",
     "extra_columns": {
-      "lap_keuangan": "2. Tidak",
+      "lap_keuangan": "2",
       "skala_unit_usaha": "Besar"
     },
     "level_1_code": "17",
@@ -53,7 +53,7 @@
     "nama_kecamatan": "AMEN",
     "nama_desa": "SUNGAI GERONG",
     "extra_columns": {
-      "lap_keuangan": "2. Tidak",
+      "lap_keuangan": "2",
       "skala_unit_usaha": "Besar"
     },
     "level_1_code": "17",
@@ -67,9 +67,45 @@
     "kode_sls": "0003",
     "kode_subsls": "00",
     "nama_sls": "DUSUN 3",
-    "ppl": "Herfita Nurfidya",
+    "ppl": "Dio Gala Putra",
     "pml": "Yosep Depati Perbo",
     "korwil": "Desy Shintawati"
+  },
+  {
+    "id": "T_MIKRO_ANOMALI_USAHA_7-5f63219e-b557-4da3-b517-5a97f70a83b3-134-1707053005000102",
+    "source_table": "T_MIKRO_ANOMALI_USAHA_7",
+    "source_type": "usaha",
+    "anomali_no": 7,
+    "id_indikator": 134,
+    "case_status": "belum",
+    "anomali_title": "Jumlah Anomali Data 7 (Usaha Menengah dan Besar tidak memiliki laporan keuangan) belum ditindaklanjuti",
+    "assignment_id": "5f63219e-b557-4da3-b517-5a97f70a83b3",
+    "nama_tercantum": "BAKSO KEY (RAPI YANA) (RAPI YANA)",
+    "link_fasih": "https://fasih-sm.bps.go.id/app/assignment-detail/5f63219e-b557-4da3-b517-5a97f70a83b3",
+    "id_petugas": null,
+    "email": null,
+    "nama_provinsi": "BENGKULU",
+    "nama_kabupaten": "LEBONG",
+    "nama_kecamatan": "PINANG BELAPIS",
+    "nama_desa": "AIR KOPRAS",
+    "extra_columns": {
+      "lap_keuangan": "2",
+      "skala_unit_usaha": "Besar"
+    },
+    "level_1_code": "17",
+    "level_2_code": "1707",
+    "level_3_code": "1707053",
+    "level_4_code": "1707053005",
+    "level_5_code": "17070530050001",
+    "level_6_code": "1707053005000102",
+    "kode_wilayah": "1707053005000102",
+    "is_resolved": false,
+    "kode_sls": "0001",
+    "kode_subsls": "02",
+    "nama_sls": "DUSUN I",
+    "ppl": "Hendro Dwijayanto",
+    "pml": "ARIAN SOPAN",
+    "korwil": null
   },
   {
     "id": "T_MIKRO_ANOMALI_USAHA_7-dd303daa-fafb-4f39-a0bb-1a811e6beb2e-134-1707053001000200",
@@ -89,7 +125,7 @@
     "nama_kecamatan": "PINANG BELAPIS",
     "nama_desa": "KETENONG SATU",
     "extra_columns": {
-      "lap_keuangan": "2. Tidak",
+      "lap_keuangan": "2",
       "skala_unit_usaha": "Besar"
     },
     "level_1_code": "17",
