@@ -5,7 +5,7 @@ import { store, useStore } from "@/lib/store"
 import { buildKecStats } from "@/lib/stats"
 import { pct, fmtNum } from "@/lib/format"
 import { DAILY_TARGET_PCT } from "@/types"
-import { Home, MapPinned, BookOpen, ListChecks, AlertTriangle, Globe2 } from "lucide-react"
+import { Home, MapPinned, BookOpen, ListChecks, AlertTriangle, Globe2, Sprout } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 
 type View =
@@ -15,6 +15,7 @@ type View =
   | "progres-fasih"
   | "anomali"
   | "anomali-provinsi"
+  | "anomali-pertanian"
 
 type Props = {
   current: View
@@ -91,6 +92,13 @@ export function Sidebar({ current, onNavigate, variant = "desktop" }: Props) {
           icon={<Globe2 className="size-4" />}
           label="Anomali Provinsi"
           sub="Sampel anomali37.csv"
+        />
+        <NavItem
+          active={current === "anomali-pertanian"}
+          onClick={() => onNavigate("anomali-pertanian")}
+          icon={<Sprout className="size-4" />}
+          label="Anomali Pertanian"
+          sub="Sampel anomalipadi.csv"
         />
       </div>
       <div className="px-4 pb-1">

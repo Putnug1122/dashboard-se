@@ -10,6 +10,7 @@ type View =
   | "progres-fasih"
   | "anomali"
   | "anomali-provinsi"
+  | "anomali-pertanian"
 
 type Props = {
   current: View
@@ -30,7 +31,9 @@ export function Header({ current, onNavigate }: Props) {
             ? "Anomali Data"
             : current === "anomali-provinsi"
               ? "Anomali Provinsi"
-              : `Kecamatan ${current.slice(4)}`
+              : current === "anomali-pertanian"
+                ? "Anomali Pertanian"
+                : `Kecamatan ${current.slice(4)}`
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b bg-background px-4">

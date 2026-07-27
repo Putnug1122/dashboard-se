@@ -266,3 +266,35 @@ export type AnomaliProvinsiTindakLanjut =
   typeof anomaliProvinsiTindakLanjut.$inferSelect
 export type NewAnomaliProvinsiTindakLanjut =
   typeof anomaliProvinsiTindakLanjut.$inferInsert
+
+/* -------------------------------------------------------------------------- */
+/*  Anomali Pertanian (sample CSV from src/data/anomalipadi.csv)               */
+/*                                                                            */
+/*  Same shape as the provinsi table above, but for the agriculture (padi)    */
+/*  sample. Kept in a separate table so the user-controlled "perbaiki" mark   */
+/*  for one page does not bleed into the other.                               */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * One row per assignment_id that has been marked as "perbaiki" (fixed)
+ * by the user on the Pertanian page. `status` is a free-text flag; the
+ * only valid value today is `PERBAIKI`. The table is intentionally
+ * separate from the source CSV: we don't denormalise the row data into
+ * Postgres, only the follow-up flag the user has set, so adding/removing
+ * CSV columns doesn't require a migration.
+ */
+export const anomaliPertanianTindakLanjut = pgTable(
+  "anomali_pertanian_tindak_lanjut",
+  {
+    assignmentId: text("assignment_id").primaryKey(),
+    status: text("status").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  }
+)
+
+export type AnomaliPertanianTindakLanjut =
+  typeof anomaliPertanianTindakLanjut.$inferSelect
+export type NewAnomaliPertanianTindakLanjut =
+  typeof anomaliPertanianTindakLanjut.$inferInsert
