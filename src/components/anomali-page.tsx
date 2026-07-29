@@ -75,7 +75,7 @@ export function AnomaliPage() {
   const [pplFilter, setPplFilter] = useState<string>("all")
   const [pmlFilter, setPmlFilter] = useState<string>("all")
   const [isResolvedFilter, setIsResolvedFilter] =
-    useState<IsResolvedFilter>("all")
+    useState<IsResolvedFilter>("false")
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<number>(25)
