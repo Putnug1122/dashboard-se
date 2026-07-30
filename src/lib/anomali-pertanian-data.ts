@@ -2,15 +2,15 @@
  * Client-side loader for the "Anomali Pertanian" page.
  *
  * The bulk of the data is sourced from a bundled CSV file
- * (`src/data/anomalipadi.csv`) that is loaded at build time via Vite's
+ * (`src/data/combined.csv`) that is loaded at build time via Vite's
  * `?raw` import. The file is committed alongside the app, so all
  * parsing/filtering/pagination happens in the browser.
  *
  * CSV columns (in order):
- *   assignment_id, kab, kec, desa, sls, nama_usaha, kategori, petugas,
- *   luas_lahan_bulanan, luas_lahan_tahunan, pendapatan_usaha_bulanan,
- *   pendapatan_usaha_tahunan, biaya_produksi_bulanan,
- *   biaya_produksi_tahunan, Link Assignment
+ *   assignment_id, nama_prelist, kab, kec, desa, sls, nama_usaha,
+ *   kategori, petugas, luas_lahan_m2, luas_lahan_hektar,
+ *   pendapatan_usaha_aktual, ekspektasi_output, biaya_produksi_tahunan,
+ *   Link Assignment
  *
  * The CSV uses simple comma separation but a few fields can be quoted
  * (e.g. when the nama_usaha contains a comma), so we use a quote-aware
@@ -23,13 +23,14 @@
  * CSV rows at load time. Absence of a flag means "belum" (not yet).
  */
 
-import csv from "@/data/anomalipadi.csv?raw"
+import csv from "@/data/combined.csv?raw"
 
 export type TindakLanjutPertanian = "PERBAIKI"
 export type TindakLanjutPertanianFilter = "BELUM" | TindakLanjutPertanian
 
 export type AnomaliPertanianEntry = {
   assignmentId: string
+  namaPrelist: string
   kab: string
   kec: string
   desa: string
@@ -37,13 +38,18 @@ export type AnomaliPertanianEntry = {
   namaUsaha: string
   kategori: string
   petugas: string
-  luasLahanBulanan: number
   luasLahanTahunan: number
-  pendapatanUsahaBulanan: number
+  luasLahanHektar: number
   pendapatanUsahaTahunan: number
-  biayaProduksiBulanan: number
+  ekspektasiOutput: number
   biayaProduksiTahunan: number
   linkAssignment: string
+  /**
+   * Pre-joined, lowercased concatenation of the searchable columns.
+   * Built once at parse time so the in-browser filter pass is a single
+   * `String.includes` per row.
+   */
+  searchHaystack: string
   /**
    * User-controlled follow-up flag. `null` means "belum" (no row in
    * `anomali_pertanian_tindak_lanjut`). The only valid non-null value
@@ -64,6 +70,7 @@ export type AnomaliPertanianSummary = {
   totalLuasLahanTahunan: number
   totalPendapatanTahunan: number
   totalBiayaProduksiTahunan: number
+  totalEkspektasiOutput: number
   topKecamatan: { name: string; count: number } | null
   topPetugas: { name: string; count: number } | null
   topKategori: { name: string; count: number } | null
@@ -121,35 +128,81 @@ function parseNumberCell(value: string | undefined): number {
   return Number.isFinite(n) ? n : 0
 }
 
-let csvRowsCache: Omit<AnomaliPertanianEntry, "tindakLanjut">[] | null = null
+type ParsedRow = Omit<AnomaliPertanianEntry, "tindakLanjut">
 
-function parseCsvRows(): Omit<AnomaliPertanianEntry, "tindakLanjut">[] {
-  if (csvRowsCache) return csvRowsCache
-  const lines = csv.split(/\r?\n/).filter((l) => l.length > 0)
-  const out: Omit<AnomaliPertanianEntry, "tindakLanjut">[] = []
+let csvCache: ParsedRow[] | null = null
+let optionsCache: {
+  kec: string[]
+  kategori: string[]
+  petugas: string[]
+} | null = null
+
+function parseCsvRows(): ParsedRow[] {
+  if (csvCache) return csvCache
+  const lines = csv.split(/\r?\n/)
+  const out: ParsedRow[] = []
+  const kecSet = new Set<string>()
+  const katSet = new Set<string>()
+  const petugasSet = new Set<string>()
   for (let i = 1; i < lines.length; i++) {
-    const c = splitCsvLine(lines[i])
+    const line = lines[i]
+    if (!line) continue
+    const c = splitCsvLine(line)
     if (c.length < 15) continue
+    const kec = c[3] ?? ""
+    const kategori = c[7] ?? ""
+    const petugas = normalizeCell(c[8])
+    if (kec) kecSet.add(kec)
+    if (kategori) katSet.add(kategori)
+    if (petugas) petugasSet.add(petugas)
+    const luasLahanTahunan = parseNumberCell(c[9])
+    const luasLahanHektar = parseNumberCell(c[10])
+    const pendapatanUsahaTahunan = parseNumberCell(c[11])
+    const ekspektasiOutput = parseNumberCell(c[12])
+    const biayaProduksiTahunan = parseNumberCell(c[13])
     out.push({
       assignmentId: c[0] ?? "",
-      kab: c[1] ?? "",
-      kec: c[2] ?? "",
-      desa: c[3] ?? "",
-      sls: c[4] ?? "",
-      namaUsaha: c[5] ?? "",
-      kategori: c[6] ?? "",
-      petugas: normalizeCell(c[7]),
-      luasLahanBulanan: parseNumberCell(c[8]),
-      luasLahanTahunan: parseNumberCell(c[9]),
-      pendapatanUsahaBulanan: parseNumberCell(c[10]),
-      pendapatanUsahaTahunan: parseNumberCell(c[11]),
-      biayaProduksiBulanan: parseNumberCell(c[12]),
-      biayaProduksiTahunan: parseNumberCell(c[13]),
+      namaPrelist: c[1] ?? "",
+      kab: c[2] ?? "",
+      kec,
+      desa: c[4] ?? "",
+      sls: c[5] ?? "",
+      namaUsaha: c[6] ?? "",
+      kategori,
+      petugas,
+      luasLahanTahunan,
+      luasLahanHektar,
+      pendapatanUsahaTahunan,
+      ekspektasiOutput,
+      biayaProduksiTahunan,
       linkAssignment: c[14] ?? "",
+      searchHaystack: [
+        c[0],
+        c[1],
+        c[2],
+        c[3],
+        c[4],
+        c[5],
+        c[6],
+        c[7],
+        c[8],
+      ]
+        .join(" ")
+        .toLowerCase(),
     })
   }
-  csvRowsCache = out
+  csvCache = out
+  optionsCache = {
+    kec: Array.from(kecSet).sort((a, b) => a.localeCompare(b, "id-ID")),
+    kategori: Array.from(katSet).sort((a, b) => a.localeCompare(b, "id-ID")),
+    petugas: Array.from(petugasSet).sort((a, b) => a.localeCompare(b, "id-ID")),
+  }
   return out
+}
+
+function getOptions() {
+  parseCsvRows()
+  return optionsCache!
 }
 
 function apiBase(): string {
@@ -262,6 +315,7 @@ function computeSummary(rows: AnomaliPertanianEntry[]): AnomaliPertanianSummary 
   let totalLuasLahanTahunan = 0
   let totalPendapatanTahunan = 0
   let totalBiayaProduksiTahunan = 0
+  let totalEkspektasiOutput = 0
   for (const r of rows) {
     if (r.kab) kabSet.add(r.kab)
     if (r.kec) kecSet.add(r.kec)
@@ -280,6 +334,7 @@ function computeSummary(rows: AnomaliPertanianEntry[]): AnomaliPertanianSummary 
     totalLuasLahanTahunan += r.luasLahanTahunan
     totalPendapatanTahunan += r.pendapatanUsahaTahunan
     totalBiayaProduksiTahunan += r.biayaProduksiTahunan
+    totalEkspektasiOutput += r.ekspektasiOutput
   }
   return {
     total: rows.length,
@@ -293,6 +348,7 @@ function computeSummary(rows: AnomaliPertanianEntry[]): AnomaliPertanianSummary 
     totalLuasLahanTahunan,
     totalPendapatanTahunan,
     totalBiayaProduksiTahunan,
+    totalEkspektasiOutput,
     topKecamatan: pickTop(kecCounts),
     topPetugas: pickTop(petugasCounts),
     topKategori: pickTop(katCounts),
@@ -316,4 +372,14 @@ export function uniqueSorted(values: Iterable<string>): string[] {
     if (s) set.add(s)
   }
   return Array.from(set).sort((a, b) => a.localeCompare(b, "id-ID"))
+}
+
+/**
+ * Returns the unique kecamatan / kategori / petugas values from the
+ * parsed CSV. Computed once at module load and cached for the lifetime
+ * of the page, so the filter dropdowns don't recompute on every render
+ * (3k+ rows).
+ */
+export function getAnomaliPertanianFilterOptions() {
+  return getOptions()
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState, useDeferredValue } from "react"
 import {
   Card,
   CardContent,
@@ -20,9 +20,9 @@ import { KpiCard } from "@/components/kpi-card"
 import { fmtNum, pct as fmtPct } from "@/lib/format"
 import {
   clearAnomaliPertanianTindakLanjut,
+  getAnomaliPertanianFilterOptions,
   loadAnomaliPertanianBundle,
   setAnomaliPertanianTindakLanjut,
-  uniqueSorted,
   type AnomaliPertanianEntry,
   type AnomaliPertanianSummary,
   type TindakLanjutPertanian,
@@ -42,7 +42,9 @@ import {
   RefreshCw,
   Search,
   Sprout,
+  Target,
   User,
+  Wallet,
   Wrench,
   X,
 } from "lucide-react"
@@ -64,6 +66,7 @@ const DEFAULT_SUMMARY: AnomaliPertanianSummary = {
   totalLuasLahanTahunan: 0,
   totalPendapatanTahunan: 0,
   totalBiayaProduksiTahunan: 0,
+  totalEkspektasiOutput: 0,
   topKecamatan: null,
   topPetugas: null,
   topKategori: null,
@@ -94,6 +97,8 @@ export function AnomaliPertanianPage() {
   const [refreshing, setRefreshing] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [pendingStatus, setPendingStatus] = useState<Set<string>>(new Set())
+
+  const filterOptions = useMemo(() => getAnomaliPertanianFilterOptions(), [])
 
   const setKecAndReset = (v: string) => {
     setKec(v)
@@ -226,51 +231,49 @@ export function AnomaliPertanianPage() {
     }
   }
 
-  const kecOptions = useMemo(
-    () => uniqueSorted(allRows.map((r) => r.kec)),
-    [allRows]
-  )
-  const kategoriOptions = useMemo(
-    () => uniqueSorted(allRows.map((r) => r.kategori)),
-    [allRows]
-  )
-  const petugasOptions = useMemo(
-    () => uniqueSorted(allRows.map((r) => r.petugas)),
-    [allRows]
-  )
+  const deferredQuery = useDeferredValue(query)
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return allRows.filter((r) => {
-      if (kec !== "all" && r.kec !== kec) return false
-      if (kategori !== "all" && r.kategori !== kategori) return false
-      if (petugas !== "all") {
-        const isNone = petugas === NO_PETUGAS
-        if (isNone && r.petugas) return false
-        if (!isNone && r.petugas !== petugas) return false
+    const q = deferredQuery.trim().toLowerCase()
+    const kecFilter = kec !== "all"
+    const kategoriFilter = kategori !== "all"
+    const isNone = petugas === NO_PETUGAS
+    const petugasFilter = petugas !== "all"
+    const statusFilter = status !== "all"
+    const wantBelum = status === "BELUM"
+    if (
+      !kecFilter &&
+      !kategoriFilter &&
+      !petugasFilter &&
+      !statusFilter &&
+      !q
+    ) {
+      return allRows
+    }
+    const out: AnomaliPertanianEntry[] = []
+    for (let i = 0; i < allRows.length; i++) {
+      const r = allRows[i]
+      if (kecFilter && r.kec !== kec) continue
+      if (kategoriFilter && r.kategori !== kategori) continue
+      if (petugasFilter) {
+        if (isNone) {
+          if (r.petugas) continue
+        } else if (r.petugas !== petugas) {
+          continue
+        }
       }
-      if (status !== "all") {
-        if (status === "BELUM" && r.tindakLanjut !== null) return false
-        if (status !== "BELUM" && r.tindakLanjut !== status) return false
+      if (statusFilter) {
+        if (wantBelum) {
+          if (r.tindakLanjut !== null) continue
+        } else if (r.tindakLanjut !== status) {
+          continue
+        }
       }
-      if (q) {
-        const hay = [
-          r.assignmentId,
-          r.kab,
-          r.kec,
-          r.desa,
-          r.sls,
-          r.petugas,
-          r.namaUsaha,
-          r.kategori,
-        ]
-          .join(" ")
-          .toLowerCase()
-        if (!hay.includes(q)) return false
-      }
-      return true
-    })
-  }, [allRows, kec, kategori, petugas, status, query])
+      if (q && !r.searchHaystack.includes(q)) continue
+      out.push(r)
+    }
+    return out
+  }, [allRows, kec, kategori, petugas, status, deferredQuery])
 
   const total = filtered.length
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
@@ -289,9 +292,9 @@ export function AnomaliPertanianPage() {
               Anomali Pertanian
             </h1>
             <p className="text-sm text-muted-foreground">
-              Daftar anomali usaha pertanian (padi) yang bersumber dari{" "}
-              <span className="font-mono text-[11px]">anomalipadi.csv</span>{" "}
-              (sampel usaha di Kabupaten Lebong). Status{" "}
+              Daftar anomali usaha pertanian yang bersumber dari{" "}
+              <span className="font-mono text-[11px]">combined.csv</span>{" "}
+              (~3.000 baris di Kabupaten Lebong). Status{" "}
               <span className="font-semibold text-foreground">perbaiki</span>{" "}
               disimpan di basis data agar tetap konsisten antar sesi.
             </p>
@@ -361,23 +364,30 @@ export function AnomaliPertanianPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
-          title="Luas Lahan Tahunan"
+          title="Luas Lahan"
           value={fmtLuasLahan(summary.totalLuasLahanTahunan)}
-          hint="Akumulasi luas_lahan_tahunan (m²)"
+          hint="Akumulasi luas_lahan_m² (tahunan)"
           icon={<Sprout className="size-4" />}
           tone="default"
         />
         <KpiCard
-          title="Pendapatan Tahunan"
+          title="Pendapatan Aktual"
           value={fmtCurrency(summary.totalPendapatanTahunan)}
-          hint="Akumulasi pendapatan_usaha_tahunan"
-          icon={<Sprout className="size-4" />}
+          hint="Akumulasi pendapatan_usaha_aktual"
+          icon={<Wallet className="size-4" />}
           tone="default"
         />
         <KpiCard
-          title="Biaya Produksi Tahunan"
+          title="Ekspektasi Output"
+          value={fmtCurrency(summary.totalEkspektasiOutput)}
+          hint="Akumulasi ekspektasi_output"
+          icon={<Target className="size-4" />}
+          tone="default"
+        />
+        <KpiCard
+          title="Biaya Produksi"
           value={fmtCurrency(summary.totalBiayaProduksiTahunan)}
           hint="Akumulasi biaya_produksi_tahunan"
           icon={<Sprout className="size-4" />}
@@ -413,7 +423,7 @@ export function AnomaliPertanianPage() {
             <SearchInput
               value={query}
               onChange={setQueryAndReset}
-              placeholder="Cari nama usaha, petugas, desa, SLS…"
+              placeholder="Cari nama prelist, usaha, petugas, desa, SLS…"
             />
             <FilterSelect
               label="Kecamatan"
@@ -421,7 +431,7 @@ export function AnomaliPertanianPage() {
               onChange={setKecAndReset}
               options={[
                 { value: "all", label: "Semua kecamatan" },
-                ...kecOptions.map((k) => ({ value: k, label: k })),
+                ...filterOptions.kec.map((k) => ({ value: k, label: k })),
               ]}
             />
             <FilterSelect
@@ -431,7 +441,7 @@ export function AnomaliPertanianPage() {
               options={[
                 { value: "all", label: "Semua petugas" },
                 { value: NO_PETUGAS, label: "— tanpa petugas" },
-                ...petugasOptions.map((p) => ({ value: p, label: p })),
+                ...filterOptions.petugas.map((p) => ({ value: p, label: p })),
               ]}
             />
             <FilterSelect
@@ -450,7 +460,10 @@ export function AnomaliPertanianPage() {
               onChange={setKategoriAndReset}
               options={[
                 { value: "all", label: "Semua kategori" },
-                ...kategoriOptions.map((k) => ({ value: k, label: k })),
+                ...filterOptions.kategori.map((k) => ({
+                  value: k,
+                  label: k,
+                })),
               ]}
             />
             <PageSizeSelect value={pageSize} onChange={setPageSizeAndReset} />
@@ -524,7 +537,7 @@ export function AnomaliPertanianPage() {
             <>
               <AnomaliPertanianTable
                 rows={pageRows}
-                query={query.trim().toLowerCase()}
+                query={deferredQuery.trim().toLowerCase()}
                 pending={pendingStatus}
                 onTindakLanjut={updateStatus}
               />
@@ -663,13 +676,12 @@ function AnomaliPertanianTable({
         ))}
       </div>
       <div className="hidden overflow-x-auto rounded-md border sm:block">
-        <table className="w-full min-w-[1500px] text-sm">
+        <table className="w-full min-w-[1400px] text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
             <tr>
               <th className="px-3 py-2 text-left font-medium">#</th>
               <th className="px-3 py-2 text-left font-medium">Usaha</th>
               <th className="px-3 py-2 text-left font-medium">Lokasi</th>
-              <th className="px-3 py-2 text-left font-medium">SLS</th>
               <th className="px-3 py-2 text-left font-medium">Petugas</th>
               <th className="px-3 py-2 text-right font-medium">
                 Luas Lahan (m²)
@@ -702,19 +714,7 @@ function AnomaliPertanianTable({
 
 function rowMatches(row: AnomaliPertanianEntry, query: string): boolean {
   if (!query) return false
-  return [
-    row.assignmentId,
-    row.kab,
-    row.kec,
-    row.desa,
-    row.sls,
-    row.petugas,
-    row.namaUsaha,
-    row.kategori,
-  ]
-    .join(" ")
-    .toLowerCase()
-    .includes(query)
+  return row.searchHaystack.includes(query)
 }
 
 function AnomaliPertanianRow({
@@ -761,6 +761,11 @@ function AnomaliPertanianRow({
             {row.kategori || "—"}
           </span>
         </div>
+        {row.namaPrelist ? (
+          <div className="text-muted-foreground mt-0.5 text-[11px] leading-snug font-medium">
+            {row.namaPrelist}
+          </div>
+        ) : null}
         <div className="mt-0.5 text-sm leading-snug font-medium">
           {row.namaUsaha || (
             <span className="text-muted-foreground italic">—</span>
@@ -771,25 +776,22 @@ function AnomaliPertanianRow({
         <LokasiCell row={row} />
       </td>
       <td className="px-3 py-2 text-xs">
-        <SlsCell row={row} />
-      </td>
-      <td className="px-3 py-2 text-xs">
         <PetugasCell value={row.petugas} />
       </td>
       <td className="px-3 py-2 text-right text-xs tabular-nums">
-        <LuasCell bulanan={row.luasLahanBulanan} tahunan={row.luasLahanTahunan} />
-      </td>
-      <td className="px-3 py-2 text-right text-xs tabular-nums">
-        <CurrencyCell
-          bulanan={row.pendapatanUsahaBulanan}
-          tahunan={row.pendapatanUsahaTahunan}
+        <LuasCell
+          m2={row.luasLahanTahunan}
+          hektar={row.luasLahanHektar}
         />
       </td>
       <td className="px-3 py-2 text-right text-xs tabular-nums">
-        <CurrencyCell
-          bulanan={row.biayaProduksiBulanan}
-          tahunan={row.biayaProduksiTahunan}
+        <PendapatanCell
+          aktual={row.pendapatanUsahaTahunan}
+          ekspektasi={row.ekspektasiOutput}
         />
+      </td>
+      <td className="px-3 py-2 text-right text-xs tabular-nums">
+        <CurrencyCell value={row.biayaProduksiTahunan} />
       </td>
       <td className="px-3 py-2">
         {row.linkAssignment ? (
@@ -821,15 +823,8 @@ function LokasiCell({ row }: { row: AnomaliPertanianEntry }) {
     <div className="space-y-0.5">
       <div className="font-medium">{row.kec || "—"}</div>
       <div className="text-muted-foreground">{row.desa || "—"}</div>
+      <div className="text-muted-foreground">{row.sls || "—"}</div>
       <div className="text-muted-foreground">{row.kab || "—"}</div>
-    </div>
-  )
-}
-
-function SlsCell({ row }: { row: AnomaliPertanianEntry }) {
-  return (
-    <div className="space-y-0.5">
-      <div className="font-medium">{row.sls || "—"}</div>
     </div>
   )
 }
@@ -854,47 +849,48 @@ function PetugasCell({ value }: { value: string }) {
   )
 }
 
-function LuasCell({
-  bulanan,
-  tahunan,
-}: {
-  bulanan: number
-  tahunan: number
-}) {
-  if (!tahunan && !bulanan) {
+function LuasCell({ m2, hektar }: { m2: number; hektar: number }) {
+  if (!m2 && !hektar) {
     return <span className="text-muted-foreground">—</span>
   }
   return (
     <div className="space-y-0.5">
-      <div className="font-medium">{fmtNum(tahunan)}</div>
-      {bulanan && bulanan !== tahunan ? (
+      <div className="font-medium">{fmtNum(m2)}</div>
+      {hektar ? (
+        <div className="text-muted-foreground">{hektar} ha</div>
+      ) : null}
+    </div>
+  )
+}
+
+function PendapatanCell({
+  aktual,
+  ekspektasi,
+}: {
+  aktual: number
+  ekspektasi: number
+}) {
+  if (!aktual && !ekspektasi) {
+    return <span className="text-muted-foreground">—</span>
+  }
+  return (
+    <div className="space-y-0.5">
+      <div className="font-medium">{aktual ? aktual.toLocaleString("id-ID") : "—"}</div>
+      {ekspektasi ? (
         <div className="text-muted-foreground">
-          bln {fmtNum(bulanan)}
+          exp {ekspektasi.toLocaleString("id-ID")}
         </div>
       ) : null}
     </div>
   )
 }
 
-function CurrencyCell({
-  bulanan,
-  tahunan,
-}: {
-  bulanan: number
-  tahunan: number
-}) {
-  if (!tahunan && !bulanan) {
+function CurrencyCell({ value }: { value: number }) {
+  if (!value) {
     return <span className="text-muted-foreground">—</span>
   }
   return (
-    <div className="space-y-0.5">
-      <div className="font-medium">{tahunan.toLocaleString("id-ID")}</div>
-      {bulanan && bulanan !== tahunan ? (
-        <div className="text-muted-foreground">
-          bln {bulanan.toLocaleString("id-ID")}
-        </div>
-      ) : null}
-    </div>
+    <div className="font-medium">{value.toLocaleString("id-ID")}</div>
   )
 }
 
@@ -996,7 +992,12 @@ function AnomaliPertanianCard({
               {row.kategori || "—"}
             </span>
           </div>
-          <div className="mt-1 text-sm leading-snug font-medium">
+          {row.namaPrelist ? (
+            <div className="text-muted-foreground mt-1 text-[11px] leading-snug font-medium">
+              {row.namaPrelist}
+            </div>
+          ) : null}
+          <div className="mt-0.5 text-sm leading-snug font-medium">
             {row.namaUsaha || (
               <span className="text-muted-foreground italic">—</span>
             )}
@@ -1010,7 +1011,7 @@ function AnomaliPertanianCard({
             <div className="col-span-2">SLS {row.sls || "—"}</div>
             <div className="col-span-2">{row.kab || "—"}</div>
           </div>
-          <div className="mt-2 grid grid-cols-3 gap-2 text-[11px]">
+          <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
             <div>
               <div className="text-muted-foreground">Luas (m²)</div>
               <div className="font-medium tabular-nums">
@@ -1018,6 +1019,11 @@ function AnomaliPertanianCard({
                   ? fmtNum(row.luasLahanTahunan)
                   : "—"}
               </div>
+              {row.luasLahanHektar ? (
+                <div className="text-muted-foreground tabular-nums">
+                  {row.luasLahanHektar} ha
+                </div>
+              ) : null}
             </div>
             <div>
               <div className="text-muted-foreground">Pendapatan (Rp)</div>
@@ -1026,6 +1032,11 @@ function AnomaliPertanianCard({
                   ? row.pendapatanUsahaTahunan.toLocaleString("id-ID")
                   : "—"}
               </div>
+              {row.ekspektasiOutput ? (
+                <div className="text-muted-foreground tabular-nums">
+                  exp {row.ekspektasiOutput.toLocaleString("id-ID")}
+                </div>
+              ) : null}
             </div>
             <div>
               <div className="text-muted-foreground">Biaya (Rp)</div>
@@ -1035,20 +1046,23 @@ function AnomaliPertanianCard({
                   : "—"}
               </div>
             </div>
-          </div>
-          <div className="text-muted-foreground mt-1 text-[11px]">
-            {row.linkAssignment ? (
-              <a
-                href={row.linkAssignment}
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary inline-flex items-center gap-1 hover:underline"
-              >
-                FASIH <ExternalLink className="size-3" />
-              </a>
-            ) : (
-              "FASIH —"
-            )}
+            <div>
+              <div className="text-muted-foreground">FASIH</div>
+              <div className="font-medium">
+                {row.linkAssignment ? (
+                  <a
+                    href={row.linkAssignment}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary inline-flex items-center gap-1 hover:underline"
+                  >
+                    Buka <ExternalLink className="size-3" />
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
+              </div>
+            </div>
           </div>
           <div className="mt-3">
             <TindakLanjutToggle
