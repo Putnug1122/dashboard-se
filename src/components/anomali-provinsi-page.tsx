@@ -16,15 +16,18 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { KpiCard } from "@/components/kpi-card"
 import { fmtNum, pct as fmtPct } from "@/lib/format"
 import {
+  buildFasihAssignmentUrl,
   clearAnomaliProvinsiTindakLanjut,
-  loadAnomaliProvinsiBundle,
+  loadAllAnomaliProvinsi,
   setAnomaliProvinsiTindakLanjut,
   uniqueSorted,
-  type AnomaliProvinsiEntry,
-  type AnomaliProvinsiSummary,
+  type AnomaliExtraColumn,
+  type AnomaliRow,
+  type AnomaliType,
   type TindakLanjutProvinsi,
   type TindakLanjutProvinsiFilter,
 } from "@/lib/anomali-provinsi-data"
@@ -52,94 +55,44 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
 const NO_PENCACAH = "__UNKNOWN__"
 type TindakLanjutFilterLocal = "all" | TindakLanjutProvinsiFilter
 
-const DEFAULT_SUMMARY: AnomaliProvinsiSummary = {
-  total: 0,
-  totalKab: 0,
-  totalKecamatan: 0,
-  totalDesa: 0,
-  totalPencacah: 0,
-  totalKategori: 0,
-  totalPerbaiki: 0,
-  totalBelum: 0,
-  topKecamatan: null,
-  topPencacah: null,
-  topKategori: null,
+type FilterState = {
+  query: string
+  kec: string
+  pencacah: string
+  status: TindakLanjutFilterLocal
+  page: number
+  pageSize: number
+}
+
+const DEFAULT_FILTER: FilterState = {
+  query: "",
+  kec: "all",
+  pencacah: "all",
+  status: "all",
+  page: 1,
+  pageSize: 25,
 }
 
 export function AnomaliProvinsiPage() {
-  const [kec, setKec] = useState<string>("all")
-  const [kategori, setKategori] = useState<string>("all")
-  const [jenisUsaha, setJenisUsaha] = useState<string>("all")
-  const [pencacah, setPencacah] = useState<string>("all")
-  const [status, setStatus] = useState<TindakLanjutFilterLocal>("all")
-  const [query, setQuery] = useState("")
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState<number>(25)
-
-  const [summary, setSummary] = useState<AnomaliProvinsiSummary>(DEFAULT_SUMMARY)
-  const [allRows, setAllRows] = useState<AnomaliProvinsiEntry[]>([])
+  const [types, setTypes] = useState<AnomaliType[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<string>("")
   const [pendingStatus, setPendingStatus] = useState<Set<string>>(new Set())
+  /**
+   * Per-tab filter state so each anomaly keeps its own search / filter
+   * context when the user switches back and forth. Falls back to
+   * `DEFAULT_FILTER` for tabs the user hasn't visited yet.
+   */
+  const [filterStates, setFilterStates] = useState<
+    Record<string, FilterState>
+  >({})
 
-  const setKecAndReset = (v: string) => {
-    setKec(v)
-    setPage(1)
-  }
-  const setKategoriAndReset = (v: string) => {
-    setKategori(v)
-    setPage(1)
-  }
-  const setJenisUsahaAndReset = (v: string) => {
-    setJenisUsaha(v)
-    setPage(1)
-  }
-  const setPencacahAndReset = (v: string) => {
-    setPencacah(v)
-    setPage(1)
-  }
-  const setStatusAndReset = (v: TindakLanjutFilterLocal) => {
-    setStatus(v)
-    setPage(1)
-  }
-  const setQueryAndReset = (v: string) => {
-    setQuery(v)
-    setPage(1)
-  }
-  const setPageSizeAndReset = (v: number) => {
-    setPageSize(v)
-    setPage(1)
-  }
-
-  const resetFilter = () => {
-    setKec("all")
-    setKategori("all")
-    setJenisUsaha("all")
-    setPencacah("all")
-    setStatus("all")
-    setQuery("")
-    setPage(1)
-  }
-
-  const hasFilter =
-    kec !== "all" ||
-    kategori !== "all" ||
-    jenisUsaha !== "all" ||
-    pencacah !== "all" ||
-    status !== "all" ||
-    query.trim().length > 0
-
-  const loadBundle = useCallback(async () => {
-    try {
-      const { rows, summary: s } = await loadAnomaliProvinsiBundle()
-      setAllRows(rows)
-      setSummary(s)
-      setLoadError(null)
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Gagal memuat data."
-      setLoadError(msg)
-    }
+  const load = useCallback(async () => {
+    const data = await loadAllAnomaliProvinsi()
+    setTypes(data)
+    setLoadError(null)
   }, [])
 
   useEffect(() => {
@@ -147,69 +100,120 @@ export function AnomaliProvinsiPage() {
     queueMicrotask(() => {
       if (cancelled) return
       setLoading(true)
-      void loadBundle().finally(() => {
+      void load().finally(() => {
         if (!cancelled) setLoading(false)
       })
     })
     return () => {
       cancelled = true
     }
-  }, [loadBundle])
+  }, [load])
+
+  /**
+   * If the active tab points at a type that no longer exists (e.g. the
+   * user refreshed and the CSV set changed), fall back to the first
+   * type. Derived instead of set in an effect so we don't trigger a
+   * cascading render.
+   */
+  const effectiveActiveTab = useMemo(() => {
+    if (activeTab && types.some((t) => t.id === activeTab)) return activeTab
+    return types[0]?.id ?? ""
+  }, [activeTab, types])
 
   const onRefresh = async () => {
     setRefreshing(true)
     try {
-      await loadBundle()
+      await load()
     } finally {
       setRefreshing(false)
     }
   }
 
+  const getFilter = (tabId: string): FilterState =>
+    filterStates[tabId] ?? DEFAULT_FILTER
+
+  const setFilter = (
+    tabId: string,
+    updater: (prev: FilterState) => FilterState
+  ) => {
+    setFilterStates((prev) => ({
+      ...prev,
+      [tabId]: updater(prev[tabId] ?? DEFAULT_FILTER),
+    }))
+  }
+
+  /**
+   * Update the perbaiki flag for a row across all tabs. We patch the
+   * row in place in every type that holds it, plus the running totals
+   * on the matching type's summary, so the UI stays consistent.
+   */
   const updateStatus = async (
     assignmentId: string,
     next: TindakLanjutProvinsi | null
   ) => {
-    const current = allRows.find((r) => r.assignmentId === assignmentId)
-    if (current?.tindakLanjut === next) return
+    let currentRow: AnomaliRow | null = null
+    let owningType: AnomaliType | null = null
+    for (const t of types) {
+      const r = t.rows.find((r) => r.assignmentId === assignmentId)
+      if (r) {
+        currentRow = r
+        owningType = t
+        break
+      }
+    }
+    if (!currentRow || !owningType) return
+    if (currentRow.status === next) return
+
     setPendingStatus((prev) => {
       const s = new Set(prev)
       s.add(assignmentId)
       return s
     })
-    // Optimistic update so the button reflects the click immediately.
-    setAllRows((prev) =>
-      prev.map((r) =>
-        r.assignmentId === assignmentId ? { ...r, tindakLanjut: next } : r
-      )
+
+    // Optimistic update: patch every tab that contains this row.
+    setTypes((prev) =>
+      prev.map((t) => {
+        const idx = t.rows.findIndex((r) => r.assignmentId === assignmentId)
+        if (idx < 0) return t
+        const prevStatus = t.rows[idx].status
+        const rows = t.rows.slice()
+        rows[idx] = { ...rows[idx], status: next }
+        if (prevStatus === next) {
+          return { ...t, rows }
+        }
+        let totalPerbaiki = t.summary.totalPerbaiki
+        if (prevStatus === "PERBAIKI") totalPerbaiki = Math.max(0, totalPerbaiki - 1)
+        if (next === "PERBAIKI") totalPerbaiki += 1
+        return {
+          ...t,
+          rows,
+          summary: {
+            ...t.summary,
+            totalPerbaiki,
+            totalBelum: t.summary.total - totalPerbaiki,
+          },
+        }
+      })
     )
+
     try {
       if (next === "PERBAIKI") {
         await setAnomaliProvinsiTindakLanjut(assignmentId, "PERBAIKI")
       } else {
         await clearAnomaliProvinsiTindakLanjut(assignmentId)
       }
-      // Adjust the running totals so the cards stay in sync.
-      const prevStatus = current?.tindakLanjut
-      if (prevStatus !== next) {
-        setSummary((s) => {
-          let totalPerbaiki = s.totalPerbaiki
-          if (prevStatus === "PERBAIKI") totalPerbaiki = Math.max(0, totalPerbaiki - 1)
-          if (next === "PERBAIKI") totalPerbaiki += 1
-          return {
-            ...s,
-            totalPerbaiki,
-            totalBelum: s.total - totalPerbaiki,
-          }
-        })
-      }
     } catch (err) {
       // Roll back on error.
-      setAllRows((prev) =>
-        prev.map((r) =>
-          r.assignmentId === assignmentId && current
-            ? { ...r, tindakLanjut: current.tindakLanjut }
-            : r
-        )
+      setTypes((prev) =>
+        prev.map((t) => {
+          const idx = t.rows.findIndex(
+            (r) => r.assignmentId === assignmentId
+          )
+          if (idx < 0) return t
+          const rows = t.rows.slice()
+          rows[idx] = { ...rows[idx], status: currentRow!.status }
+          return { ...t, rows }
+        })
       )
       const msg =
         err instanceof Error ? err.message : "Gagal menyimpan status."
@@ -223,71 +227,6 @@ export function AnomaliProvinsiPage() {
     }
   }
 
-  const kecOptions = useMemo(
-    () => uniqueSorted(allRows.map((r) => r.kec)),
-    [allRows]
-  )
-  const kategoriOptions = useMemo(
-    () => uniqueSorted(allRows.map((r) => r.kategori)),
-    [allRows]
-  )
-  const jenisUsahaOptions = useMemo(
-    () => uniqueSorted(allRows.map((r) => r.jenisUsahaValue)),
-    [allRows]
-  )
-  const pencacahOptions = useMemo(
-    () => uniqueSorted(allRows.map((r) => r.pencacah)),
-    [allRows]
-  )
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return allRows.filter((r) => {
-      if (kec !== "all" && r.kec !== kec) return false
-      if (kategori !== "all" && r.kategori !== kategori) return false
-      if (jenisUsaha !== "all" && r.jenisUsahaValue !== jenisUsaha) return false
-      if (pencacah !== "all") {
-        const isNone = pencacah === NO_PENCACAH
-        if (isNone && r.pencacah) return false
-        if (!isNone && r.pencacah !== pencacah) return false
-      }
-      if (status !== "all") {
-        if (status === "BELUM" && r.tindakLanjut !== null) return false
-        if (status !== "BELUM" && r.tindakLanjut !== status) return false
-      }
-      if (q) {
-        const hay = [
-          r.assignmentId,
-          r.kab,
-          r.kec,
-          r.desa,
-          r.sls,
-          r.subsls,
-          r.pencacah,
-          r.namaKk,
-          r.namaUsaha,
-          r.jenisUsahaValue,
-          r.kategori,
-          r.assignmentStatusAlias,
-        ]
-          .join(" ")
-          .toLowerCase()
-        if (!hay.includes(q)) return false
-      }
-      return true
-    })
-  }, [allRows, kec, kategori, jenisUsaha, pencacah, status, query])
-
-  const total = filtered.length
-  const totalPages = Math.max(1, Math.ceil(total / pageSize))
-  // Clamp the current page to a valid range so we don't render an empty
-  // page after the user narrows the filter.
-  const safePage = Math.min(Math.max(1, page), totalPages)
-  const pageRows = useMemo(() => {
-    const start = (safePage - 1) * pageSize
-    return filtered.slice(start, start + pageSize)
-  }, [filtered, safePage, pageSize])
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-1">
@@ -297,9 +236,10 @@ export function AnomaliProvinsiPage() {
               Anomali Provinsi
             </h1>
             <p className="text-sm text-muted-foreground">
-              Daftar anomali tingkat provinsi yang bersumber dari{" "}
-              <span className="font-mono text-[11px]">anomali37.csv</span>{" "}
-              (sampel usaha di Kabupaten Lebong). Status{" "}
+              Daftar anomali tingkat provinsi yang bersumber dari folder{" "}
+              <span className="font-mono text-[11px]">src/data/csv_kab07/</span>{" "}
+              (Kabupaten Lebong). Tiap berkas CSV ditampilkan pada tab
+              tersendiri. Status{" "}
               <span className="font-semibold text-foreground">perbaiki</span>{" "}
               disimpan di basis data agar tetap konsisten antar sesi.
             </p>
@@ -322,6 +262,126 @@ export function AnomaliProvinsiPage() {
         </div>
       </div>
 
+      {loadError ? (
+        <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300">
+          {loadError}
+        </div>
+      ) : null}
+
+      {loading ? (
+        <div className="text-muted-foreground flex items-center gap-2 rounded-md border border-dashed px-3 py-10 text-center text-sm">
+          <Loader2 className="size-3.5 animate-spin" /> Memuat data…
+        </div>
+      ) : types.length === 0 ? (
+        <div className="text-muted-foreground rounded-md border border-dashed px-3 py-10 text-center text-sm">
+          Tidak ada berkas anomali di folder{" "}
+          <span className="font-mono">src/data/csv_kab07/</span>.
+        </div>
+      ) : (
+        <Tabs
+          value={effectiveActiveTab}
+          onValueChange={setActiveTab}
+          className="space-y-4"
+        >
+          <div className="-mx-1 overflow-x-auto px-1 pb-1">
+            <TabsList className="inline-flex h-auto flex-wrap items-center justify-start gap-1 p-1">
+              {types.map((t) => (
+                <TabsTrigger
+                  key={t.id}
+                  value={t.id}
+                  className="h-8 px-2.5 py-1 text-xs sm:text-sm"
+                >
+                  {t.tabLabel}
+                  <span className="text-muted-foreground ml-1.5 text-[10px] tabular-nums">
+                    {fmtNum(t.summary.total)}
+                  </span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          {types.map((t) => (
+            <TabsContent key={t.id} value={t.id} className="space-y-4">
+              <AnomaliTabContent
+                type={t}
+                filter={getFilter(t.id)}
+                onFilterChange={(updater) => setFilter(t.id, updater)}
+                pending={pendingStatus}
+                onUpdateStatus={updateStatus}
+              />
+            </TabsContent>
+          ))}
+        </Tabs>
+      )}
+    </div>
+  )
+}
+
+function AnomaliTabContent({
+  type,
+  filter,
+  onFilterChange,
+  pending,
+  onUpdateStatus,
+}: {
+  type: AnomaliType
+  filter: FilterState
+  onFilterChange: (updater: (prev: FilterState) => FilterState) => void
+  pending: Set<string>
+  onUpdateStatus: (
+    assignmentId: string,
+    next: TindakLanjutProvinsi | null
+  ) => void
+}) {
+  const { summary, rows, extraColumns, namaLabel } = type
+
+  const kecOptions = useMemo(
+    () => uniqueSorted(rows.map((r) => r.namaKecamatan)),
+    [rows]
+  )
+  const pencacahOptions = useMemo(
+    () => uniqueSorted(rows.map((r) => r.pencacah)),
+    [rows]
+  )
+
+  const filtered = useMemo(() => {
+    const q = filter.query.trim().toLowerCase()
+    return rows.filter((r) => {
+      if (filter.kec !== "all" && r.namaKecamatan !== filter.kec) return false
+      if (filter.pencacah !== "all") {
+        const isNone = filter.pencacah === NO_PENCACAH
+        if (isNone && r.pencacah) return false
+        if (!isNone && r.pencacah !== filter.pencacah) return false
+      }
+      if (filter.status !== "all") {
+        if (filter.status === "BELUM" && r.status !== null) return false
+        if (filter.status !== "BELUM" && r.status !== filter.status)
+          return false
+      }
+      if (q) {
+        if (!rowMatches(r, q, extraColumns, namaLabel)) return false
+      }
+      return true
+    })
+  }, [rows, filter, extraColumns, namaLabel])
+
+  const total = filtered.length
+  const totalPages = Math.max(1, Math.ceil(total / filter.pageSize))
+  const safePage = Math.min(Math.max(1, filter.page), totalPages)
+  const pageRows = useMemo(() => {
+    const start = (safePage - 1) * filter.pageSize
+    return filtered.slice(start, start + filter.pageSize)
+  }, [filtered, safePage, filter.pageSize])
+
+  const hasFilter =
+    filter.kec !== "all" ||
+    filter.pencacah !== "all" ||
+    filter.status !== "all" ||
+    filter.query.trim().length > 0
+
+  const resetFilter = () => onFilterChange(() => ({ ...DEFAULT_FILTER }))
+
+  return (
+    <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard
           title="Total Anomali"
@@ -373,10 +433,13 @@ export function AnomaliProvinsiPage() {
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
             <div>
-              <CardTitle className="text-base">Filter Anomali Provinsi</CardTitle>
+              <CardTitle className="text-base">
+                {type.fullTitle || type.tabLabel}
+              </CardTitle>
               <CardDescription>
-                Saring anomali berdasarkan kecamatan, pencacah (PPL), kategori,
-                dan jenis usaha. Lokasi ditampilkan sampai level SLS/Subsls.
+                Saring anomali berdasarkan kecamatan, pencacah (PPL), dan
+                status tindak lanjut. Lokasi ditampilkan sampai level
+                SLS/Subsls.
               </CardDescription>
             </div>
             {hasFilter ? (
@@ -395,14 +458,18 @@ export function AnomaliProvinsiPage() {
         <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <SearchInput
-              value={query}
-              onChange={setQueryAndReset}
-              placeholder="Cari nama usaha, pencacah, desa, SLS…"
+              value={filter.query}
+              onChange={(v) =>
+                onFilterChange((prev) => ({ ...prev, query: v, page: 1 }))
+              }
+              placeholder="Cari nama usaha/KK, pencacah, desa, SLS…"
             />
             <FilterSelect
               label="Kecamatan"
-              value={kec}
-              onChange={setKecAndReset}
+              value={filter.kec}
+              onChange={(v) =>
+                onFilterChange((prev) => ({ ...prev, kec: v, page: 1 }))
+              }
               options={[
                 { value: "all", label: "Semua kecamatan" },
                 ...kecOptions.map((k) => ({ value: k, label: k })),
@@ -410,8 +477,14 @@ export function AnomaliProvinsiPage() {
             />
             <FilterSelect
               label="Pencacah (PPL)"
-              value={pencacah}
-              onChange={setPencacahAndReset}
+              value={filter.pencacah}
+              onChange={(v) =>
+                onFilterChange((prev) => ({
+                  ...prev,
+                  pencacah: v,
+                  page: 1,
+                }))
+              }
               options={[
                 { value: "all", label: "Semua pencacah" },
                 { value: NO_PENCACAH, label: "— tanpa pencacah" },
@@ -420,33 +493,26 @@ export function AnomaliProvinsiPage() {
             />
             <FilterSelect
               label="Tindak Lanjut"
-              value={status}
-              onChange={(v) => setStatusAndReset(v as TindakLanjutFilterLocal)}
+              value={filter.status}
+              onChange={(v) =>
+                onFilterChange((prev) => ({
+                  ...prev,
+                  status: v as TindakLanjutFilterLocal,
+                  page: 1,
+                }))
+              }
               options={[
                 { value: "all", label: "Semua status" },
                 { value: "BELUM", label: "Belum" },
                 { value: "PERBAIKI", label: "Perbaiki" },
               ]}
             />
-            <FilterSelect
-              label="Kategori"
-              value={kategori}
-              onChange={setKategoriAndReset}
-              options={[
-                { value: "all", label: "Semua kategori" },
-                ...kategoriOptions.map((k) => ({ value: k, label: k })),
-              ]}
+            <PageSizeSelect
+              value={filter.pageSize}
+              onChange={(v) =>
+                onFilterChange((prev) => ({ ...prev, pageSize: v, page: 1 }))
+              }
             />
-            <FilterSelect
-              label="Jenis Usaha"
-              value={jenisUsaha}
-              onChange={setJenisUsahaAndReset}
-              options={[
-                { value: "all", label: "Semua jenis usaha" },
-                ...jenisUsahaOptions.map((k) => ({ value: k, label: k })),
-              ]}
-            />
-            <PageSizeSelect value={pageSize} onChange={setPageSizeAndReset} />
           </div>
         </CardContent>
       </Card>
@@ -455,51 +521,35 @@ export function AnomaliProvinsiPage() {
         <CardHeader className="pb-2">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <CardTitle className="text-base">Tabel Anomali Provinsi</CardTitle>
+              <CardTitle className="text-base">Tabel Anomali</CardTitle>
               <CardDescription>
                 {fmtNum(total)} baris
-                {kec !== "all" ? (
+                {filter.kec !== "all" ? (
                   <>
                     {" "}
                     di Kec.{" "}
                     <span className="font-semibold text-foreground">
-                      {kec}
+                      {filter.kec}
                     </span>
                   </>
                 ) : null}
-                {pencacah !== "all" ? (
+                {filter.pencacah !== "all" ? (
                   <>
                     {" "}
                     · pencacah{" "}
                     <span className="font-semibold text-foreground">
-                      {pencacah === NO_PENCACAH ? "(tanpa pencacah)" : pencacah}
+                      {filter.pencacah === NO_PENCACAH
+                        ? "(tanpa pencacah)"
+                        : filter.pencacah}
                     </span>
                   </>
                 ) : null}
-                {kategori !== "all" ? (
-                  <>
-                    {" "}
-                    · kategori{" "}
-                    <span className="font-semibold text-foreground">
-                      {kategori}
-                    </span>
-                  </>
-                ) : null}
-                {jenisUsaha !== "all" ? (
-                  <>
-                    {" "}
-                    · jenis usaha{" "}
-                    <span className="font-semibold text-foreground">
-                      {jenisUsaha}
-                    </span>
-                  </>
-                ) : null}
-                {status !== "all" ? (
+                {filter.status !== "all" ? (
                   <>
                     {" "}
                     · tindak lanjut{" "}
                     <span className="font-semibold text-foreground">
-                      {status === "BELUM" ? "belum" : "perbaiki"}
+                      {filter.status === "BELUM" ? "belum" : "perbaiki"}
                     </span>
                   </>
                 ) : null}
@@ -513,36 +563,58 @@ export function AnomaliProvinsiPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {loadError ? (
-            <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300">
-              {loadError}
-            </div>
-          ) : null}
-          {loading ? (
-            <div className="text-muted-foreground flex items-center gap-2 rounded-md border border-dashed px-3 py-10 text-center text-sm">
-              <Loader2 className="size-3.5 animate-spin" /> Memuat data…
-            </div>
-          ) : (
-            <>
-              <AnomaliProvinsiTable
-                rows={pageRows}
-                query={query.trim().toLowerCase()}
-                pending={pendingStatus}
-                onTindakLanjut={updateStatus}
-              />
-              <Pagination
-                page={safePage}
-                totalPages={totalPages}
-                totalRows={total}
-                pageSize={pageSize}
-                onPageChange={setPage}
-              />
-            </>
-          )}
+          <AnomaliProvinsiTable
+            type={type}
+            rows={pageRows}
+            query={filter.query.trim().toLowerCase()}
+            pending={pending}
+            onTindakLanjut={onUpdateStatus}
+          />
+          <Pagination
+            page={safePage}
+            totalPages={totalPages}
+            totalRows={total}
+            pageSize={filter.pageSize}
+            onPageChange={(p) =>
+              onFilterChange((prev) => ({ ...prev, page: p }))
+            }
+          />
         </CardContent>
       </Card>
-    </div>
+    </>
   )
+}
+
+function rowMatches(
+  row: AnomaliRow,
+  query: string,
+  extraColumns: AnomaliExtraColumn[],
+  namaLabel: string
+): boolean {
+  const extraHay = extraColumns
+    .map((c) => row.extras[c.key] ?? "")
+    .join(" ")
+  const hay = [
+    row.assignmentId,
+    row.kab,
+    row.namaKab,
+    row.kec,
+    row.namaKecamatan,
+    row.desa,
+    row.namaDesa,
+    row.sls,
+    row.namaSls,
+    row.subSls,
+    row.subsls,
+    row.pencacah,
+    row.nama,
+    namaLabel,
+    row.catatan,
+    extraHay,
+  ]
+    .join(" ")
+    .toLowerCase()
+  return hay.includes(query)
 }
 
 function SearchInput({
@@ -630,12 +702,14 @@ function PageSizeSelect({
 }
 
 function AnomaliProvinsiTable({
+  type,
   rows,
   query,
   pending,
   onTindakLanjut,
 }: {
-  rows: AnomaliProvinsiEntry[]
+  type: AnomaliType
+  rows: AnomaliRow[]
   query: string
   pending: Set<string>
   onTindakLanjut: (
@@ -656,6 +730,7 @@ function AnomaliProvinsiTable({
         {rows.map((r, i) => (
           <AnomaliProvinsiCard
             key={`${r.assignmentId}-${i}`}
+            type={type}
             row={r}
             index={i}
             query={query}
@@ -669,18 +744,24 @@ function AnomaliProvinsiTable({
           <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
             <tr>
               <th className="px-3 py-2 text-left font-medium">#</th>
-              <th className="px-3 py-2 text-left font-medium">Usaha / KK</th>
+              <th className="px-3 py-2 text-left font-medium">
+                {type.namaLabel}
+              </th>
+              <th className="px-3 py-2 text-left font-medium">Detail</th>
               <th className="px-3 py-2 text-left font-medium">Lokasi</th>
               <th className="px-3 py-2 text-left font-medium">SLS</th>
               <th className="px-3 py-2 text-left font-medium">Pencacah</th>
               <th className="px-3 py-2 text-left font-medium">FASIH</th>
-              <th className="px-3 py-2 text-left font-medium">Tindak Lanjut</th>
+              <th className="px-3 py-2 text-left font-medium">
+                Tindak Lanjut
+              </th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r, i) => (
               <AnomaliProvinsiRow
                 key={`${r.assignmentId}-${i}`}
+                type={type}
                 row={r}
                 index={i}
                 query={query}
@@ -695,35 +776,16 @@ function AnomaliProvinsiTable({
   )
 }
 
-function rowMatches(row: AnomaliProvinsiEntry, query: string): boolean {
-  if (!query) return false
-  return [
-    row.assignmentId,
-    row.kab,
-    row.kec,
-    row.desa,
-    row.sls,
-    row.subsls,
-    row.pencacah,
-    row.namaKk,
-    row.namaUsaha,
-    row.jenisUsahaValue,
-    row.kategori,
-    row.assignmentStatusAlias,
-  ]
-    .join(" ")
-    .toLowerCase()
-    .includes(query)
-}
-
 function AnomaliProvinsiRow({
+  type,
   row,
   index,
   query,
   pending,
   onTindakLanjut,
 }: {
-  row: AnomaliProvinsiEntry
+  type: AnomaliType
+  row: AnomaliRow
   index: number
   query: string
   pending: boolean
@@ -732,7 +794,13 @@ function AnomaliProvinsiRow({
     next: TindakLanjutProvinsi | null
   ) => void
 }) {
-  const matched = rowMatches(row, query)
+  const matched = rowMatches(
+    row,
+    query,
+    type.extraColumns,
+    type.namaLabel
+  )
+  const fasihUrl = buildFasihAssignmentUrl(row.assignmentId)
   return (
     <tr
       className={cn(
@@ -753,23 +821,26 @@ function AnomaliProvinsiRow({
           >
             <span className="inline-flex items-center gap-1">
               <Building2 className="size-3" />
-              usaha
+              {type.namaLabel.includes("Usaha") ? "usaha" : "kk"}
             </span>
           </Badge>
-          <span className="text-muted-foreground text-[11px] tabular-nums">
-            jenis {row.jenisUsahaValue || "—"}
-          </span>
         </div>
         <div className="mt-0.5 text-sm leading-snug font-medium">
-          {row.namaUsaha || (
+          {row.nama || (
             <span className="text-muted-foreground italic">—</span>
           )}
         </div>
-        {row.namaKk ? (
-          <div className="text-muted-foreground mt-0.5 text-[11px]">
-            a/n {row.namaKk}
+        {row.catatan ? (
+          <div
+            className="text-muted-foreground mt-0.5 line-clamp-2 text-[11px] italic"
+            title={row.catatan}
+          >
+            “{row.catatan}”
           </div>
         ) : null}
+      </td>
+      <td className="px-3 py-2 text-xs">
+        <DetailCell row={row} columns={type.extraColumns} />
       </td>
       <td className="px-3 py-2 text-xs">
         <LokasiCell row={row} />
@@ -781,18 +852,14 @@ function AnomaliProvinsiRow({
         <PencacahCell value={row.pencacah} />
       </td>
       <td className="px-3 py-2">
-        {row.linkAssignment ? (
-          <a
-            href={row.linkAssignment}
-            target="_blank"
-            rel="noreferrer"
-            className="text-primary inline-flex items-center gap-1 text-xs hover:underline"
-          >
-            Buka <ExternalLink className="size-3" />
-          </a>
-        ) : (
-          <span className="text-muted-foreground text-xs">—</span>
-        )}
+        <a
+          href={fasihUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="text-primary inline-flex items-center gap-1 text-xs hover:underline"
+        >
+          Buka <ExternalLink className="size-3" />
+        </a>
       </td>
       <td className="px-3 py-2">
         <TindakLanjutToggle
@@ -805,22 +872,48 @@ function AnomaliProvinsiRow({
   )
 }
 
-function LokasiCell({ row }: { row: AnomaliProvinsiEntry }) {
+function DetailCell({
+  row,
+  columns,
+}: {
+  row: AnomaliRow
+  columns: AnomaliExtraColumn[]
+}) {
+  if (columns.length === 0) {
+    return <span className="text-muted-foreground text-[11px]">—</span>
+  }
   return (
     <div className="space-y-0.5">
-      <div className="font-medium">{row.kec || "—"}</div>
-      <div className="text-muted-foreground">{row.desa || "—"}</div>
-      <div className="text-muted-foreground">{row.kab || "—"}</div>
+      {columns.map((c) => {
+        const v = row.extras[c.key]
+        if (!v) return null
+        return (
+          <div key={c.key} className="text-[11px] leading-tight">
+            <span className="text-muted-foreground">{c.label}:</span>{" "}
+            <span className="font-medium">{v}</span>
+          </div>
+        )
+      })}
     </div>
   )
 }
 
-function SlsCell({ row }: { row: AnomaliProvinsiEntry }) {
+function LokasiCell({ row }: { row: AnomaliRow }) {
   return (
     <div className="space-y-0.5">
-      <div className="font-medium">{row.sls || "—"}</div>
+      <div className="font-medium">{row.namaKecamatan || "—"}</div>
+      <div className="text-muted-foreground">{row.namaDesa || "—"}</div>
+      <div className="text-muted-foreground">{row.namaKab || "—"}</div>
+    </div>
+  )
+}
+
+function SlsCell({ row }: { row: AnomaliRow }) {
+  return (
+    <div className="space-y-0.5">
+      <div className="font-medium">{row.namaSls || "—"}</div>
       <div className="text-muted-foreground tabular-nums">
-        {row.subsls ? `subsls ${row.subsls}` : "—"}
+        {row.subSls ? `subsls ${row.subSls}` : "—"}
       </div>
     </div>
   )
@@ -858,14 +951,14 @@ function TindakLanjutToggle({
   pending,
   onChange,
 }: {
-  row: AnomaliProvinsiEntry
+  row: AnomaliRow
   pending: boolean
   onChange: (
     assignmentId: string,
     next: TindakLanjutProvinsi | null
   ) => void
 }) {
-  const status = row.tindakLanjut
+  const status = row.status
   const isBelum = status === null
   const isPerbaiki = status === "PERBAIKI"
   return (
@@ -907,13 +1000,15 @@ function TindakLanjutToggle({
 }
 
 function AnomaliProvinsiCard({
+  type,
   row,
   index,
   query,
   pending,
   onTindakLanjut,
 }: {
-  row: AnomaliProvinsiEntry
+  type: AnomaliType
+  row: AnomaliRow
   index: number
   query: string
   pending: boolean
@@ -922,7 +1017,13 @@ function AnomaliProvinsiCard({
     next: TindakLanjutProvinsi | null
   ) => void
 }) {
-  const matched = rowMatches(row, query)
+  const matched = rowMatches(
+    row,
+    query,
+    type.extraColumns,
+    type.namaLabel
+  )
+  const fasihUrl = buildFasihAssignmentUrl(row.assignmentId)
   return (
     <div
       className={cn(
@@ -944,47 +1045,60 @@ function AnomaliProvinsiCard({
             >
               <span className="inline-flex items-center gap-1">
                 <Building2 className="size-3" />
-                usaha
+                {type.namaLabel.includes("Usaha") ? "usaha" : "kk"}
               </span>
             </Badge>
           </div>
           <div className="mt-1 text-sm leading-snug font-medium">
-            {row.namaUsaha || (
+            {row.nama || (
               <span className="text-muted-foreground italic">—</span>
             )}
           </div>
-          {row.namaKk ? (
-            <div className="mt-1 text-[11px]">
-              <span className="text-muted-foreground">a/n: </span>
-              <span className="font-medium">{row.namaKk}</span>
+          {row.catatan ? (
+            <div
+              className="text-muted-foreground mt-1 line-clamp-2 text-[11px] italic"
+              title={row.catatan}
+            >
+              “{row.catatan}”
             </div>
           ) : null}
           <div className="mt-1 flex items-center gap-1 text-[11px]">
             <PencacahCell value={row.pencacah} />
           </div>
           <div className="text-muted-foreground mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
-            <div>Kec. {row.kec || "—"}</div>
-            <div>Desa {row.desa || "—"}</div>
+            <div>Kec. {row.namaKecamatan || "—"}</div>
+            <div>Desa {row.namaDesa || "—"}</div>
             <div>
-              SLS {row.sls || "—"}
-              {row.subsls ? ` (${row.subsls})` : ""}
+              SLS {row.namaSls || "—"}
+              {row.subSls ? ` (${row.subSls})` : ""}
             </div>
-            <div>Jenis {row.jenisUsahaValue || "—"}</div>
-            <div className="col-span-2">{row.kab || "—"}</div>
-            <div className="col-span-2">
-              {row.linkAssignment ? (
-                <a
-                  href={row.linkAssignment}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-primary inline-flex items-center gap-1 hover:underline"
-                >
-                  FASIH <ExternalLink className="size-3" />
-                </a>
-              ) : (
-                "FASIH —"
-              )}
+            <div>{row.namaKab || "—"}</div>
+          </div>
+          {type.extraColumns.length > 0 ? (
+            <div className="mt-2 space-y-0.5 text-[11px]">
+              {type.extraColumns.map((c) => {
+                const v = row.extras[c.key]
+                if (!v) return null
+                return (
+                  <div key={c.key} className="leading-tight">
+                    <span className="text-muted-foreground">
+                      {c.label}:
+                    </span>{" "}
+                    <span className="font-medium text-foreground">{v}</span>
+                  </div>
+                )
+              })}
             </div>
+          ) : null}
+          <div className="mt-2">
+            <a
+              href={fasihUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-primary inline-flex items-center gap-1 text-xs hover:underline"
+            >
+              Buka FASIH <ExternalLink className="size-3" />
+            </a>
           </div>
           <div className="mt-3">
             <TindakLanjutToggle

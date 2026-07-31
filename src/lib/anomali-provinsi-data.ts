@@ -1,58 +1,75 @@
 /**
  * Client-side loader for the "Anomali Provinsi" page.
  *
- * The bulk of the data is sourced from a bundled CSV file
- * (`src/data/anomali37.csv`) that is loaded at build time via Vite's
- * `?raw` import. The file is committed alongside the app, so all
- * parsing/filtering/pagination happens in the browser.
+ * The data is sourced from the folder `src/data/csv_kab07/`, loaded
+ * at build time via Vite's `import.meta.glob` + `?raw` query. Each
+ * CSV in that folder represents one type of anomaly; the page renders
+ * one tab per file.
  *
- * CSV columns (in order):
- *   assignment_id, kab, kec, desa, sls, subsls, pencacah, nama_kk,
- *   nama_usaha, jenis_usaha_value, kategori, assignment_status_alias,
- *   Link Assignment
+ * All CSVs share the same leading columns (location codes, location
+ * names, pencacah), then a variable number of "domain" columns, then a
+ * trailing `Link Assignment` and `Tindak Lanjut/Penjelasan` column.
+ * The parser uses the CSV header to figure out which column index
+ * corresponds to which logical field, so files with extra columns
+ * (e.g. `level_4_full_code` in anomali33) are handled transparently.
  *
- * The CSV uses simple comma separation without quoted fields, but we
- * still use a quote-aware parser so any future field with a comma
- * (e.g. inside parentheses) is parsed correctly.
- *
- * The literal string "null" (or an empty value) in the `pencacah` column
- * is treated as "no officer assigned" and normalised to an empty string
- * via `normalizeCell()`.
- *
- * The user-controlled "perbaiki" indicator lives in the API
- * (`/api/anomali-provinsi/perbaiki`) and is merged into the parsed
- * CSV rows at load time. Absence of a flag means "belum" (not yet).
- *
- * The CSV uses simple comma separation without quoted fields, but we
- * still use a quote-aware parser so any future field with a comma
- * (e.g. inside parentheses) is parsed correctly.
+ * The user-controlled "perbaiki" flag is fetched from the API
+ * (`/api/anomali-provinsi/perbaiki`) and merged into the rows at load
+ * time. Absence of a flag means "belum" (not yet).
  */
-
-import csv from "@/data/anomali37.csv?raw"
 
 export type TindakLanjutProvinsi = "PERBAIKI"
 export type TindakLanjutProvinsiFilter = "BELUM" | TindakLanjutProvinsi
 
-export type AnomaliProvinsiEntry = {
+/**
+ * One parsed row from a single anomali CSV. The `nama` field is the
+ * primary "person / business" name (nama_kk or nama_usaha, whichever
+ * the anomali type uses). Everything else that is specific to the
+ * anomaly type is preserved in `extras`, keyed by its CSV header.
+ */
+export type AnomaliRow = {
   assignmentId: string
   kab: string
   kec: string
   desa: string
   sls: string
   subsls: string
+  namaKab: string
+  namaKecamatan: string
+  namaDesa: string
+  namaSls: string
+  subSls: string
   pencacah: string
-  namaKk: string
-  namaUsaha: string
-  jenisUsahaValue: string
-  kategori: string
-  assignmentStatusAlias: string
-  linkAssignment: string
-  /**
-   * User-controlled follow-up flag. `null` means "belum" (no row in
-   * `anomali_provinsi_tindak_lanjut`). The only valid non-null value
-   * today is `"PERBAIKI"`.
-   */
-  tindakLanjut: TindakLanjutProvinsi | null
+  /** Primary "nama" (KK or Usaha, depending on the anomali type). */
+  nama: string
+  /** All other domain columns, keyed by their CSV header. */
+  extras: Record<string, string>
+  /** Free-text explanation from the "Tindak Lanjut/Penjelasan" column. */
+  catatan: string
+  /** User-controlled PERBAIKI flag. `null` means "belum". */
+  status: TindakLanjutProvinsi | null
+}
+
+export type AnomaliExtraColumn = {
+  /** Raw CSV column header (used as key in `row.extras`). */
+  key: string
+  /** Human-friendly label for the UI. */
+  label: string
+}
+
+export type AnomaliTypeMeta = {
+  /** Stable ID, also used as the tab value, e.g. "anomali20". */
+  id: string
+  /** Short label shown on the tab trigger, e.g. "Anomali 20". */
+  tabLabel: string
+  /** Full title shown above the table. */
+  fullTitle: string
+  /** Column header for the primary `nama` field. */
+  namaLabel: string
+  /** The CSV column name used for the primary `nama` field. */
+  namaColumn: string
+  /** Domain columns to display in the "Detail" area, in CSV order. */
+  extraColumns: AnomaliExtraColumn[]
 }
 
 export type AnomaliProvinsiSummary = {
@@ -68,6 +85,13 @@ export type AnomaliProvinsiSummary = {
   topPencacah: { name: string; count: number } | null
   topKategori: { name: string; count: number } | null
 }
+
+export type AnomaliType = AnomaliTypeMeta & {
+  rows: AnomaliRow[]
+  summary: AnomaliProvinsiSummary
+}
+
+/* ----------------------------- CSV parsing ----------------------------- */
 
 function splitCsvLine(line: string): string[] {
   const out: string[] = []
@@ -109,34 +133,177 @@ function normalizeCell(value: string | undefined): string {
   return trimmed
 }
 
-let csvRowsCache: Omit<AnomaliProvinsiEntry, "tindakLanjut">[] | null = null
+/** Columns that are always present and have a fixed logical mapping. */
+const COMMON_FIELDS = new Set([
+  "assignment_id",
+  "kab",
+  "kec",
+  "desa",
+  "sls",
+  "subsls",
+  "nama_kab",
+  "nama_kecamatan",
+  "nama_desa",
+  "nama_sls",
+  "sub_sls",
+  "pencacah",
+  "Link Assignment",
+  "Tindak Lanjut/Penjelasan",
+])
 
-function parseCsvRows(): Omit<AnomaliProvinsiEntry, "tindakLanjut">[] {
-  if (csvRowsCache) return csvRowsCache
-  const lines = csv.split(/\r?\n/).filter((l) => l.length > 0)
-  const out: Omit<AnomaliProvinsiEntry, "tindakLanjut">[] = []
+const NAMA_KK_COLUMN = "nama_kk"
+const NAMA_USAHA_COLUMN = "nama_usaha"
+
+type ParsedCsv = {
+  meta: AnomaliTypeMeta
+  rows: Omit<AnomaliRow, "status">[]
+}
+
+function parseCsv(filename: string, text: string): ParsedCsv {
+  const lines = text.split(/\r?\n/).filter((l) => l.length > 0)
+  if (lines.length === 0) {
+    return {
+      meta: {
+        id: deriveId(filename),
+        tabLabel: deriveTabLabel(filename),
+        fullTitle: deriveFullTitle(filename),
+        namaLabel: "Nama KK",
+        namaColumn: "",
+        extraColumns: [],
+      },
+      rows: [],
+    }
+  }
+  const header = splitCsvLine(lines[0]).map((h) => h.trim())
+  const indexByName = new Map<string, number>()
+  header.forEach((h, i) => {
+    if (h) indexByName.set(h, i)
+  })
+
+  // Determine the primary nama column (nama_kk first, else nama_usaha).
+  const namaColumn = indexByName.has(NAMA_KK_COLUMN)
+    ? NAMA_KK_COLUMN
+    : indexByName.has(NAMA_USAHA_COLUMN)
+      ? NAMA_USAHA_COLUMN
+      : ""
+  const namaLabel =
+    namaColumn === NAMA_USAHA_COLUMN ? "Nama Usaha" : "Nama KK"
+
+  // The extras are the domain columns that aren't part of the common
+  // schema and aren't the primary `nama` column. We preserve them in
+  // CSV order so the UI can render them in a stable way.
+  const extraColumns: AnomaliExtraColumn[] = []
+  for (const col of header) {
+    if (!col) continue
+    if (COMMON_FIELDS.has(col)) continue
+    if (col === namaColumn) continue
+    extraColumns.push({ key: col, label: prettyLabel(col) })
+  }
+
+  const meta: AnomaliTypeMeta = {
+    id: deriveId(filename),
+    tabLabel: deriveTabLabel(filename),
+    fullTitle: deriveFullTitle(filename),
+    namaLabel,
+    namaColumn,
+    extraColumns,
+  }
+
+  const get = (cells: string[], name: string): string => {
+    const idx = indexByName.get(name)
+    if (idx === undefined) return ""
+    return normalizeCell(cells[idx])
+  }
+
+  const rows: Omit<AnomaliRow, "status">[] = []
   for (let i = 1; i < lines.length; i++) {
-    const c = splitCsvLine(lines[i])
-    if (c.length < 12) continue
-    out.push({
-      assignmentId: c[0] ?? "",
-      kab: c[1] ?? "",
-      kec: c[2] ?? "",
-      desa: c[3] ?? "",
-      sls: c[4] ?? "",
-      subsls: c[5] ?? "",
-      pencacah: normalizeCell(c[6]),
-      namaKk: c[7] ?? "",
-      namaUsaha: c[8] ?? "",
-      jenisUsahaValue: c[9] ?? "",
-      kategori: c[10] ?? "",
-      assignmentStatusAlias: c[11] ?? "",
-      linkAssignment: c[12] ?? "",
+    const cells = splitCsvLine(lines[i])
+    if (cells.length === 0) continue
+    const assignmentId = normalizeCell(
+      cells[indexByName.get("assignment_id") ?? 0]
+    )
+    if (!assignmentId) continue
+
+    const extras: Record<string, string> = {}
+    for (const { key } of extraColumns) {
+      const v = get(cells, key)
+      if (v) extras[key] = v
+    }
+    const catatan = get(cells, "Tindak Lanjut/Penjelasan")
+
+    rows.push({
+      assignmentId,
+      kab: get(cells, "kab"),
+      kec: get(cells, "kec"),
+      desa: get(cells, "desa"),
+      sls: get(cells, "sls"),
+      subsls: get(cells, "subsls"),
+      namaKab: get(cells, "nama_kab"),
+      namaKecamatan: get(cells, "nama_kecamatan"),
+      namaDesa: get(cells, "nama_desa"),
+      namaSls: get(cells, "nama_sls"),
+      subSls: get(cells, "sub_sls"),
+      pencacah: get(cells, "pencacah"),
+      nama: namaColumn ? get(cells, namaColumn) : "",
+      extras,
+      catatan,
     })
   }
-  csvRowsCache = out
+
+  return { meta, rows }
+}
+
+function deriveId(filename: string): string {
+  const base = filename.replace(/\.csv$/i, "")
+  const m = base.match(/^(anomali\d+)/i)
+  return m ? m[1].toLowerCase() : base.toLowerCase()
+}
+
+function deriveTabLabel(filename: string): string {
+  const base = filename.replace(/\.csv$/i, "")
+  const m = base.match(/^(anomali)(\d+)/i)
+  if (!m) return base
+  return `Anomali ${m[2]}`
+}
+
+function deriveFullTitle(filename: string): string {
+  const base = filename.replace(/\.csv$/i, "")
+  const m = base.match(/^anomali\d+_(.+)$/i)
+  return m ? m[1] : base
+}
+
+function prettyLabel(column: string): string {
+  return column
+    .split("_")
+    .map((w) =>
+      w.length > 0 ? w[0].toUpperCase() + w.slice(1) : w
+    )
+    .join(" ")
+}
+
+/* --------------------------- Vite glob loading ------------------------- */
+
+const csvFiles = import.meta.glob<string>(
+  "../data/csv_kab07/*.csv",
+  { eager: true, query: "?raw", import: "default" }
+)
+
+let parsedTypesCache: ParsedCsv[] | null = null
+
+function getParsedTypes(): ParsedCsv[] {
+  if (parsedTypesCache) return parsedTypesCache
+  const entries = Object.entries(csvFiles)
+  entries.sort(([a], [b]) => a.localeCompare(b))
+  const out: ParsedCsv[] = []
+  for (const [path, text] of entries) {
+    const filename = path.split("/").pop() ?? path
+    out.push(parseCsv(filename, text))
+  }
+  parsedTypesCache = out
   return out
 }
+
+/* --------------------------- API helpers ------------------------------- */
 
 function apiBase(): string {
   const base = import.meta.env.VITE_API_BASE_URL ?? ""
@@ -157,7 +324,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
     try {
       const body = (await res.json()) as { error?: unknown }
       if (typeof body?.error === "string") message = body.error
-      else if (body?.error && typeof body.error === "object") {
+      else if (body?.error && typeof body?.error === "object") {
         message = JSON.stringify(body.error)
       }
     } catch {
@@ -220,22 +387,30 @@ export async function clearAnomaliProvinsiTindakLanjut(
   )
 }
 
-export type AnomaliProvinsiBundle = {
-  rows: AnomaliProvinsiEntry[]
-  summary: AnomaliProvinsiSummary
-}
+/* ----------------------------- Public API ------------------------------ */
 
-export async function loadAnomaliProvinsiBundle(): Promise<AnomaliProvinsiBundle> {
-  const baseRows = parseCsvRows()
+/**
+ * Parses every CSV in `src/data/csv_kab07/` and merges it with the
+ * perbaiki flags from the API. The returned list is ordered by
+ * filename, so the tabs are rendered in a stable order.
+ */
+export async function loadAllAnomaliProvinsi(): Promise<AnomaliType[]> {
+  const parsed = getParsedTypes()
   const statusMap = await fetchAnomaliProvinsiTindakLanjut()
-  const rows: AnomaliProvinsiEntry[] = baseRows.map((r) => ({
-    ...r,
-    tindakLanjut: statusMap.get(r.assignmentId) ?? null,
+  return parsed.map((p) => ({
+    ...p.meta,
+    rows: p.rows.map((r) => ({
+      ...r,
+      status: statusMap.get(r.assignmentId) ?? null,
+    })),
+    summary: computeSummary(p.rows, statusMap),
   }))
-  return { rows, summary: computeSummary(rows) }
 }
 
-function computeSummary(rows: AnomaliProvinsiEntry[]): AnomaliProvinsiSummary {
+function computeSummary(
+  rows: Omit<AnomaliRow, "status">[],
+  statusMap: Map<string, TindakLanjutProvinsi>
+): AnomaliProvinsiSummary {
   const kabSet = new Set<string>()
   const kecSet = new Set<string>()
   const desaSet = new Set<string>()
@@ -246,20 +421,26 @@ function computeSummary(rows: AnomaliProvinsiEntry[]): AnomaliProvinsiSummary {
   const katCounts = new Map<string, number>()
   let totalPerbaiki = 0
   for (const r of rows) {
-    if (r.kab) kabSet.add(r.kab)
-    if (r.kec) kecSet.add(r.kec)
-    if (r.desa) desaSet.add(r.desa)
+    if (r.namaKab) kabSet.add(r.namaKab)
+    if (r.namaKecamatan) kecSet.add(r.namaKecamatan)
+    if (r.namaDesa) desaSet.add(r.namaDesa)
     if (r.pencacah) pencacahSet.add(r.pencacah)
-    if (r.kategori) katSet.add(r.kategori)
-    if (r.kec) kecCounts.set(r.kec, (kecCounts.get(r.kec) ?? 0) + 1)
+    // "kategori" is a possible extra column (only anomali37 has it).
+    const kategori = r.extras["kategori"]
+    if (kategori) katSet.add(kategori)
+    if (r.namaKecamatan)
+      kecCounts.set(
+        r.namaKecamatan,
+        (kecCounts.get(r.namaKecamatan) ?? 0) + 1
+      )
     if (r.pencacah)
       pencacahCounts.set(
         r.pencacah,
         (pencacahCounts.get(r.pencacah) ?? 0) + 1
       )
-    if (r.kategori)
-      katCounts.set(r.kategori, (katCounts.get(r.kategori) ?? 0) + 1)
-    if (r.tindakLanjut === "PERBAIKI") totalPerbaiki += 1
+    if (kategori)
+      katCounts.set(kategori, (katCounts.get(kategori) ?? 0) + 1)
+    if (statusMap.get(r.assignmentId) === "PERBAIKI") totalPerbaiki += 1
   }
   return {
     total: rows.length,
@@ -293,4 +474,15 @@ export function uniqueSorted(values: Iterable<string>): string[] {
     if (s) set.add(s)
   }
   return Array.from(set).sort((a, b) => a.localeCompare(b, "id-ID"))
+}
+
+/**
+ * The FASIH detail page URL for a given assignment. We always go
+ * through this so the path stays in one place — the CSV's own
+ * `Link Assignment` column is ignored.
+ */
+export function buildFasihAssignmentUrl(assignmentId: string): string {
+  return `https://fasih-sm.bps.go.id/app/assignment-detail/${encodeURIComponent(
+    assignmentId
+  )}`
 }

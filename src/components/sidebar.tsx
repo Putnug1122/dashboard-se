@@ -91,7 +91,7 @@ export function Sidebar({ current, onNavigate, variant = "desktop" }: Props) {
           onClick={() => onNavigate("anomali-provinsi")}
           icon={<Globe2 className="size-4" />}
           label="Anomali Provinsi"
-          sub="Sampel anomali37.csv"
+          sub="Folder csv_kab07/"
         />
         <NavItem
           active={current === "anomali-pertanian"}
