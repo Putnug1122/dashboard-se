@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import type { DailyLog } from "@/types"
+import { useStore } from "@/lib/store"
+import { cn } from "@/lib/utils"
 import {
   Card,
   CardContent,
@@ -90,9 +93,8 @@ type PmlRow = {
 }
 
 const PAGE_SIZE = 15
-const PAYMENT_THRESHOLD = 0.4
+const DAILY_TARGET = 9
 
-type LayakKey = "all" | "yes" | "no"
 type ProgressSortKey = "default" | "progress-desc" | "progress-asc"
 
 function secondaryRatio(
@@ -333,6 +335,243 @@ function dayKeyOffset(offsetDays: number): string {
   return todayKey(d)
 }
 
+type DailyLogStats = {
+  today: number
+  yesterday: number
+  recent: number[]
+  effectiveTargets: number[]
+  average: number
+  best: number
+  trend: number
+  hasData: boolean
+  totalAssignments: number
+  target: number
+  effectiveTarget: number
+  deficit: number
+  yesterdayDeficit: number
+}
+
+const SPARK_DAYS = 10
+
+function computeDailyStats(
+  logs: DailyLog[],
+  target: number,
+  fallbackTotal: number
+): DailyLogStats {
+  const today = todayKey()
+  const yesterday = dayKeyOffset(-1)
+  const recentDates: string[] = []
+  for (let i = SPARK_DAYS - 1; i >= 0; i--) {
+    recentDates.push(dayKeyOffset(-i))
+  }
+  const recent: number[] = recentDates.map(() => 0)
+  let today_ = 0
+  let yesterday_ = 0
+  let hasData = false
+  let best = 0
+  for (const l of logs) {
+    if (!hasData) hasData = true
+    const idx = recentDates.indexOf(l.date)
+    if (idx >= 0) recent[idx] += l.amount
+    if (l.date === today) today_ += l.amount
+    else if (l.date === yesterday) yesterday_ += l.amount
+  }
+  for (const v of recent) if (v > best) best = v
+  const totalAssignments =
+    recent.reduce((s, v) => s + v, 0) || fallbackTotal || target * SPARK_DAYS
+  const average = totalAssignments / SPARK_DAYS
+
+  // Yesterday's residual: today's target = base + max(0, base - yesterday_actual).
+  // The residual is always measured against the base 9 (not the previous target),
+  // so the daily target is capped at 2 * base (18 if they did 0 yesterday).
+  // Each day in the window uses the *previous* day's actual to compute its target.
+  const effectiveTargets: number[] = []
+  for (let i = 0; i < recent.length; i++) {
+    if (i === 0) {
+      // No carry-in for the oldest day in the window.
+      effectiveTargets.push(target)
+    } else {
+      const prevActual = recent[i - 1]
+      const residual = Math.max(0, target - prevActual)
+      effectiveTargets.push(target + residual)
+    }
+  }
+  const yesterdayIndex = recent.length - 2
+  const yesterdayDeficit =
+    yesterdayIndex >= 0 ? Math.max(0, target - recent[yesterdayIndex]) : 0
+  const effectiveTarget = effectiveTargets[effectiveTargets.length - 1]
+  const deficit = Math.max(0, target - yesterday_)
+  if (effectiveTarget > best) best = effectiveTarget
+
+  return {
+    today: today_,
+    yesterday: yesterday_,
+    recent,
+    effectiveTargets,
+    average,
+    best,
+    trend: today_ - yesterday_,
+    hasData,
+    totalAssignments,
+    target,
+    effectiveTarget,
+    deficit,
+    yesterdayDeficit,
+  }
+}
+
+function dailyStatus(
+  today: number,
+  target: number,
+  hasData: boolean
+): "met" | "on-track" | "behind" | "none" | "no-data" {
+  if (!hasData) return "no-data"
+  if (today >= target) return "met"
+  if (today >= Math.max(1, Math.ceil(target * 0.5))) return "on-track"
+  if (today > 0) return "behind"
+  return "none"
+}
+
+function DailyTargetCell({
+  stats,
+  compact = false,
+}: {
+  stats: DailyLogStats
+  compact?: boolean
+}) {
+  const target = stats.effectiveTarget
+  const baseTarget = stats.target
+  const status = dailyStatus(stats.today, target, stats.hasData)
+  const tone =
+    status === "met"
+      ? "bg-emerald-100 text-emerald-700 ring-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800"
+      : status === "on-track"
+        ? "bg-amber-100 text-amber-700 ring-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-800"
+        : status === "behind"
+          ? "bg-orange-100 text-orange-700 ring-orange-300 dark:bg-orange-950/50 dark:text-orange-300 dark:ring-orange-800"
+          : status === "none"
+            ? "bg-rose-100 text-rose-700 ring-rose-300 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800"
+            : "bg-zinc-100 text-zinc-600 ring-zinc-300 dark:bg-zinc-900/50 dark:text-zinc-300 dark:ring-zinc-700"
+
+  const TrendIcon =
+    stats.trend > 0
+      ? ArrowUp
+      : stats.trend < 0
+        ? ArrowDown
+        : Minus
+  const trendTone =
+    stats.trend > 0
+      ? "text-emerald-600 dark:text-emerald-400"
+      : stats.trend < 0
+        ? "text-rose-600 dark:text-rose-400"
+        : "text-muted-foreground"
+
+  const max = Math.max(stats.best, 1)
+  const fmtIdDate = (iso: string) => {
+    const d = new Date(iso + "T00:00:00")
+    if (Number.isNaN(d.getTime())) return iso
+    return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short" })
+  }
+  const trendText = (() => {
+    if (!stats.hasData) return "Belum ada data"
+    if (stats.trend > 0) return `+${stats.trend} vs kemarin`
+    if (stats.trend < 0) return `${stats.trend} vs kemarin`
+    return "Sama dengan kemarin"
+  })()
+  const targetTitle = (() => {
+    if (!stats.hasData) return "Belum ada data harian"
+    if (stats.deficit > 0) {
+      return `Target hari ini ${target} = ${baseTarget} dasar + ${stats.deficit} sisa defisit kemarin`
+    }
+    return `Target hari ini ${target}`
+  })()
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center gap-1.5">
+        <span
+          className={cn(
+            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ring-1",
+            tone
+          )}
+          title={targetTitle}
+        >
+          {stats.hasData ? (
+            <>
+              <span className="tabular-nums">{stats.today}</span>
+              <span className="opacity-70">/ {target}</span>
+              {status === "met" ? (
+                <CheckCircle2 className="size-3" />
+              ) : null}
+            </>
+          ) : (
+            <span>— / {baseTarget}</span>
+          )}
+        </span>
+        {stats.hasData && stats.deficit > 0 ? (
+          <span
+            className="inline-flex items-center gap-0.5 rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-medium text-orange-700 tabular-nums ring-1 ring-orange-300 dark:bg-orange-950/50 dark:text-orange-300 dark:ring-orange-800"
+            title={`Sisa defisit yang harus dikejar hari ini (9 + defisit kemarin ${stats.yesterdayDeficit})`}
+          >
+            <TrendingUp className="size-2.5 rotate-180" />
+            +{stats.deficit}
+          </span>
+        ) : null}
+        {stats.hasData ? (
+          <span
+            className={cn(
+              "inline-flex items-center gap-0.5 text-[10px] tabular-nums",
+              trendTone
+            )}
+            title={`Kemarin: ${stats.yesterday}`}
+          >
+            <TrendIcon className="size-3" />
+            {stats.trend === 0 ? "0" : Math.abs(stats.trend)}
+          </span>
+        ) : null}
+        {!compact ? (
+          <span className="text-muted-foreground text-[10px]">
+            {trendText}
+          </span>
+        ) : null}
+      </div>
+      <div
+        className="flex items-end gap-0.5"
+        title={stats.recent
+          .map(
+            (v, i) =>
+              `${fmtIdDate(dayKeyOffset(-(SPARK_DAYS - 1 - i)))}: ${v} / ${stats.effectiveTargets[i] ?? baseTarget}`
+          )
+          .join("\n")}
+      >
+        {stats.recent.map((v, i) => {
+          const dayTarget = stats.effectiveTargets[i] ?? baseTarget
+          const h = Math.max(2, Math.round((v / max) * 22))
+          const isToday = i === stats.recent.length - 1
+          const hitTarget = v >= dayTarget
+          return (
+            <span
+              key={i}
+              className={cn(
+                "block w-1.5 rounded-sm",
+                isToday
+                  ? hitTarget
+                    ? "bg-emerald-500"
+                    : "bg-amber-500"
+                  : hitTarget
+                    ? "bg-emerald-300 dark:bg-emerald-700"
+                    : "bg-zinc-300 dark:bg-zinc-700"
+              )}
+              style={{ height: `${h}px` }}
+              title={`${fmtIdDate(dayKeyOffset(-(SPARK_DAYS - 1 - i)))}: ${v} / ${dayTarget}`}
+            />
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 function DailyProgressStrip({
   today,
   yesterday,
@@ -431,7 +670,7 @@ function DailyProgressStrip({
           ) : (
             <TrendingDown className="size-3" />
           )}
-          Layak dibayar {fmtSigned(secondaryDelta)}
+          Submitted+Approved {fmtSigned(secondaryDelta)}
         </div>
       ) : null}
       <div className="text-muted-foreground ml-auto flex items-center gap-2 text-[11px]">
@@ -504,7 +743,6 @@ export function ProgresFasihPage() {
   const [status, setStatus] = useState<StatusKey | "all">("all")
   const [kec, setKec] = useState<string>("all")
   const [pml, setPml] = useState<string>("all")
-  const [layak, setLayak] = useState<LayakKey>("all")
   const [sort, setSort] = useState<ProgressSortKey>("default")
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
@@ -512,6 +750,52 @@ export function ProgresFasihPage() {
   const [downloadToast, setDownloadToast] = useState<string | null>(null)
 
   const { history: dailyHistory, record: recordDailyProgress } = useDailyProgress()
+
+  // Daily logs come from the local store (independent of the GitHub bundle).
+  const dailyLogs = useStore((s) => s.logs)
+
+  // Pre-compute per-officer daily stats so the tables can render them.
+  const pplDailyStats = useMemo(() => {
+    const map = new Map<string, DailyLogStats>()
+    if (pplGroups.length === 0) return map
+    const logByName = new Map<string, DailyLog[]>()
+    for (const l of dailyLogs) {
+      const key = l.pplName
+      const arr = logByName.get(key) ?? []
+      arr.push(l)
+      logByName.set(key, arr)
+    }
+    for (const g of pplGroups) {
+      const logs = logByName.get(g.name) ?? []
+      const stats = computeDailyStats(logs, DAILY_TARGET, g.total * 0.015)
+      map.set(g.name, stats)
+    }
+    return map
+  }, [dailyLogs, pplGroups])
+
+  const pmlDailyStats = useMemo(() => {
+    const map = new Map<string, DailyLogStats>()
+    if (pmlGroups.length === 0) return map
+    // Map PPL name -> PML name to aggregate logs by PML.
+    const pplToPml = new Map<string, string>()
+    for (const g of pplGroups) pplToPml.set(g.name, g.pmlName)
+    const logByPml = new Map<string, DailyLog[]>()
+    for (const l of dailyLogs) {
+      const pmlName = l.pml || pplToPml.get(l.pplName) || ""
+      if (!pmlName) continue
+      const arr = logByPml.get(pmlName) ?? []
+      arr.push(l)
+      logByPml.set(pmlName, arr)
+    }
+    for (const g of pmlGroups) {
+      const logs = logByPml.get(g.name) ?? []
+      const pplCount = pplGroups.filter((p) => p.pmlName === g.name).length
+      const target = Math.max(DAILY_TARGET, DAILY_TARGET * pplCount)
+      const stats = computeDailyStats(logs, target, g.total * 0.015)
+      map.set(g.name, stats)
+    }
+    return map
+  }, [dailyLogs, pmlGroups, pplGroups])
 
   // Record today's progress snapshot whenever the data is ready.
   useEffect(() => {
@@ -647,6 +931,7 @@ export function ProgresFasihPage() {
           <PplTab
             groups={pplGroups}
             pmlOptions={pmlGroups.map((g) => g.name).sort()}
+            dailyStats={pplDailyStats}
             status={status}
             onStatusChange={(v) => {
               setStatus(v)
@@ -660,11 +945,6 @@ export function ProgresFasihPage() {
             pml={pml}
             onPmlChange={(v) => {
               setPml(v)
-              setPage(1)
-            }}
-            layak={layak}
-            onLayakChange={(v) => {
-              setLayak(v)
               setPage(1)
             }}
             sort={sort}
@@ -686,6 +966,7 @@ export function ProgresFasihPage() {
         <TabsContent value="pml" className="space-y-4">
           <PmlTab
             groups={pmlGroups}
+            dailyStats={pmlDailyStats}
             status={status}
             onStatusChange={(v) => {
               setStatus(v)
@@ -694,11 +975,6 @@ export function ProgresFasihPage() {
             kec={kec}
             onKecChange={(v) => {
               setKec(v)
-              setPage(1)
-            }}
-            layak={layak}
-            onLayakChange={(v) => {
-              setLayak(v)
               setPage(1)
             }}
             sort={sort}
@@ -729,8 +1005,6 @@ type FilterProps = {
   onKecChange: (v: string) => void
   pml?: string
   onPmlChange?: (v: string) => void
-  layak: LayakKey
-  onLayakChange: (v: LayakKey) => void
   sort: ProgressSortKey
   onSortChange: (v: ProgressSortKey) => void
   query: string
@@ -744,12 +1018,14 @@ type FilterProps = {
 function PplTab({
   groups,
   pmlOptions,
+  dailyStats,
   pml,
   onPmlChange,
   ...fp
 }: Omit<FilterProps, "pml" | "onPmlChange"> & {
   groups: PplRow[]
   pmlOptions: string[]
+  dailyStats: Map<string, DailyLogStats>
   pml: string
   onPmlChange: (v: string) => void
 }) {
@@ -760,7 +1036,7 @@ function PplTab({
 
   const filtered = useMemo(
     () => filterPpl(groups, { ...fp, pml, query: fp.query }),
-    [groups, fp.status, fp.kec, pml, fp.layak, fp.sort, fp.query]
+    [groups, fp.status, fp.kec, pml, fp.sort, fp.query]
   )
 
   const paged = useMemo(() => paginate(filtered, fp.page), [filtered, fp.page])
@@ -774,6 +1050,7 @@ function PplTab({
       renderTable={(rows) => (
         <PplTable
           rows={rows as PplRow[]}
+          dailyStats={dailyStats}
           query={fp.query.trim().toLowerCase()}
           expanded={fp.expanded}
           onToggle={fp.onToggle}
@@ -792,7 +1069,14 @@ function PplTab({
   )
 }
 
-function PmlTab({ groups, ...fp }: FilterProps & { groups: PmlRow[] }) {
+function PmlTab({
+  groups,
+  dailyStats,
+  ...fp
+}: FilterProps & {
+  groups: PmlRow[]
+  dailyStats: Map<string, DailyLogStats>
+}) {
   const kecOptions = useMemo(
     () => Array.from(new Set(groups.flatMap((g) => g.kecamatanSet))).sort(),
     [groups]
@@ -801,7 +1085,7 @@ function PmlTab({ groups, ...fp }: FilterProps & { groups: PmlRow[] }) {
   const filtered = useMemo(
     () => filterPml(groups, fp),
     // fp is captured as the source of truth; we list the leaves we read
-    [groups, fp.status, fp.kec, fp.layak, fp.sort, fp.query]
+    [groups, fp.status, fp.kec, fp.sort, fp.query]
   )
 
   const paged = useMemo(() => paginate(filtered, fp.page), [filtered, fp.page])
@@ -815,6 +1099,7 @@ function PmlTab({ groups, ...fp }: FilterProps & { groups: PmlRow[] }) {
       renderTable={(rows) => (
         <PmlTable
           rows={rows as PmlRow[]}
+          dailyStats={dailyStats}
           query={fp.query.trim().toLowerCase()}
           expanded={fp.expanded}
           onToggle={fp.onToggle}
@@ -911,10 +1196,6 @@ function TabShell<
               </div>
               <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="inline-block size-3 rounded-sm border-l-4 border-l-emerald-500 border bg-emerald-100/80 dark:bg-emerald-900/50" />
-                  Layak dibayar (≥ 40%)
-                </span>
-                <span className="inline-flex items-center gap-1.5">
                   <span className="inline-block size-3 rounded-sm border bg-amber-100/80 dark:bg-amber-900/50" />
                   Hasil pencarian
                 </span>
@@ -996,7 +1277,6 @@ function filterPpl(
     status: StatusKey | "all"
     kec: string
     pml: string
-    layak: LayakKey
     sort: ProgressSortKey
     query: string
   }
@@ -1006,11 +1286,6 @@ function filterPpl(
     if (fp.kec !== "all" && !g.kecamatanSet.includes(fp.kec)) return false
     if (fp.pml !== "all" && g.pmlName !== fp.pml) return false
     if (fp.status !== "all" && !g.byStatus[fp.status]) return false
-    if (fp.layak !== "all") {
-      const worth = secondaryRatio(g.total, g.byStatus, false) >= PAYMENT_THRESHOLD
-      if (fp.layak === "yes" && !worth) return false
-      if (fp.layak === "no" && worth) return false
-    }
     if (q) {
       const hay = [
         g.name,
@@ -1034,7 +1309,6 @@ function filterPml(
   fp: {
     status: StatusKey | "all"
     kec: string
-    layak: LayakKey
     sort: ProgressSortKey
     query: string
   }
@@ -1043,11 +1317,6 @@ function filterPml(
   const rows = groups.filter((g) => {
     if (fp.kec !== "all" && !g.kecamatanSet.includes(fp.kec)) return false
     if (fp.status !== "all" && !g.byStatus[fp.status]) return false
-    if (fp.layak !== "all") {
-      const worth = secondaryRatio(g.total, g.byStatus, true) >= PAYMENT_THRESHOLD
-      if (fp.layak === "yes" && !worth) return false
-      if (fp.layak === "no" && worth) return false
-    }
     if (q) {
       const hay = [
         g.name,
@@ -1086,8 +1355,6 @@ function PplFilterBar({
   onKecChange,
   pml,
   onPmlChange,
-  layak,
-  onLayakChange,
   sort,
   onSortChange,
   query,
@@ -1101,8 +1368,6 @@ function PplFilterBar({
   onKecChange: (v: string) => void
   pml: string
   onPmlChange: (v: string) => void
-  layak: LayakKey
-  onLayakChange: (v: LayakKey) => void
   sort: ProgressSortKey
   onSortChange: (v: ProgressSortKey) => void
   query: string
@@ -1156,18 +1421,6 @@ function PplFilterBar({
           ]}
         />
       </div>
-      <div className="min-w-[150px] flex-1">
-        <FilterSelect
-          label="Layak dibayar"
-          value={layak}
-          onChange={(v) => onLayakChange(v as LayakKey)}
-          options={[
-            { value: "all", label: "Semua" },
-            { value: "yes", label: "Layak dibayar (≥ 40%)" },
-            { value: "no", label: "Tidak layak" },
-          ]}
-        />
-      </div>
       <div className="min-w-[160px] flex-1">
         <FilterSelect
           label="Urutkan progress"
@@ -1189,8 +1442,6 @@ function PmlFilterBar({
   onStatusChange,
   kec,
   onKecChange,
-  layak,
-  onLayakChange,
   sort,
   onSortChange,
   query,
@@ -1201,8 +1452,6 @@ function PmlFilterBar({
   onStatusChange: (v: StatusKey | "all") => void
   kec: string
   onKecChange: (v: string) => void
-  layak: LayakKey
-  onLayakChange: (v: LayakKey) => void
   sort: ProgressSortKey
   onSortChange: (v: ProgressSortKey) => void
   query: string
@@ -1241,18 +1490,6 @@ function PmlFilterBar({
           options={[
             { value: "all", label: "Semua kecamatan" },
             ...kecOptions.map((k) => ({ value: k, label: k })),
-          ]}
-        />
-      </div>
-      <div className="min-w-[150px] flex-1">
-        <FilterSelect
-          label="Layak dibayar"
-          value={layak}
-          onChange={(v) => onLayakChange(v as LayakKey)}
-          options={[
-            { value: "all", label: "Semua" },
-            { value: "yes", label: "Layak dibayar (≥ 40%)" },
-            { value: "no", label: "Tidak layak" },
           ]}
         />
       </div>
@@ -1329,11 +1566,13 @@ function FilterSelect({
 
 function PplTable({
   rows,
+  dailyStats,
   query,
   expanded,
   onToggle,
 }: {
   rows: PplRow[]
+  dailyStats: Map<string, DailyLogStats>
   query: string
   expanded: Set<string>
   onToggle: (id: string) => void
@@ -1365,6 +1604,7 @@ function PplTable({
             expanded={expanded.has(g.id)}
             onToggle={() => onToggle(g.id)}
             isPml={false}
+            dailyStats={dailyStats.get(g.name) ?? null}
             matchCheck={(row, q) =>
               row.name.toLowerCase().includes(q) ||
               (row.metaName ?? "").toLowerCase().includes(q) ||
@@ -1376,7 +1616,7 @@ function PplTable({
 
       {/* Desktop/tablet: scrollable table */}
       <div className="hidden overflow-x-auto rounded-md border sm:block">
-        <table className="w-full min-w-[920px] text-sm">
+        <table className="w-full min-w-[1080px] text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
             <tr>
               <th className="w-8" />
@@ -1390,6 +1630,12 @@ function PplTable({
               <th className="px-3 py-2 text-right font-medium">APR</th>
               <th className="px-3 py-2 text-right font-medium">DRF</th>
               <th className="px-3 py-2 text-left font-medium">Progress</th>
+              <th className="px-3 py-2 text-left font-medium">
+                Harian
+                <span className="text-muted-foreground/70 ml-1 normal-case">
+                  {DAILY_TARGET}/hari + defisit
+                </span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -1408,6 +1654,7 @@ function PplTable({
                 expanded={expanded.has(g.id)}
                 onToggle={() => onToggle(g.id)}
                 isPml={false}
+                dailyStats={dailyStats.get(g.name) ?? null}
                 matchCheck={(g, q) =>
                   g.name.toLowerCase().includes(q) ||
                   (g.pmlName ?? "").toLowerCase().includes(q) ||
@@ -1424,11 +1671,13 @@ function PplTable({
 
 function PmlTable({
   rows,
+  dailyStats,
   query,
   expanded,
   onToggle,
 }: {
   rows: PmlRow[]
+  dailyStats: Map<string, DailyLogStats>
   query: string
   expanded: Set<string>
   onToggle: (id: string) => void
@@ -1460,6 +1709,7 @@ function PmlTable({
             expanded={expanded.has(g.id)}
             onToggle={() => onToggle(g.id)}
             isPml
+            dailyStats={dailyStats.get(g.name) ?? null}
             matchCheck={(row, q) => row.name.toLowerCase().includes(q)}
           />
         ))}
@@ -1467,7 +1717,7 @@ function PmlTable({
 
       {/* Desktop/tablet: scrollable table */}
       <div className="hidden overflow-x-auto rounded-md border sm:block">
-        <table className="w-full min-w-[820px] text-sm">
+        <table className="w-full min-w-[960px] text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground uppercase">
             <tr>
               <th className="w-8" />
@@ -1480,6 +1730,7 @@ function PmlTable({
               <th className="px-3 py-2 text-right font-medium">APR</th>
               <th className="px-3 py-2 text-right font-medium">DRF</th>
               <th className="px-3 py-2 text-left font-medium">Progress</th>
+              <th className="px-3 py-2 text-left font-medium">Harian</th>
             </tr>
           </thead>
           <tbody>
@@ -1498,6 +1749,7 @@ function PmlTable({
                 expanded={expanded.has(g.id)}
                 onToggle={() => onToggle(g.id)}
                 isPml
+                dailyStats={dailyStats.get(g.name) ?? null}
                 matchCheck={(g, q) => g.name.toLowerCase().includes(q)}
                 hideMetaCol
               />
@@ -1524,6 +1776,7 @@ function RoleTableRows({
   matchCheck,
   hideMetaCol,
   isPml,
+  dailyStats,
 }: {
   name: string
   email: string
@@ -1542,12 +1795,12 @@ function RoleTableRows({
   ) => boolean
   hideMetaCol?: boolean
   isPml?: boolean
+  dailyStats: DailyLogStats | null
 }) {
   const approvedRatio = total > 0 ? byStatus.approved / total : 0
   const submittedApprovedRatio =
     total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
   const secondaryRatio = isPml ? approvedRatio : submittedApprovedRatio
-  const worthToPay = secondaryRatio >= PAYMENT_THRESHOLD
   const matched =
     !!query && matchCheck({ name, pmlName: metaName, kecamatanSet }, query)
   return (
@@ -1556,9 +1809,7 @@ function RoleTableRows({
         className={
           matched
             ? "border-t bg-amber-100/70 hover:bg-amber-100 dark:bg-amber-900/40 dark:hover:bg-amber-900/60"
-            : worthToPay
-              ? "border-t border-l-4 border-l-emerald-500 bg-emerald-100/80 hover:bg-emerald-100 dark:border-l-emerald-400 dark:bg-emerald-900/50 dark:hover:bg-emerald-900/70"
-              : "border-t hover:bg-muted/30"
+            : "border-t hover:bg-muted/30"
         }
       >
         <td className="px-2 py-2 align-middle">
@@ -1647,10 +1898,17 @@ function RoleTableRows({
             </div>
           </div>
         </td>
+        <td className="px-3 py-2 align-top">
+          {dailyStats ? (
+            <DailyTargetCell stats={dailyStats} />
+          ) : (
+            <span className="text-muted-foreground text-[11px]">—</span>
+          )}
+        </td>
       </tr>
       {expanded ? (
         <tr className="border-t bg-muted/30">
-          <td colSpan={hideMetaCol ? 10 : 11} className="px-3 py-3">
+          <td colSpan={hideMetaCol ? 11 : 12} className="px-3 py-3">
             <RegionTable regions={regions} />
           </td>
         </tr>
@@ -1673,6 +1931,7 @@ function RoleCard({
   onToggle,
   matchCheck,
   isPml,
+  dailyStats,
 }: {
   id: string
   name: string
@@ -1691,21 +1950,19 @@ function RoleCard({
     q: string
   ) => boolean
   isPml?: boolean
+  dailyStats: DailyLogStats | null
 }) {
   const matched = !!query && matchCheck({ name, metaName, kecamatanSet }, query)
   const approvedRatio = total > 0 ? byStatus.approved / total : 0
   const submittedApprovedRatio =
     total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
   const secondaryRatio = isPml ? approvedRatio : submittedApprovedRatio
-  const worthToPay = secondaryRatio >= PAYMENT_THRESHOLD
   return (
     <div
       className={
         matched
           ? "rounded-md border border-amber-300 bg-amber-100/70 dark:border-amber-700 dark:bg-amber-900/40"
-          : worthToPay
-            ? "rounded-md border-l-4 border-l-emerald-500 border-emerald-300 bg-emerald-100/80 dark:border-l-emerald-400 dark:border-emerald-800 dark:bg-emerald-900/50"
-            : "rounded-md border"
+          : "rounded-md border"
       }
     >
       <button
@@ -1790,6 +2047,20 @@ function RoleCard({
             </span>
           </div>
         </div>
+        {dailyStats ? (
+          <div className="mt-1 flex flex-col gap-1 rounded-md border bg-background/40 p-2">
+            <div className="text-muted-foreground flex items-center justify-between text-[10px] font-medium tracking-wide uppercase">
+              <span>Harian</span>
+              <span className="tabular-nums">
+                target {dailyStats.effectiveTarget}/hari
+                {dailyStats.deficit > 0
+                  ? ` (${dailyStats.target} + ${dailyStats.deficit} defisit)`
+                  : ""}
+              </span>
+            </div>
+            <DailyTargetCell stats={dailyStats} />
+          </div>
+        ) : null}
       </button>
       {expanded ? (
         <div className="border-t p-2">
