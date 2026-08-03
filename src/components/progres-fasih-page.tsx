@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   Card,
   CardContent,
@@ -39,6 +39,8 @@ import { Cell, Legend, Pie, PieChart, ResponsiveContainer } from "recharts"
 import {
   Activity,
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -46,9 +48,13 @@ import {
   ChevronUp,
   ClipboardList,
   CloudOff,
+  Download,
   Loader2,
+  Minus,
   RefreshCw,
   Search,
+  TrendingDown,
+  TrendingUp,
   Users,
 } from "lucide-react"
 
@@ -131,6 +137,332 @@ function formatAbsolute(d: Date | null): string {
 
 type Tab = "ppl" | "pml"
 
+type DailyProgressSnapshot = {
+  date: string
+  total: number
+  approved: number
+  submitted: number
+  rejected: number
+  draft: number
+  open: number
+  overallProgress: number
+  secondaryProgress: number
+  dataDate: string | null
+}
+
+const DAILY_PROGRESS_KEY = "fasih.progress.history.v1"
+const DAILY_PROGRESS_MAX_DAYS = 30
+
+function todayKey(d: Date = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
+
+function readDailyProgress(): DailyProgressSnapshot[] {
+  if (typeof window === "undefined") return []
+  try {
+    const raw = window.localStorage.getItem(DAILY_PROGRESS_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .filter(
+        (p): p is DailyProgressSnapshot =>
+          !!p &&
+          typeof p === "object" &&
+          typeof (p as DailyProgressSnapshot).date === "string"
+      )
+      .slice(-DAILY_PROGRESS_MAX_DAYS)
+  } catch {
+    return []
+  }
+}
+
+function writeDailyProgress(items: DailyProgressSnapshot[]) {
+  if (typeof window === "undefined") return
+  try {
+    window.localStorage.setItem(
+      DAILY_PROGRESS_KEY,
+      JSON.stringify(items.slice(-DAILY_PROGRESS_MAX_DAYS))
+    )
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
+function useDailyProgress() {
+  const [history, setHistory] = useState<DailyProgressSnapshot[]>(() =>
+    readDailyProgress()
+  )
+
+  const record = useCallback(
+    (snapshot: Omit<DailyProgressSnapshot, "date">) => {
+      const date = todayKey()
+      setHistory((prev) => {
+        const next = prev.slice()
+        const idx = next.findIndex((p) => p.date === date)
+        const entry: DailyProgressSnapshot = { date, ...snapshot }
+        if (idx >= 0) next[idx] = entry
+        else next.push(entry)
+        const trimmed = next.slice(-DAILY_PROGRESS_MAX_DAYS)
+        writeDailyProgress(trimmed)
+        return trimmed
+      })
+    },
+    []
+  )
+
+  return { history, record }
+}
+
+function aggregateGroups<
+  T extends { total: number; byStatus: Record<StatusKey, number> },
+>(groups: T[]): {
+  total: number
+  approved: number
+  submitted: number
+  rejected: number
+  draft: number
+  open: number
+  revoked: number
+} {
+  const acc = {
+    total: 0,
+    approved: 0,
+    submitted: 0,
+    rejected: 0,
+    draft: 0,
+    open: 0,
+    revoked: 0,
+  }
+  for (const g of groups) {
+    acc.total += g.total
+    acc.approved += g.byStatus.approved
+    acc.submitted += g.byStatus.submitted
+    acc.rejected += g.byStatus.rejected
+    acc.draft += g.byStatus.draft
+    acc.open += g.byStatus.open
+    acc.revoked += g.byStatus.revoked
+  }
+  return acc
+}
+
+function csvEscape(value: string): string {
+  if (/[",\n\r]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`
+  }
+  return value
+}
+
+function buildProgressCsv(
+  pplGroups: PplRow[],
+  pmlGroups: PmlRow[]
+): string {
+  const lines: string[] = []
+  lines.push(
+    [
+      "Role",
+      "Name",
+      "Email",
+      "PML",
+      "Kecamatan",
+      "Total",
+      "Progress_Pct",
+    ].join(",")
+  )
+
+  const writeRows = (
+    role: "PPL" | "PML",
+    rows: Array<{
+      name: string
+      email: string
+      pmlName?: string
+      kecamatanSet: string[]
+      total: number
+      byStatus: Record<StatusKey, number>
+    }>,
+    isPml: boolean
+  ) => {
+    for (const g of rows) {
+      const ratio = secondaryRatio(g.total, g.byStatus, isPml)
+      const pct = (ratio * 100).toFixed(2)
+      lines.push(
+        [
+          role,
+          csvEscape(g.name),
+          csvEscape(g.email),
+          csvEscape(g.pmlName ?? ""),
+          csvEscape(g.kecamatanSet.join("; ")),
+          g.total.toString(),
+          pct,
+        ].join(",")
+      )
+    }
+  }
+
+  writeRows("PPL", pplGroups, false)
+  writeRows("PML", pmlGroups, true)
+  return lines.join("\r\n")
+}
+
+function downloadProgressCsv(
+  pplGroups: PplRow[],
+  pmlGroups: PmlRow[]
+): { ok: boolean; count: number } {
+  if (typeof window === "undefined") return { ok: false, count: 0 }
+  const total = pplGroups.length + pmlGroups.length
+  if (total === 0) return { ok: false, count: 0 }
+  const csv = buildProgressCsv(pplGroups, pmlGroups)
+  // BOM so Excel reads UTF-8 correctly
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8",
+  })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = `progres-fasih-persentase-${todayKey()}.csv`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+  return { ok: true, count: total }
+}
+
+function dayKeyOffset(offsetDays: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + offsetDays)
+  return todayKey(d)
+}
+
+function DailyProgressStrip({
+  today,
+  yesterday,
+  history,
+}: {
+  today: DailyProgressSnapshot | null
+  yesterday: DailyProgressSnapshot | null
+  history: DailyProgressSnapshot[]
+}) {
+  if (!today) return null
+
+  const overallPct = today.overallProgress * 100
+  const delta = yesterday ? today.overallProgress - yesterday.overallProgress : null
+  const secondaryDelta = yesterday
+    ? today.secondaryProgress - yesterday.secondaryProgress
+    : null
+
+  const trend =
+    delta === null
+      ? "neutral"
+      : delta > 0.0005
+        ? "up"
+        : delta < -0.0005
+          ? "down"
+          : "flat"
+
+  const trendCls =
+    trend === "up"
+      ? "border-emerald-300/60 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+      : trend === "down"
+        ? "border-rose-300/60 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+        : trend === "flat"
+          ? "border-zinc-300/60 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-300"
+          : "border-sky-300/60 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300"
+
+  const trendIcon =
+    trend === "up" ? (
+      <ArrowUp className="size-3" />
+    ) : trend === "down" ? (
+      <ArrowDown className="size-3" />
+    ) : trend === "flat" ? (
+      <Minus className="size-3" />
+    ) : (
+      <TrendingUp className="size-3" />
+    )
+
+  const fmtSigned = (n: number, digits = 1) => {
+    const v = n * 100
+    const sign = v > 0 ? "+" : v < 0 ? "" : "±"
+    return `${sign}${v.toFixed(digits)}%`
+  }
+
+  const fmtIdDate = (iso: string) => {
+    const d = new Date(iso + "T00:00:00")
+    if (Number.isNaN(d.getTime())) return iso
+    return d.toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "short",
+    })
+  }
+
+  const recent = history.slice(-7)
+
+  return (
+    <div
+      className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 text-sm ${trendCls}`}
+    >
+      <div className="flex items-center gap-1.5 font-medium">
+        <Activity className="size-3.5" />
+        <span>Progress hari ini</span>
+      </div>
+      <div className="text-2xl font-semibold leading-none tabular-nums">
+        {overallPct.toFixed(1)}%
+      </div>
+      <div
+        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${trendCls}`}
+        title={
+          yesterday
+            ? `Dibanding ${fmtIdDate(yesterday.date)}`
+            : "Belum ada data kemarin"
+        }
+      >
+        {trendIcon}
+        {delta === null ? (
+          <span>Belum ada data kemarin</span>
+        ) : (
+          <span className="tabular-nums">
+            {fmtSigned(delta)} dari kemarin
+          </span>
+        )}
+      </div>
+      {secondaryDelta !== null && Math.abs(secondaryDelta) > 0.0005 ? (
+        <div className="inline-flex items-center gap-1 rounded-full border border-current/20 bg-background/40 px-2 py-0.5 text-[11px] tabular-nums">
+          {secondaryDelta > 0 ? (
+            <TrendingUp className="size-3" />
+          ) : (
+            <TrendingDown className="size-3" />
+          )}
+          Layak dibayar {fmtSigned(secondaryDelta)}
+        </div>
+      ) : null}
+      <div className="text-muted-foreground ml-auto flex items-center gap-2 text-[11px]">
+        <span className="hidden sm:inline">7 hari terakhir:</span>
+        <div className="flex items-end gap-0.5">
+          {recent.length === 0 ? (
+            <span className="text-muted-foreground/70">—</span>
+          ) : (
+            recent.map((p) => {
+              const h = Math.max(4, Math.round(p.overallProgress * 22))
+              const isToday = p.date === today.date
+              return (
+                <span
+                  key={p.date}
+                  className={`block w-1.5 rounded-sm ${
+                    isToday
+                      ? "bg-current"
+                      : "bg-current/30"
+                  }`}
+                  style={{ height: `${h}px` }}
+                  title={`${fmtIdDate(p.date)}: ${(p.overallProgress * 100).toFixed(1)}%`}
+                />
+              )
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function ProgresFasihPage() {
   const regionMap = useMemo(() => parseRegionCsv(regionCsv), [])
 
@@ -177,6 +509,45 @@ export function ProgresFasihPage() {
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const [downloadToast, setDownloadToast] = useState<string | null>(null)
+
+  const { history: dailyHistory, record: recordDailyProgress } = useDailyProgress()
+
+  // Record today's progress snapshot whenever the data is ready.
+  useEffect(() => {
+    if (!bundle) return
+    if (pplGroups.length === 0 && pmlGroups.length === 0) return
+    const pplAgg = aggregateGroups(pplGroups)
+    const pmlAgg = aggregateGroups(pmlGroups)
+    const total = pplAgg.total + pmlAgg.total
+    if (total <= 0) return
+    const approved = pplAgg.approved + pmlAgg.approved
+    const submitted = pplAgg.submitted + pmlAgg.submitted
+    const rejected = pplAgg.rejected + pmlAgg.rejected
+    const draft = pplAgg.draft + pmlAgg.draft
+    const open = pplAgg.open + pmlAgg.open
+    const done = approved + submitted + rejected + draft
+    recordDailyProgress({
+      total,
+      approved,
+      submitted,
+      rejected,
+      draft,
+      open,
+      overallProgress: done / total,
+      secondaryProgress: (approved + submitted) / total,
+      dataDate: todayKey(bundle.latest),
+    })
+  }, [bundle, pplGroups, pmlGroups, recordDailyProgress])
+
+  const dailyToday = useMemo(
+    () => dailyHistory.find((p) => p.date === todayKey()) ?? null,
+    [dailyHistory]
+  )
+  const dailyYesterday = useMemo(
+    () => dailyHistory.find((p) => p.date === dayKeyOffset(-1)) ?? null,
+    [dailyHistory]
+  )
 
   const toggle = (id: string) => {
     setExpanded((prev) => {
@@ -186,6 +557,20 @@ export function ProgresFasihPage() {
       return next
     })
   }
+
+  const handleDownload = () => {
+    const res = downloadProgressCsv(pplGroups, pmlGroups)
+    if (res.ok) {
+      setDownloadToast(
+        `Berhasil mengunduh ${fmtNum(res.count)} baris (PPL + PML).`
+      )
+    } else {
+      setDownloadToast("Tidak ada data untuk diunduh.")
+    }
+    window.setTimeout(() => setDownloadToast(null), 4000)
+  }
+
+  const canDownload = pplGroups.length + pmlGroups.length > 0
 
   return (
     <div className="space-y-6">
@@ -206,16 +591,45 @@ export function ProgresFasihPage() {
               </span>
             </p>
           </div>
-          <SourceBadge
-            state={state}
-            sourceUpdatedAt={bundle ? bundle.latest : null}
-            lastFetchedAt={lastFetchedAt}
-            error={error}
-            refresh={refresh}
-            hasRemoteConfig={state !== "unconfigured"}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleDownload}
+              disabled={!canDownload}
+              aria-label="Unduh persentase progres per petugas"
+              title={
+                canDownload
+                  ? "Unduh CSV berisi nama, email, dan persentase progres PPL & PML"
+                  : "Belum ada data untuk diunduh"
+              }
+            >
+              <Download className="size-3.5" />
+              Unduh Persentase
+            </Button>
+            <SourceBadge
+              state={state}
+              sourceUpdatedAt={bundle ? bundle.latest : null}
+              lastFetchedAt={lastFetchedAt}
+              error={error}
+              refresh={refresh}
+              hasRemoteConfig={state !== "unconfigured"}
+            />
+          </div>
         </div>
+        {downloadToast ? (
+          <div className="text-muted-foreground rounded-md border bg-muted/40 px-3 py-1.5 text-xs">
+            {downloadToast}
+          </div>
+        ) : null}
       </div>
+
+      <DailyProgressStrip
+        today={dailyToday}
+        yesterday={dailyYesterday}
+        history={dailyHistory}
+      />
 
       <Tabs
         value={tab}
