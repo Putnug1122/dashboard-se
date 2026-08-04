@@ -400,7 +400,12 @@ anomaliRouter.get("/summary", async (_req, res, next) => {
     let totalRejected = 0
     let totalSolved = 0
     let totalBelum = 0
+    let totalResolved = 0
+    let totalUnresolved = 0
     const kecCounts = new Map<string, number>()
+    const isResolvedRows = await db
+      .select({ isResolved: anomali.isResolved })
+      .from(anomali)
 
     for (const r of rows) {
       if (r.sourceType === "keluarga") totalKeluarga += 1
@@ -419,6 +424,11 @@ anomaliRouter.get("/summary", async (_req, res, next) => {
       }
     }
 
+    for (const r of isResolvedRows) {
+      if (r.isResolved) totalResolved += 1
+      else totalUnresolved += 1
+    }
+
     let topKecamatan: { name: string; count: number } | null = null
     for (const [name, count] of kecCounts) {
       if (!topKecamatan || count > topKecamatan.count) {
@@ -433,6 +443,8 @@ anomaliRouter.get("/summary", async (_req, res, next) => {
       totalRejected,
       totalSolved,
       totalBelumDitindaklanjuti: totalBelum,
+      totalResolved,
+      totalUnresolved,
       totalKecamatan: kecCounts.size,
       topKecamatan,
     })

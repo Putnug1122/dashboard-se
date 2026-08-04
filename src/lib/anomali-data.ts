@@ -67,6 +67,8 @@ export type AnomaliSummary = {
   totalRejected: number
   totalSolved: number
   totalBelumDitindaklanjuti: number
+  totalResolved: number
+  totalUnresolved: number
   totalKecamatan: number
   topKecamatan: { name: string; count: number } | null
 }

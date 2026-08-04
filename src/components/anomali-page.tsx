@@ -63,6 +63,8 @@ const DEFAULT_SUMMARY: AnomaliSummary = {
   totalRejected: 0,
   totalSolved: 0,
   totalBelumDitindaklanjuti: 0,
+  totalResolved: 0,
+  totalUnresolved: 0,
   totalKecamatan: 0,
   topKecamatan: null,
 }
@@ -292,30 +294,6 @@ export function AnomaliPage() {
     )
     try {
       await setTindakLanjut(id, next)
-      // Adjust the running totals so the cards stay in sync.
-      const prevStatus = current?.tindakLanjut
-      if (prevStatus !== next) {
-        setSummary((s) => {
-          let { totalRejected, totalSolved } = s
-          if (prevStatus === "REJECTED")
-            totalRejected = Math.max(0, totalRejected - 1)
-          else if (prevStatus === "SOLVED")
-            totalSolved = Math.max(0, totalSolved - 1)
-          if (next === "REJECTED") totalRejected += 1
-          else if (next === "SOLVED") totalSolved += 1
-          return {
-            ...s,
-            totalRejected,
-            totalSolved,
-            totalBelumDitindaklanjuti: Math.max(
-              0,
-              s.total -
-                totalRejected -
-                totalSolved
-            ),
-          }
-        })
-      }
     } catch (err) {
       // Roll back on error.
       setRows((prev) =>
@@ -369,7 +347,7 @@ export function AnomaliPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <KpiCard
           title="Total Anomali"
           value={fmtNum(summary.total)}
@@ -378,36 +356,26 @@ export function AnomaliPage() {
           tone="warning"
         />
         <KpiCard
-          title="Belum Ditindaklanjuti"
-          value={fmtNum(summary.totalBelumDitindaklanjuti)}
-          hint={
-            summary.totalBelumDitindaklanjuti > 0
-              ? "Menunggu aksi"
-              : "Semua sudah ditindaklanjuti"
-          }
-          icon={<CircleDashed className="size-4" />}
-          tone="default"
-        />
-        <KpiCard
-          title="Rejected by Admin"
-          value={fmtNum(summary.totalRejected)}
-          hint={hasFilter ? "Sesuai filter aktif" : "Seluruh data"}
-          icon={<XCircle className="size-4" />}
-          tone="warning"
-        />
-        <KpiCard
-          title="Solved by Admin"
-          value={fmtNum(summary.totalSolved)}
+          title="Resolved"
+          value={fmtNum(summary.totalResolved)}
           hint={
             summary.total > 0
-              ? `${fmtPct(
-                  (summary.totalRejected + summary.totalSolved) /
-                    summary.total
-                )} selesai`
+              ? `${fmtPct(summary.totalResolved / summary.total)} dari total`
               : "—"
           }
           icon={<CheckCircle2 className="size-4" />}
           tone="success"
+        />
+        <KpiCard
+          title="Not Resolved Yet"
+          value={fmtNum(summary.totalUnresolved)}
+          hint={
+            summary.total > 0
+              ? `${fmtPct(summary.totalUnresolved / summary.total)} dari total`
+              : "—"
+          }
+          icon={<XCircle className="size-4" />}
+          tone="warning"
         />
       </div>
 
