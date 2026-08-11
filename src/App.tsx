@@ -8,6 +8,7 @@ import { ProgresFasihPage } from "@/components/progres-fasih-page"
 import { AnomaliPage } from "@/components/anomali-page"
 import { AnomaliProvinsiPage } from "@/components/anomali-provinsi-page"
 import { AnomaliPertanianPage } from "@/components/anomali-pertanian-page"
+import { AnomaliKetenagakerjaanPage } from "@/components/anomali-ketenagakerjaan-page"
 import { AdminLogin } from "@/components/admin-login"
 import { AdminPage } from "@/components/admin-page"
 import { Toaster } from "@/components/ui/sonner"
@@ -22,6 +23,7 @@ type View =
   | "anomali"
   | "anomali-provinsi"
   | "anomali-pertanian"
+  | "anomali-ketenagakerjaan"
   | "admin"
   | "admin/login"
 
@@ -36,6 +38,8 @@ function parseHash(): View {
     return "anomali-provinsi"
   if (h === "anomali-pertanian" || h === "anomali/pertanian")
     return "anomali-pertanian"
+  if (h === "anomali-ketenagakerjaan" || h === "anomali/ketenagakerjaan")
+    return "anomali-ketenagakerjaan"
   if (h === "admin") return "admin"
   if (h === "admin/login" || h === "admin/login/") return "admin/login"
   if (h.startsWith("kec/"))
@@ -103,6 +107,8 @@ export function App() {
       window.location.hash = "#/anomali-provinsi"
     else if (v === "anomali-pertanian")
       window.location.hash = "#/anomali-pertanian"
+    else if (v === "anomali-ketenagakerjaan")
+      window.location.hash = "#/anomali-ketenagakerjaan"
     else if (v === "admin") window.location.hash = "#/admin"
     else if (v === "admin/login") window.location.hash = "#/admin/login"
     else window.location.hash = `#/kec/${encodeURIComponent(v.slice(4))}`
@@ -191,6 +197,7 @@ export function App() {
           {view === "anomali" && <AnomaliPage />}
           {view === "anomali-provinsi" && <AnomaliProvinsiPage />}
           {view === "anomali-pertanian" && <AnomaliPertanianPage />}
+          {view === "anomali-ketenagakerjaan" && <AnomaliKetenagakerjaanPage />}
           {view.startsWith("kec:") && (
             <KecamatanPage kecName={view.slice(4)} onNavigate={navigate} />
           )}

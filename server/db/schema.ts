@@ -298,3 +298,23 @@ export type AnomaliPertanianTindakLanjut =
   typeof anomaliPertanianTindakLanjut.$inferSelect
 export type NewAnomaliPertanianTindakLanjut =
   typeof anomaliPertanianTindakLanjut.$inferInsert
+
+/* -------------------------------------------------------------------------- */
+/*  Anomali Ketenagakerjaan (CSV from src/data/ketenagakerjaan/*.csv)         */
+/* -------------------------------------------------------------------------- */
+
+export const anomaliKetenagakerjaanTindakLanjut = pgTable(
+  "anomali_ketenagakerjaan_tindak_lanjut",
+  {
+    assignmentId: text("assignment_id").primaryKey(),
+    status: text("status").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  }
+)
+
+export type AnomaliKetenagakerjaanTindakLanjut =
+  typeof anomaliKetenagakerjaanTindakLanjut.$inferSelect
+export type NewAnomaliKetenagakerjaanTindakLanjut =
+  typeof anomaliKetenagakerjaanTindakLanjut.$inferInsert

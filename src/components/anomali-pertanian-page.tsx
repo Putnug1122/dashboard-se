@@ -55,8 +55,8 @@ import {
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
 const TABS = [
-  { id: "padi", label: "Padi" },
-  { id: "kopi", label: "Kopi" },
+  { id: "padi", label: "Padi & Perkebunan" },
+  { id: "kopi", label: "Kopi", disabled: true },
 ] as const
 type AnomaliTab = (typeof TABS)[number]["id"]
 
@@ -341,12 +341,14 @@ export function AnomaliPertanianPage() {
           <button
             key={t.id}
             type="button"
+            disabled={"disabled" in t && t.disabled}
             onClick={() => {
               setTab(t.id)
               resetFilter()
             }}
             className={cn(
               "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+              ("disabled" in t && t.disabled) && "cursor-not-allowed opacity-50",
               tab === t.id
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"

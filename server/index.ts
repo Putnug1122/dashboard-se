@@ -9,6 +9,7 @@ import { fasihGitHubRouter } from "./routes/fasih-github"
 import { anomaliRouter } from "./routes/anomali"
 import { anomaliProvinsiRouter } from "./routes/anomali-provinsi"
 import { anomaliPertanianRouter } from "./routes/anomali-pertanian"
+import { anomaliKetenagakerjaanRouter } from "./routes/anomali-ketenagakerjaan"
 import { purgeExpiredSessions } from "./auth"
 import { preloadAnomaliDatatable } from "./lib/anomali-datatable"
 
@@ -54,6 +55,7 @@ app.use("/api/fasih/github", fasihGitHubRouter)
 app.use("/api/anomali", anomaliRouter)
 app.use("/api/anomali-provinsi", anomaliProvinsiRouter)
 app.use("/api/anomali-pertanian", anomaliPertanianRouter)
+app.use("/api/anomali-ketenagakerjaan", anomaliKetenagakerjaanRouter)
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use(
