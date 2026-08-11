@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import type { DailyLog } from "@/types"
-import { useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
+import yesterdayProgress from "@/data/yesterday/progress.json"
 import {
   Card,
   CardContent,
@@ -94,6 +93,18 @@ type PmlRow = {
 
 const PAGE_SIZE = 15
 const DAILY_TARGET = 9
+
+const YESTERDAY_BASELINE_LABEL = (() => {
+  const p = yesterdayProgress as ProgressSnapshot
+  if (!p.last_updated) return undefined
+  const d = new Date(p.last_updated)
+  if (Number.isNaN(d.getTime())) return undefined
+  return `baseline ${d.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  })}`
+})()
 
 type ProgressSortKey = "default" | "progress-desc" | "progress-asc"
 
@@ -335,6 +346,73 @@ function dayKeyOffset(offsetDays: number): string {
   return todayKey(d)
 }
 
+type ProgressSnapshot = {
+  last_updated?: string
+  pengawas?: Array<{
+    userId: string
+    approved?: number
+    submitted?: number
+    pencacah?: Array<{
+      userId: string
+      approved?: number
+      submitted?: number
+    }>
+  }>
+  unmatched?: {
+    pencacah?: Array<{ userId: string; approved?: number; submitted?: number }>
+    pengawas?: Array<{ userId: string; approved?: number; submitted?: number }>
+  }
+}
+
+type UserCounts = { approved: number; submitted: number }
+
+function extractProgressCounts(
+  progress: ProgressSnapshot | unknown
+): Map<string, UserCounts> {
+  const map = new Map<string, UserCounts>()
+  const p = progress as ProgressSnapshot
+  for (const pml of p.pengawas ?? []) {
+    map.set(pml.userId, {
+      approved: pml.approved ?? 0,
+      submitted: pml.submitted ?? 0,
+    })
+    for (const ppl of pml.pencacah ?? []) {
+      map.set(ppl.userId, {
+        approved: ppl.approved ?? 0,
+        submitted: ppl.submitted ?? 0,
+      })
+    }
+  }
+  for (const ppl of p.unmatched?.pencacah ?? []) {
+    map.set(ppl.userId, {
+      approved: ppl.approved ?? 0,
+      submitted: ppl.submitted ?? 0,
+    })
+  }
+  for (const pml of p.unmatched?.pengawas ?? []) {
+    map.set(pml.userId, {
+      approved: pml.approved ?? 0,
+      submitted: pml.submitted ?? 0,
+    })
+  }
+  return map
+}
+
+function computeIncrements(
+  current: Map<string, UserCounts>,
+  yesterday: Map<string, UserCounts>
+): Map<string, number> {
+  const map = new Map<string, number>()
+  for (const [userId, curr] of current) {
+    const yest = yesterday.get(userId)
+    const yesterdayDone = yest ? yest.approved + yest.submitted : 0
+    const todayDone = curr.approved + curr.submitted
+    const inc = todayDone - yesterdayDone
+    map.set(userId, inc > 0 ? inc : 0)
+  }
+  return map
+}
+
 type DailyLogStats = {
   today: number
   yesterday: number
@@ -354,31 +432,22 @@ type DailyLogStats = {
 const SPARK_DAYS = 10
 
 function computeDailyStats(
-  logs: DailyLog[],
+  recent: number[],
   target: number,
   fallbackTotal: number
 ): DailyLogStats {
-  const today = todayKey()
-  const yesterday = dayKeyOffset(-1)
-  const recentDates: string[] = []
-  for (let i = SPARK_DAYS - 1; i >= 0; i--) {
-    recentDates.push(dayKeyOffset(-i))
+  // Pad/truncate to SPARK_DAYS so the math is consistent regardless of input length.
+  const padded: number[] = []
+  for (let i = 0; i < SPARK_DAYS; i++) {
+    padded.push(recent[i] ?? 0)
   }
-  const recent: number[] = recentDates.map(() => 0)
-  let today_ = 0
-  let yesterday_ = 0
-  let hasData = false
+  const today_ = padded[padded.length - 1]
+  const yesterday_ = padded[padded.length - 2] ?? 0
+  const hasData = padded.some((v) => v > 0)
   let best = 0
-  for (const l of logs) {
-    if (!hasData) hasData = true
-    const idx = recentDates.indexOf(l.date)
-    if (idx >= 0) recent[idx] += l.amount
-    if (l.date === today) today_ += l.amount
-    else if (l.date === yesterday) yesterday_ += l.amount
-  }
-  for (const v of recent) if (v > best) best = v
+  for (const v of padded) if (v > best) best = v
   const totalAssignments =
-    recent.reduce((s, v) => s + v, 0) || fallbackTotal || target * SPARK_DAYS
+    padded.reduce((s, v) => s + v, 0) || fallbackTotal || target * SPARK_DAYS
   const average = totalAssignments / SPARK_DAYS
 
   // Yesterday's residual: today's target = base + max(0, base - yesterday_actual).
@@ -386,19 +455,19 @@ function computeDailyStats(
   // so the daily target is capped at 2 * base (18 if they did 0 yesterday).
   // Each day in the window uses the *previous* day's actual to compute its target.
   const effectiveTargets: number[] = []
-  for (let i = 0; i < recent.length; i++) {
+  for (let i = 0; i < padded.length; i++) {
     if (i === 0) {
       // No carry-in for the oldest day in the window.
       effectiveTargets.push(target)
     } else {
-      const prevActual = recent[i - 1]
+      const prevActual = padded[i - 1]
       const residual = Math.max(0, target - prevActual)
       effectiveTargets.push(target + residual)
     }
   }
-  const yesterdayIndex = recent.length - 2
+  const yesterdayIndex = padded.length - 2
   const yesterdayDeficit =
-    yesterdayIndex >= 0 ? Math.max(0, target - recent[yesterdayIndex]) : 0
+    yesterdayIndex >= 0 ? Math.max(0, target - padded[yesterdayIndex]) : 0
   const effectiveTarget = effectiveTargets[effectiveTargets.length - 1]
   const deficit = Math.max(0, target - yesterday_)
   if (effectiveTarget > best) best = effectiveTarget
@@ -406,7 +475,7 @@ function computeDailyStats(
   return {
     today: today_,
     yesterday: yesterday_,
-    recent,
+    recent: padded,
     effectiveTargets,
     average,
     best,
@@ -481,9 +550,9 @@ function DailyTargetCell({
   const targetTitle = (() => {
     if (!stats.hasData) return "Belum ada data harian"
     if (stats.deficit > 0) {
-      return `Target hari ini ${target} = ${baseTarget} dasar + ${stats.deficit} sisa defisit kemarin`
+      return `Target hari ini ${target} = ${baseTarget} dasar + ${stats.deficit} sisa defisit kemarin${YESTERDAY_BASELINE_LABEL ? ` (${YESTERDAY_BASELINE_LABEL})` : ""}`
     }
-    return `Target hari ini ${target}`
+    return `Target hari ini ${target}${YESTERDAY_BASELINE_LABEL ? ` — ${YESTERDAY_BASELINE_LABEL}` : ""}`
   })()
 
   return (
@@ -751,51 +820,71 @@ export function ProgresFasihPage() {
 
   const { history: dailyHistory, record: recordDailyProgress } = useDailyProgress()
 
-  // Daily logs come from the local store (independent of the GitHub bundle).
-  const dailyLogs = useStore((s) => s.logs)
+  // Persistent per-user counts from `src/data/yesterday/progress.json` (a snapshot
+  // of the previous data publish). Combined with the live bundle below, this
+  // gives us a real "work done since yesterday" figure used by the cumulative
+  // deficit. Older days within the visible window are padded with 0s; newer
+  // service can ship a richer history if needed.
+  const yesterdayMap = useMemo(
+    () => extractProgressCounts(yesterdayProgress),
+    []
+  )
+
+  // Live per-user counts from the GitHub bundle.
+  const currentMap = useMemo(
+    () =>
+      bundle
+        ? extractProgressCounts(bundle.progress.data)
+        : new Map<string, UserCounts>(),
+    [bundle]
+  )
+
+  // Today's increment per user (live - yesterday), used as the "yesterday actual"
+  // proxy in the cumulative deficit formula.
+  const pplIncrements = useMemo(
+    () => computeIncrements(currentMap, yesterdayMap),
+    [currentMap, yesterdayMap]
+  )
 
   // Pre-compute per-officer daily stats so the tables can render them.
   const pplDailyStats = useMemo(() => {
     const map = new Map<string, DailyLogStats>()
     if (pplGroups.length === 0) return map
-    const logByName = new Map<string, DailyLog[]>()
-    for (const l of dailyLogs) {
-      const key = l.pplName
-      const arr = logByName.get(key) ?? []
-      arr.push(l)
-      logByName.set(key, arr)
-    }
     for (const g of pplGroups) {
-      const logs = logByName.get(g.name) ?? []
-      const stats = computeDailyStats(logs, DAILY_TARGET, g.total * 0.015)
+      const todayInc = pplIncrements.get(g.userId) ?? 0
+      // recent[SPARK_DAYS - 1] is today; older slots are 0 (we only have one
+      // snapshot file, so we can't resolve earlier days).
+      const recent: number[] = new Array(SPARK_DAYS - 1).fill(0)
+      recent.push(todayInc)
+      const stats = computeDailyStats(recent, DAILY_TARGET, g.total * 0.015)
       map.set(g.name, stats)
     }
     return map
-  }, [dailyLogs, pplGroups])
+  }, [pplGroups, pplIncrements])
 
   const pmlDailyStats = useMemo(() => {
     const map = new Map<string, DailyLogStats>()
     if (pmlGroups.length === 0) return map
-    // Map PPL name -> PML name to aggregate logs by PML.
-    const pplToPml = new Map<string, string>()
-    for (const g of pplGroups) pplToPml.set(g.name, g.pmlName)
-    const logByPml = new Map<string, DailyLog[]>()
-    for (const l of dailyLogs) {
-      const pmlName = l.pml || pplToPml.get(l.pplName) || ""
-      if (!pmlName) continue
-      const arr = logByPml.get(pmlName) ?? []
-      arr.push(l)
-      logByPml.set(pmlName, arr)
+    // PML's daily increment = sum of their PPLs' increments for today.
+    const incByPml = new Map<string, number>()
+    for (const ppl of pplGroups) {
+      const inc = pplIncrements.get(ppl.userId) ?? 0
+      incByPml.set(ppl.pmlName, (incByPml.get(ppl.pmlName) ?? 0) + inc)
     }
     for (const g of pmlGroups) {
-      const logs = logByPml.get(g.name) ?? []
+      // A PML's daily work = sum of their PPLs' daily increments (the PML's own
+      // approved/submitted counts live in the same file but we want the team
+      // total, not the supervisor's own approvals).
+      const todayInc = incByPml.get(g.name) ?? 0
+      const recent: number[] = new Array(SPARK_DAYS - 1).fill(0)
+      recent.push(todayInc)
       const pplCount = pplGroups.filter((p) => p.pmlName === g.name).length
       const target = Math.max(DAILY_TARGET, DAILY_TARGET * pplCount)
-      const stats = computeDailyStats(logs, target, g.total * 0.015)
+      const stats = computeDailyStats(recent, target, g.total * 0.015)
       map.set(g.name, stats)
     }
     return map
-  }, [dailyLogs, pmlGroups, pplGroups])
+  }, [pmlGroups, pplGroups, pplIncrements])
 
   // Record today's progress snapshot whenever the data is ready.
   useEffect(() => {
@@ -1635,6 +1724,11 @@ function PplTable({
                 <span className="text-muted-foreground/70 ml-1 normal-case">
                   {DAILY_TARGET}/hari + defisit
                 </span>
+                {YESTERDAY_BASELINE_LABEL ? (
+                  <span className="text-muted-foreground/60 ml-1 block text-[10px] normal-case">
+                    {YESTERDAY_BASELINE_LABEL}
+                  </span>
+                ) : null}
               </th>
             </tr>
           </thead>
@@ -1730,7 +1824,14 @@ function PmlTable({
               <th className="px-3 py-2 text-right font-medium">APR</th>
               <th className="px-3 py-2 text-right font-medium">DRF</th>
               <th className="px-3 py-2 text-left font-medium">Progress</th>
-              <th className="px-3 py-2 text-left font-medium">Harian</th>
+              <th className="px-3 py-2 text-left font-medium">
+                Harian
+                {YESTERDAY_BASELINE_LABEL ? (
+                  <span className="text-muted-foreground/60 ml-1 block text-[10px] normal-case">
+                    {YESTERDAY_BASELINE_LABEL}
+                  </span>
+                ) : null}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -2058,6 +2159,11 @@ function RoleCard({
                   : ""}
               </span>
             </div>
+            {YESTERDAY_BASELINE_LABEL ? (
+              <div className="text-muted-foreground/60 text-[10px]">
+                {YESTERDAY_BASELINE_LABEL}
+              </div>
+            ) : null}
             <DailyTargetCell stats={dailyStats} />
           </div>
         ) : null}

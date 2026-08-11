@@ -28,6 +28,10 @@ import {
   type TindakLanjutPertanian,
   type TindakLanjutPertanianFilter,
 } from "@/lib/anomali-pertanian-data"
+import {
+  getAnomaliKopiFilterOptions,
+  loadAnomaliKopiBundle,
+} from "@/lib/anomali-pertanian-kopi-data"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import {
@@ -50,6 +54,12 @@ import {
 } from "lucide-react"
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
+const TABS = [
+  { id: "padi", label: "Padi & Perkebunan" },
+  { id: "kopi", label: "Kopi" },
+] as const
+type AnomaliTab = (typeof TABS)[number]["id"]
+
 /** Sentinel value for the Petugas filter that matches rows with no officer. */
 const NO_PETUGAS = "__UNKNOWN__"
 type TindakLanjutFilterLocal = "all" | TindakLanjutPertanianFilter
@@ -83,6 +93,7 @@ function fmtLuasLahan(n: number): string {
 }
 
 export function AnomaliPertanianPage() {
+  const [tab, setTab] = useState<AnomaliTab>("padi")
   const [kec, setKec] = useState<string>("all")
   const [kategori, setKategori] = useState<string>("all")
   const [petugas, setPetugas] = useState<string>("all")
@@ -98,7 +109,9 @@ export function AnomaliPertanianPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [pendingStatus, setPendingStatus] = useState<Set<string>>(new Set())
 
-  const filterOptions = useMemo(() => getAnomaliPertanianFilterOptions(), [])
+  const padiOptions = useMemo(() => getAnomaliPertanianFilterOptions(), [])
+  const kopiOptions = useMemo(() => getAnomaliKopiFilterOptions(), [])
+  const filterOptions = tab === "padi" ? padiOptions : kopiOptions
 
   const setKecAndReset = (v: string) => {
     setKec(v)
@@ -143,7 +156,8 @@ export function AnomaliPertanianPage() {
 
   const loadBundle = useCallback(async () => {
     try {
-      const { rows, summary: s } = await loadAnomaliPertanianBundle()
+      const loader = tab === "padi" ? loadAnomaliPertanianBundle : loadAnomaliKopiBundle
+      const { rows, summary: s } = await loader()
       setAllRows(rows)
       setSummary(s)
       setLoadError(null)
@@ -151,7 +165,7 @@ export function AnomaliPertanianPage() {
       const msg = err instanceof Error ? err.message : "Gagal memuat data."
       setLoadError(msg)
     }
-  }, [])
+  }, [tab])
 
   useEffect(() => {
     let cancelled = false
@@ -293,8 +307,13 @@ export function AnomaliPertanianPage() {
             </h1>
             <p className="text-sm text-muted-foreground">
               Daftar anomali usaha pertanian yang bersumber dari{" "}
-              <span className="font-mono text-[11px]">combined.csv</span>{" "}
-              (~3.000 baris di Kabupaten Lebong). Status{" "}
+              <span className="font-mono text-[11px]">
+                {tab === "padi" ? "combined.csv" : "anomalikopi.csv"}
+              </span>
+              {tab === "padi"
+                ? " (~3.000 baris di Kabupaten Lebong)"
+                : ` (${summary.total} baris di Kabupaten Lebong)`}
+              . Status{" "}
               <span className="font-semibold text-foreground">perbaiki</span>{" "}
               disimpan di basis data agar tetap konsisten antar sesi.
             </p>
@@ -315,6 +334,27 @@ export function AnomaliPertanianPage() {
             Muat ulang
           </Button>
         </div>
+      </div>
+
+      <div className="flex items-center gap-1 rounded-lg border bg-muted/40 p-1 w-fit">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => {
+              setTab(t.id)
+              resetFilter()
+            }}
+            className={cn(
+              "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+              tab === t.id
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
