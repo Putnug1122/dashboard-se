@@ -16,7 +16,6 @@ import csv2 from "@/data/ketenagakerjaan/part2.csv?raw"
 import csv3 from "@/data/ketenagakerjaan/part3.csv?raw"
 import csv4 from "@/data/ketenagakerjaan/part4.csv?raw"
 import csv5 from "@/data/ketenagakerjaan/part5.csv?raw"
-import csv6 from "@/data/ketenagakerjaan/part6.csv?raw"
 
 export type TindakLanjutKetenagakerjaan = "PERBAIKI"
 export type TindakLanjutKetenagakerjaanFilter =
@@ -108,7 +107,7 @@ let optionsCache: {
 
 function parseCsvParts(): ParsedRow[] {
   if (csvCache) return csvCache
-  const parts = [csv1, csv2, csv3, csv4, csv5, csv6]
+  const parts = [csv1, csv2, csv3, csv4, csv5]
   const out: ParsedRow[] = []
   const kecSet = new Set<string>()
   const katSet = new Set<string>()

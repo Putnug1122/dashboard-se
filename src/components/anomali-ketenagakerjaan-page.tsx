@@ -30,6 +30,8 @@ import {
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import {
+  ArrowDown,
+  ArrowUp,
   AlertTriangle,
   Briefcase,
   CheckCircle2,
@@ -71,6 +73,7 @@ export function AnomaliKetenagakerjaanPage() {
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<number>(25)
+  const [sortPekerja, setSortPekerja] = useState<"asc" | "desc" | null>(null)
 
   const [summary, setSummary] = useState<AnomaliKetenagakerjaanSummary>(DEFAULT_SUMMARY)
   const [allRows, setAllRows] = useState<AnomaliKetenagakerjaanEntry[]>([])
@@ -90,6 +93,10 @@ export function AnomaliKetenagakerjaanPage() {
   const setStatusAndReset = (v: TindakLanjutFilterLocal) => { setStatus(v); setPage(1) }
   const setQueryAndReset = (v: string) => { setQuery(v); setPage(1) }
   const setPageSizeAndReset = (v: number) => { setPageSize(v); setPage(1) }
+  const toggleSortPekerja = () => {
+    setSortPekerja((prev) => (prev === "desc" ? "asc" : prev === "asc" ? null : "desc"))
+    setPage(1)
+  }
 
   const resetFilter = () => {
     setKec("all")
@@ -217,13 +224,24 @@ export function AnomaliKetenagakerjaanPage() {
     return out
   }, [allRows, kec, kategori, petugas, status, deferredQuery])
 
-  const total = filtered.length
+  const sorted = useMemo(() => {
+    if (!sortPekerja) return filtered
+    const s = [...filtered]
+    s.sort((a, b) =>
+      sortPekerja === "asc"
+        ? a.jumlahPekerjaDibayar - b.jumlahPekerjaDibayar
+        : b.jumlahPekerjaDibayar - a.jumlahPekerjaDibayar
+    )
+    return s
+  }, [filtered, sortPekerja])
+
+  const total = sorted.length
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const safePage = Math.min(Math.max(1, page), totalPages)
   const pageRows = useMemo(() => {
     const start = (safePage - 1) * pageSize
-    return filtered.slice(start, start + pageSize)
-  }, [filtered, safePage, pageSize])
+    return sorted.slice(start, start + pageSize)
+  }, [sorted, safePage, pageSize])
 
   return (
     <div className="space-y-6">
@@ -384,7 +402,7 @@ export function AnomaliKetenagakerjaanPage() {
             </div>
           ) : (
             <>
-              <KetenagakerjaanTable rows={pageRows} query={deferredQuery.trim().toLowerCase()} pending={pendingStatus} onTindakLanjut={updateStatus} />
+              <KetenagakerjaanTable rows={pageRows} query={deferredQuery.trim().toLowerCase()} pending={pendingStatus} onTindakLanjut={updateStatus} sortPekerja={sortPekerja} onToggleSort={toggleSortPekerja} />
               <Pagination page={safePage} totalPages={totalPages} totalRows={total} pageSize={pageSize} onPageChange={setPage} />
             </>
           )}
@@ -438,7 +456,7 @@ function PageSizeSelect({ value, onChange }: { value: number; onChange: (v: numb
   )
 }
 
-function KetenagakerjaanTable({ rows, query, pending, onTindakLanjut }: { rows: AnomaliKetenagakerjaanEntry[]; query: string; pending: Set<string>; onTindakLanjut: (assignmentId: string, next: TindakLanjutKetenagakerjaan | null) => void }) {
+function KetenagakerjaanTable({ rows, query, pending, onTindakLanjut, sortPekerja, onToggleSort }: { rows: AnomaliKetenagakerjaanEntry[]; query: string; pending: Set<string>; onTindakLanjut: (assignmentId: string, next: TindakLanjutKetenagakerjaan | null) => void; sortPekerja: "asc" | "desc" | null; onToggleSort: () => void }) {
   if (rows.length === 0) {
     return (
       <div className="text-muted-foreground rounded-md border border-dashed px-3 py-10 text-center text-sm">
@@ -460,8 +478,17 @@ function KetenagakerjaanTable({ rows, query, pending, onTindakLanjut }: { rows: 
               <th className="px-3 py-2 text-left font-medium">#</th>
               <th className="px-3 py-2 text-left font-medium">Usaha</th>
               <th className="px-3 py-2 text-left font-medium">Lokasi</th>
+              <th className="px-3 py-2 text-right font-medium">
+                <button
+                  type="button"
+                  onClick={onToggleSort}
+                  className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+                >
+                  Pekerja
+                  {sortPekerja === "asc" ? <ArrowUp className="size-3" /> : sortPekerja === "desc" ? <ArrowDown className="size-3" /> : <ArrowDown className="size-3 opacity-30" />}
+                </button>
+              </th>
               <th className="px-3 py-2 text-left font-medium">Petugas</th>
-              <th className="px-3 py-2 text-right font-medium">Pekerja</th>
               <th className="px-3 py-2 text-left font-medium">FASIH</th>
               <th className="px-3 py-2 text-left font-medium">Tindak Lanjut</th>
             </tr>
@@ -500,6 +527,9 @@ function KetenagakerjaanRow({ row, index, query, pending, onTindakLanjut }: { ro
           <div className="text-muted-foreground">{row.kab || "—"}</div>
         </div>
       </td>
+      <td className="px-3 py-2 text-right text-xs tabular-nums">
+        <span className="font-medium">{fmtNum(row.jumlahPekerjaDibayar)}</span>
+      </td>
       <td className="px-3 py-2 text-xs">
         {row.petugas ? (
           <div className="inline-flex items-center gap-1">
@@ -511,9 +541,6 @@ function KetenagakerjaanRow({ row, index, query, pending, onTindakLanjut }: { ro
             <Users className="size-3" /> tanpa petugas
           </span>
         )}
-      </td>
-      <td className="px-3 py-2 text-right text-xs tabular-nums">
-        <span className="font-medium">{fmtNum(row.jumlahPekerjaDibayar)}</span>
       </td>
       <td className="px-3 py-2">
         {row.linkAssignment ? (
