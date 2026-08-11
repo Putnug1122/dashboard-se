@@ -55,7 +55,7 @@ import {
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
 const TABS = [
-  { id: "padi", label: "Padi & Perkebunan" },
+  { id: "padi", label: "Padi" },
   { id: "kopi", label: "Kopi" },
 ] as const
 type AnomaliTab = (typeof TABS)[number]["id"]
