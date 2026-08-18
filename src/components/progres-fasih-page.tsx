@@ -899,7 +899,8 @@ export function ProgresFasihPage() {
     const rejected = pplAgg.rejected + pmlAgg.rejected
     const draft = pplAgg.draft + pmlAgg.draft
     const open = pplAgg.open + pmlAgg.open
-    const done = approved + submitted + rejected + draft
+    const revoked = pplAgg.revoked + pmlAgg.revoked
+    const done = approved + submitted + rejected + draft + revoked
     recordDailyProgress({
       total,
       approved,
@@ -1981,6 +1982,7 @@ function RoleTableRows({
                   ? (byStatus.approved +
                       byStatus.submitted +
                       byStatus.rejected +
+                      byStatus.revoked +
                       byStatus.draft) /
                     total
                   : 0
@@ -2115,6 +2117,7 @@ function RoleCard({
                   ? (byStatus.approved +
                       byStatus.submitted +
                       byStatus.rejected +
+                      byStatus.revoked +
                       byStatus.draft) /
                     total
                   : 0
@@ -2127,6 +2130,7 @@ function RoleCard({
                   ? (byStatus.approved +
                       byStatus.submitted +
                       byStatus.rejected +
+                      byStatus.revoked +
                       byStatus.draft) /
                     total
                   : 0
@@ -2377,6 +2381,7 @@ function RegionTable({ regions }: { regions: RegionRow[] }) {
                       ? (r.byStatus.approved +
                           r.byStatus.submitted +
                           r.byStatus.rejected +
+                          r.byStatus.revoked +
                           r.byStatus.draft) /
                         r.total
                       : 0
