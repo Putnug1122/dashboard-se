@@ -57,6 +57,8 @@ const STATUS_MAP: Record<string, StatusKey> = {
   DRAFT: "draft",
   "REVOKED BY PENGAWAS": "revoked",
   "REVOKED BY Pengawas": "revoked",
+  "REVOKED BY ADMIN KABUPATEN": "submitted",
+  "REVOKED BY Admin Kabupaten": "submitted",
 }
 
 export function normalizeStatus(s: string): StatusKey {
