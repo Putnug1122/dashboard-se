@@ -46,6 +46,8 @@ const STATUS_MAP: Record<string, StatusKey> = {
   "SUBMITTED BY Pencacah": "submitted",
   "REJECTED BY PENGAWAS": "rejected",
   "REJECTED BY Pengawas": "rejected",
+  "REJECTED BY ADMIN KABUPATEN": "rejected",
+  "REJECTED BY Admin Kabupaten": "rejected",
   "APPROVED BY PENGAWAS": "approved",
   "APPROVED BY Pengawas": "approved",
   "EDITED BY ADMIN KABUPATEN": "approved",

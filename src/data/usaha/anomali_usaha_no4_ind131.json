@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "id": "T_MIKRO_ANOMALI_USAHA_4-1a51f58a-58b4-45da-9b11-3d4a74e76da2-131-1707021001000100",
+    "source_table": "T_MIKRO_ANOMALI_USAHA_4",
+    "source_type": "usaha",
+    "anomali_no": 4,
+    "id_indikator": 131,
+    "case_status": "belum",
+    "anomali_title": "Anomali Usaha 4 (Data Keuangan MBG)",
+    "assignment_id": "1a51f58a-58b4-45da-9b11-3d4a74e76da2",
+    "nama_tercantum": "KANTIN SDN 48( ERIKA)",
+    "link_fasih": "https://fasih-sm.bps.go.id/app/assignment-detail/1a51f58a-58b4-45da-9b11-3d4a74e76da2",
+    "id_petugas": null,
+    "email": null,
+    "nama_provinsi": "BENGKULU",
+    "nama_kabupaten": "LEBONG",
+    "nama_kecamatan": "BINGIN KUNING",
+    "nama_desa": "KARANG DAPO ATAS",
+    "extra_columns": {
+      "rasio_bulan": "2.0396",
+      "rasio_tahun": "0"
+    },
+    "level_1_code": "17",
+    "level_2_code": "1707",
+    "level_3_code": "1707021",
+    "level_4_code": "1707021001",
+    "level_5_code": "17070210010001",
+    "level_6_code": "1707021001000100",
+    "kode_wilayah": "1707021001000100",
+    "is_resolved": false,
+    "kode_sls": "0001",
+    "kode_subsls": "00",
+    "nama_sls": "DUSUN I",
+    "ppl": "Eliza",
+    "pml": "Charles Bronson",
+    "korwil": "Harry Syatria"
+  }
+]
