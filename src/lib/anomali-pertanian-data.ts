@@ -175,7 +175,7 @@ function parseCsvRows(): ParsedRow[] {
       pendapatanUsahaTahunan,
       ekspektasiOutput,
       biayaProduksiTahunan,
-      linkAssignment: c[14] ?? "",
+      linkAssignment: `https://fasih-sm.bps.go.id/app/assignment-detail/${c[0] ?? ""}`,
       searchHaystack: [
         c[0],
         c[1],
