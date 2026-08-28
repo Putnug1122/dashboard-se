@@ -115,7 +115,7 @@ function secondaryRatio(
 ): number {
   if (total <= 0) return 0
   if (isPml) return byStatus.approved / total
-  return (byStatus.approved + byStatus.submitted) / total
+  return (byStatus.approved + byStatus.submitted + byStatus.revoked) / total
 }
 
 function formatRelative(d: Date | null): string {
@@ -909,7 +909,7 @@ export function ProgresFasihPage() {
       draft,
       open,
       overallProgress: done / total,
-      secondaryProgress: (approved + submitted) / total,
+      secondaryProgress: (approved + submitted + revoked) / total,
       dataDate: todayKey(bundle.latest),
     })
   }, [bundle, pplGroups, pmlGroups, recordDailyProgress])
@@ -1259,8 +1259,8 @@ function TabShell<
         />
         <KpiCard
           title="SUBMITTED + APPROVED"
-          value={fmtNum(summary.submitted + summary.approved)}
-          hint={`${fmtNum(summary.approved)} approved · ${fmtNum(summary.submitted)} submitted`}
+          value={fmtNum(summary.submitted + summary.approved + summary.revoked)}
+          hint={`${fmtNum(summary.approved)} approved · ${fmtNum(summary.submitted)} submitted · ${fmtNum(summary.revoked)} revoked`}
           tone="success"
           icon={<CheckCircle2 className="size-4" />}
         />
@@ -1901,7 +1901,9 @@ function RoleTableRows({
 }) {
   const approvedRatio = total > 0 ? byStatus.approved / total : 0
   const submittedApprovedRatio =
-    total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
+    total > 0
+      ? (byStatus.approved + byStatus.submitted + byStatus.revoked) / total
+      : 0
   const secondaryRatio = isPml ? approvedRatio : submittedApprovedRatio
   const matched =
     !!query && matchCheck({ name, pmlName: metaName, kecamatanSet }, query)
@@ -2058,7 +2060,9 @@ function RoleCard({
   const matched = !!query && matchCheck({ name, metaName, kecamatanSet }, query)
   const approvedRatio = total > 0 ? byStatus.approved / total : 0
   const submittedApprovedRatio =
-    total > 0 ? (byStatus.approved + byStatus.submitted) / total : 0
+    total > 0
+      ? (byStatus.approved + byStatus.submitted + byStatus.revoked) / total
+      : 0
   const secondaryRatio = isPml ? approvedRatio : submittedApprovedRatio
   return (
     <div
