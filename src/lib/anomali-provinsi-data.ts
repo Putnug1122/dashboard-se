@@ -70,6 +70,8 @@ export type AnomaliTypeMeta = {
   namaColumn: string
   /** Domain columns to display in the "Detail" area, in CSV order. */
   extraColumns: AnomaliExtraColumn[]
+  /** Optional human-readable description shown on the tab. */
+  description?: string
 }
 
 export type AnomaliProvinsiSummary = {
@@ -147,6 +149,7 @@ const COMMON_FIELDS = new Set([
   "nama_sls",
   "sub_sls",
   "pencacah",
+  "catatan",
   "Link Assignment",
   "Tindak Lanjut/Penjelasan",
 ])
@@ -207,6 +210,7 @@ function parseCsv(filename: string, text: string): ParsedCsv {
     namaLabel,
     namaColumn,
     extraColumns,
+    description: ANOMALI_DESCRIPTIONS[deriveId(filename)],
   }
 
   const get = (cells: string[], name: string): string => {
@@ -229,7 +233,8 @@ function parseCsv(filename: string, text: string): ParsedCsv {
       const v = get(cells, key)
       if (v) extras[key] = v
     }
-    const catatan = get(cells, "Tindak Lanjut/Penjelasan")
+    const catatan =
+      get(cells, "Tindak Lanjut/Penjelasan") || get(cells, "catatan")
 
     rows.push({
       assignmentId,
@@ -279,6 +284,21 @@ function prettyLabel(column: string): string {
       w.length > 0 ? w[0].toUpperCase() + w.slice(1) : w
     )
     .join(" ")
+}
+
+/**
+ * Human-readable descriptions shown on specific anomaly tabs. Keyed by
+ * the derived anomaly id (e.g. "anomali33"). Used when the CSV alone
+ * doesn't carry enough context (for example, anomali33 has no location
+ * name columns, so the affected locations are described here).
+ */
+const ANOMALI_DESCRIPTIONS: Record<string, string> = {
+  anomali33: `Lokasi tempat tinggal selain:
+- Kota Bengkulu: Kelurahan Lempuing, Kelurahan Bajak, Kelurahan Pondok Besi, Kelurahan Sawah Lebar, Kelurahan Pematang Gubernur (Kawasan Satuan Pelayanan Pemenuhan Gizi)
+- Kabupaten Rejang Lebong: Kecamatan Curup Timur (Desa Duku Ulu, Desa Kampung Delima, dan Desa Kesambe Lama), Kecamatan Curup Utara (Desa Lubuk Kembang, Desa Seguring, dan Desa Tasikmalaya), Kecamatan Curup Selatan (Desa Rimbo Recap), Kecamatan Curup Tengah (Kelurahan Talang Rimbo Lama dan Kelurahan Talang Rimbo Baru)
+- Kabupaten Seluma: Desa Bukit Peninjauan II
+- Kabupaten Kaur: Desa Suka Bandung (Kawasan Dapur Satuan Pelayanan Pemenuhan Gizi)
+Namun ada keluarga yang tercatat tempat pembuangan tinjanya menggunakan Instalasi Pengolahan Air Limbah (IPAL)`,
 }
 
 /* --------------------------- Vite glob loading ------------------------- */

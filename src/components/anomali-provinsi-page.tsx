@@ -382,6 +382,12 @@ function AnomaliTabContent({
 
   return (
     <>
+      {type.description ? (
+        <div className="rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-relaxed whitespace-pre-line text-blue-900 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-200">
+          {type.description}
+        </div>
+      ) : null}
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard
           title="Total Anomali"
