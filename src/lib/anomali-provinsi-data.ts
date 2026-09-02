@@ -1,17 +1,22 @@
 /**
  * Client-side loader for the "Anomali Provinsi" page.
  *
- * The data is sourced from the folder `src/data/csv_kab07/`, loaded
+ * The data is sourced from the folder `src/data/fatal-error/`, loaded
  * at build time via Vite's `import.meta.glob` + `?raw` query. Each
- * CSV in that folder represents one type of anomaly; the page renders
- * one tab per file.
+ * CSV in that folder (excluding `daftar-anomali.csv`, the reference
+ * dictionary) represents one "Fatal error" anomaly type; the page
+ * renders one tab per file.
  *
  * All CSVs share the same leading columns (location codes, location
  * names, pencacah), then a variable number of "domain" columns, then a
- * trailing `Link Assignment` and `Tindak Lanjut/Penjelasan` column.
- * The parser uses the CSV header to figure out which column index
- * corresponds to which logical field, so files with extra columns
- * (e.g. `level_4_full_code` in anomali33) are handled transparently.
+ * trailing link column. The parser uses the CSV header to figure out
+ * which column index corresponds to which logical field, so files with
+ * extra columns (e.g. `level_4_full_code` in anomali33) are handled
+ * transparently.
+ *
+ * Note: these files use space-separated location headers (`nama
+ * kecamatan`, `nama desa`, `nama sls`) and a `Link_Assignment` (or
+ * `Link Assignment`) column — both are normalised here.
  *
  * The user-controlled "perbaiki" flag is fetched from the API
  * (`/api/anomali-provinsi/perbaiki`) and merged into the rows at load
@@ -148,14 +153,23 @@ const COMMON_FIELDS = new Set([
   "nama_desa",
   "nama_sls",
   "sub_sls",
+  // space-separated variants used in the fatal-error CSVs
+  "nama kecamatan",
+  "nama desa",
+  "nama sls",
+  "nama ppl",
+  "nama pml",
   "pencacah",
   "catatan",
   "Link Assignment",
+  "Link_Assignment",
   "Tindak Lanjut/Penjelasan",
 ])
 
 const NAMA_KK_COLUMN = "nama_kk"
 const NAMA_USAHA_COLUMN = "nama_usaha"
+const NAMA_KEPALA_KELUARGA_COLUMN = "nama_kepala_keluarga"
+const NAMA_ISTRI_SUAMI_COLUMN = "nama_istri_suami"
 
 type ParsedCsv = {
   meta: AnomaliTypeMeta
@@ -184,13 +198,28 @@ function parseCsv(filename: string, text: string): ParsedCsv {
   })
 
   // Determine the primary nama column (nama_kk first, else nama_usaha).
-  const namaColumn = indexByName.has(NAMA_KK_COLUMN)
+  let namaColumn = indexByName.has(NAMA_KK_COLUMN)
     ? NAMA_KK_COLUMN
     : indexByName.has(NAMA_USAHA_COLUMN)
       ? NAMA_USAHA_COLUMN
       : ""
+  // Fall back to anomali83/84 which only carry kepala_keluarga + istri_suami.
+  if (!namaColumn && indexByName.has(NAMA_KEPALA_KELUARGA_COLUMN)) {
+    namaColumn = NAMA_KEPALA_KELUARGA_COLUMN
+  }
   const namaLabel =
-    namaColumn === NAMA_USAHA_COLUMN ? "Nama Usaha" : "Nama KK"
+    namaColumn === NAMA_USAHA_COLUMN
+      ? "Nama Usaha"
+      : namaColumn === NAMA_KEPALA_KELUARGA_COLUMN
+        ? "Nama Kepala Keluarga"
+        : "Nama KK"
+
+  // We render a combined "kepala keluarga & istri/suami" as an extra for
+  // anomali83/84 so both names stay visible even though only one is the
+  // primary `nama` field.
+  const hasKepalaIstri =
+    indexByName.has(NAMA_KEPALA_KELUARGA_COLUMN) &&
+    indexByName.has(NAMA_ISTRI_SUAMI_COLUMN)
 
   // The extras are the domain columns that aren't part of the common
   // schema and aren't the primary `nama` column. We preserve them in
@@ -200,6 +229,17 @@ function parseCsv(filename: string, text: string): ParsedCsv {
     if (!col) continue
     if (COMMON_FIELDS.has(col)) continue
     if (col === namaColumn) continue
+    // anomali83/84: the other household-head/spouse column is still
+    // meaningful, so expose it as an "istri/suami" extra rather than a
+    // generic prettyLabel.
+    if (col === NAMA_ISTRI_SUAMI_COLUMN && hasKepalaIstri) {
+      extraColumns.push({ key: col, label: "Nama Istri/Suami" })
+      continue
+    }
+    if (col === NAMA_KEPALA_KELUARGA_COLUMN && hasKepalaIstri) {
+      extraColumns.push({ key: col, label: "Nama Kepala Keluarga" })
+      continue
+    }
     extraColumns.push({ key: col, label: prettyLabel(col) })
   }
 
@@ -218,6 +258,11 @@ function parseCsv(filename: string, text: string): ParsedCsv {
     if (idx === undefined) return ""
     return normalizeCell(cells[idx])
   }
+
+  // Space-variant location columns (fatal-error CSVs) fall back to the
+  // underscore variants and vice versa.
+  const getLoc = (cells: string[], underscore: string, spaced: string) =>
+    get(cells, underscore) || get(cells, spaced)
 
   const rows: Omit<AnomaliRow, "status">[] = []
   for (let i = 1; i < lines.length; i++) {
@@ -244,9 +289,9 @@ function parseCsv(filename: string, text: string): ParsedCsv {
       sls: get(cells, "sls"),
       subsls: get(cells, "subsls"),
       namaKab: get(cells, "nama_kab"),
-      namaKecamatan: get(cells, "nama_kecamatan"),
-      namaDesa: get(cells, "nama_desa"),
-      namaSls: get(cells, "nama_sls"),
+      namaKecamatan: getLoc(cells, "nama_kecamatan", "nama kecamatan"),
+      namaDesa: getLoc(cells, "nama_desa", "nama desa"),
+      namaSls: getLoc(cells, "nama_sls", "nama sls"),
       subSls: get(cells, "sub_sls"),
       pencacah: get(cells, "pencacah"),
       nama: namaColumn ? get(cells, namaColumn) : "",
@@ -260,13 +305,13 @@ function parseCsv(filename: string, text: string): ParsedCsv {
 
 function deriveId(filename: string): string {
   const base = filename.replace(/\.csv$/i, "")
-  const m = base.match(/^(anomali\d+)/i)
+  const m = base.match(/(?:^|_)(anomali\d+)$/i) ?? base.match(/^(anomali\d+)/i)
   return m ? m[1].toLowerCase() : base.toLowerCase()
 }
 
 function deriveTabLabel(filename: string): string {
   const base = filename.replace(/\.csv$/i, "")
-  const m = base.match(/^(anomali)(\d+)/i)
+  const m = base.match(/(?:^|_)(anomali)(\d+)$/i) ?? base.match(/^(anomali)(\d+)/i)
   if (!m) return base
   return `Anomali ${m[2]}`
 }
@@ -288,23 +333,55 @@ function prettyLabel(column: string): string {
 
 /**
  * Human-readable descriptions shown on specific anomaly tabs. Keyed by
- * the derived anomaly id (e.g. "anomali33"). Used when the CSV alone
- * doesn't carry enough context (for example, anomali33 has no location
- * name columns, so the affected locations are described here).
+ * the derived anomaly id (e.g. "anomali33"). Sourced from
+ * `src/data/fatal-error/daftar-anomali.csv` (KETERANGAN ANOMALI +
+ * KONDISI ANOMALI) for every "Fatal error"-flagged anomaly.
  */
 const ANOMALI_DESCRIPTIONS: Record<string, string> = {
+  anomali28:
+    "Di Kabupaten/Kota se-Provinsi Bengkulu, bertempat tinggal di apartemen.\nKondisi: Blok IV R.1a berkode 4.",
   anomali33: `Lokasi tempat tinggal selain:
 - Kota Bengkulu: Kelurahan Lempuing, Kelurahan Bajak, Kelurahan Pondok Besi, Kelurahan Sawah Lebar, Kelurahan Pematang Gubernur (Kawasan Satuan Pelayanan Pemenuhan Gizi)
 - Kabupaten Rejang Lebong: Kecamatan Curup Timur (Desa Duku Ulu, Desa Kampung Delima, dan Desa Kesambe Lama), Kecamatan Curup Utara (Desa Lubuk Kembang, Desa Seguring, dan Desa Tasikmalaya), Kecamatan Curup Selatan (Desa Rimbo Recap), Kecamatan Curup Tengah (Kelurahan Talang Rimbo Lama dan Kelurahan Talang Rimbo Baru)
 - Kabupaten Seluma: Desa Bukit Peninjauan II
 - Kabupaten Kaur: Desa Suka Bandung (Kawasan Dapur Satuan Pelayanan Pemenuhan Gizi)
-Namun ada keluarga yang tercatat tempat pembuangan tinjanya menggunakan Instalasi Pengolahan Air Limbah (IPAL)`,
+Namun ada keluarga yang tercatat tempat pembuangan tinjanya menggunakan Instalasi Pengolahan Air Limbah (IPAL).`,
+  anomali35:
+    "Dinding terluas selain tembok tetapi atap terluas beton.\nKondisi: Blok IV R.7a berkode selain 1 dan Blok IV R.8a berkode 1.",
+  anomali37:
+    "Jenis usaha pertanian namun kategori lapangan usaha selain A.\nKondisi: Blok II R.9a berkode 6 dan Blok II R.13h berkode selain A.",
+  anomali61:
+    "Nama usaha mengandung keyword restoran/resto/warung makan/rumah makan/hotel/losmen/penginapan/villa/hostel, tetapi bukan kategori I (Aktivitas Penyediaan Akomodasi dan Makan Minum).",
+  anomali62:
+    "Nama usaha mengandung keyword Bank/BPR/Koperasi/Pegadaian/Gadai/Asuransi/Ventura/Dana Pensiun/Simpan pinjam, tetapi bukan kategori L (Aktivitas Keuangan dan Asuransi).",
+  anomali63:
+    "Peran sebagai SPPG tetapi jumlah pekerja kurang dari 3.\nKondisi: Blok II R.22 kode 1 tetapi R.24.c.1 < 3.",
+  anomali66:
+    "Profesi pekerjaan utama berkode tertentu, namun status kedudukan dalam pekerjaan utama: Berusaha sendiri atau Berusaha dibantu buruh.\nKondisi: Blok III R.16 berkode tertentu namun Blok III R.17 berkode 1 atau 2.",
+  anomali67:
+    "Profesi pekerjaan utama berkode tertentu, namun status kedudukan dalam pekerjaan utama selain ASN/TNI/Polri/BUMN/BUMD/pejabat negara/kades.\nKondisi: Blok III R.16 berkode tertentu namun Blok III R.17 selain berkode 4.",
+  anomali68:
+    "Profesi pekerjaan utama berkode tertentu, namun upah/gaji kurang dari Rp 2.184.000,-.\nKondisi: Blok III R.16 berkode tertentu namun Blok III R.18.a.1.a kurang dari Rp 2.184.000,-.",
+  anomali78:
+    "Pengeluaran non makanan sebulan lebih kecil dari pengeluaran listrik dan internet.\nKondisi: 16b < 15a + 15b.",
+  anomali81:
+    "Hubungan dengan kepala keluarga Istri/Suami namun status perkawinan selain Kawin/Nikah.\nKondisi: Blok I R.8 berkode 2 namun Blok I R.11 berkode selain 2.",
+  anomali83:
+    "Terdapat Kepala Keluarga dan Istri/Suami namun jenis kelamin keduanya laki-laki.\nKondisi: Ada Blok I R.8 berkode 1 dan 2 namun Blok I R.12 keduanya berkode 1.",
+  anomali84:
+    "Terdapat Kepala Keluarga dan Istri/Suami namun jenis kelamin keduanya perempuan.\nKondisi: Ada Blok I R.8 berkode 1 dan 2 namun Blok I R.12 keduanya berkode 2.",
+  anomali85:
+    "Keterangan pada Blok I Rincian 4 menyatakan alamat sesuai KK, namun tidak ada satu pun anggota keluarga yang alamat domisilinya \"Sesuai KK dan KTP\" atau \"Hanya Sesuai KK\".\nKondisi: Blok I R.4 berisi kode 1, namun tidak ada anggota keluarga yang alamat Blok I R.9b berkode 1 atau 2.",
+  anomali92: `Lokasi tempat tinggal selain:
+- Kota Bengkulu: Kecamatan Singaran Pati (Kelurahan Dusun Besar, Kelurahan Lingkar Timur), Kecamatan Gading Cempaka (Kelurahan Padang Harapan)
+- Kabupaten Bengkulu Tengah: Kecamatan Pondok Kelapa (Desa Pasar Pedati)
+Namun bertempat tinggal di Rumah Susun.`,
 }
 
 /* --------------------------- Vite glob loading ------------------------- */
 
 const csvFiles = import.meta.glob<string>(
-  "../data/csv_kab07/*.csv",
+  "../data/fatal-error/*.csv",
   { eager: true, query: "?raw", import: "default" }
 )
 
@@ -312,7 +389,9 @@ let parsedTypesCache: ParsedCsv[] | null = null
 
 function getParsedTypes(): ParsedCsv[] {
   if (parsedTypesCache) return parsedTypesCache
-  const entries = Object.entries(csvFiles)
+  const entries = Object.entries(csvFiles).filter(
+    ([path]) => !path.endsWith("/daftar-anomali.csv")
+  )
   entries.sort(([a], [b]) => a.localeCompare(b))
   const out: ParsedCsv[] = []
   for (const [path, text] of entries) {

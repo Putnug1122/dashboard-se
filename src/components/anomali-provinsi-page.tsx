@@ -236,10 +236,12 @@ export function AnomaliProvinsiPage() {
               Anomali Provinsi
             </h1>
             <p className="text-sm text-muted-foreground">
-              Daftar anomali tingkat provinsi yang bersumber dari folder{" "}
-              <span className="font-mono text-[11px]">src/data/csv_kab07/</span>{" "}
-              (Kabupaten Lebong). Tiap berkas CSV ditampilkan pada tab
-              tersendiri. Status{" "}
+              Daftar anomali fatal error tingkat provinsi yang bersumber
+              dari folder{" "}
+              <span className="font-mono text-[11px]">
+                src/data/fatal-error/
+              </span>{" "}
+              . Tiap berkas CSV ditampilkan pada tab tersendiri. Status{" "}
               <span className="font-semibold text-foreground">perbaiki</span>{" "}
               disimpan di basis data agar tetap konsisten antar sesi.
             </p>
@@ -275,7 +277,7 @@ export function AnomaliProvinsiPage() {
       ) : types.length === 0 ? (
         <div className="text-muted-foreground rounded-md border border-dashed px-3 py-10 text-center text-sm">
           Tidak ada berkas anomali di folder{" "}
-          <span className="font-mono">src/data/csv_kab07/</span>.
+          <span className="font-mono">src/data/fatal-error/</span>.
         </div>
       ) : (
         <Tabs

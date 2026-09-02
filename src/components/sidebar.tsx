@@ -92,7 +92,8 @@ export function Sidebar({ current, onNavigate, variant = "desktop" }: Props) {
           onClick={() => onNavigate("anomali-provinsi")}
           icon={<Globe2 className="size-4" />}
           label="Anomali Provinsi"
-          sub="Folder csv_kab07/"
+          sub="Folder fatal-error/"
+          badge="fatal error"
         />
         <NavItem
           active={current === "anomali-pertanian"}
@@ -179,12 +180,14 @@ function NavItem({
   icon,
   label,
   sub,
+  badge,
 }: {
   active: boolean
   onClick: () => void
   icon: React.ReactNode
   label: string
   sub?: string
+  badge?: string
 }) {
   return (
     <button
@@ -195,8 +198,15 @@ function NavItem({
       )}
     >
       <div className="text-muted-foreground">{icon}</div>
-      <div className="leading-tight">
-        <div className="font-medium">{label}</div>
+      <div className="min-w-0 flex-1 leading-tight">
+        <div className="flex items-center gap-2">
+          <span className="font-medium">{label}</span>
+          {badge ? (
+            <span className="inline-flex h-4 shrink-0 items-center rounded-full bg-destructive/15 px-1.5 text-[9px] font-semibold tracking-wide text-destructive uppercase dark:bg-destructive/25">
+              {badge}
+            </span>
+          ) : null}
+        </div>
         {sub && <div className="text-[11px] text-muted-foreground">{sub}</div>}
       </div>
     </button>
