@@ -350,6 +350,8 @@ Namun ada keluarga yang tercatat tempat pembuangan tinjanya menggunakan Instalas
     "Dinding terluas selain tembok tetapi atap terluas beton.\nKondisi: Blok IV R.7a berkode selain 1 dan Blok IV R.8a berkode 1.",
   anomali37:
     "Jenis usaha pertanian namun kategori lapangan usaha selain A.\nKondisi: Blok II R.9a berkode 6 dan Blok II R.13h berkode selain A.",
+  anomali44:
+    "Rasio NTB Kategori A di bawah 75,17% atau di atas 95,17%.\nKondisi: Blok II R.13.h berkode A namun rasio NTB di luar rentang wajar.",
   anomali61:
     "Nama usaha mengandung keyword restoran/resto/warung makan/rumah makan/hotel/losmen/penginapan/villa/hostel, tetapi bukan kategori I (Aktivitas Penyediaan Akomodasi dan Makan Minum).",
   anomali62:
