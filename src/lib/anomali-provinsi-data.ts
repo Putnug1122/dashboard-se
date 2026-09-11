@@ -470,12 +470,22 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
 type ServerTindakLanjutItem = {
   assignmentId: string
+  anomalyId: string
   status: TindakLanjutProvinsi
   updatedAt: string
 }
 
 /**
- * Fetch all perbaiki marks from the API. Returns an empty list on error
+ * Composite key for a perbaiki mark. A row is uniquely identified by the
+ * (assignment, anomaly) pair, because the same assignment can appear in
+ * several anomaly CSVs and each anomaly is fixed independently.
+ */
+export function anomaliStatusKey(assignmentId: string, anomalyId: string): string {
+  return `${assignmentId}\u0000${anomalyId}`
+}
+
+/**
+ * Fetch all perbaiki marks from the API. Returns an empty map on error
  * so the page still renders (with everyone shown as "belum").
  */
 export async function fetchAnomaliProvinsiTindakLanjut(): Promise<
@@ -487,7 +497,7 @@ export async function fetchAnomaliProvinsiTindakLanjut(): Promise<
     )
     const map = new Map<string, TindakLanjutProvinsi>()
     for (const item of r.items) {
-      map.set(item.assignmentId, item.status)
+      map.set(anomaliStatusKey(item.assignmentId, item.anomalyId), item.status)
     }
     return map
   } catch (err) {
@@ -498,10 +508,17 @@ export async function fetchAnomaliProvinsiTindakLanjut(): Promise<
 
 export async function setAnomaliProvinsiTindakLanjut(
   assignmentId: string,
+  anomalyId: string,
   status: TindakLanjutProvinsi
-): Promise<{ assignmentId: string; status: TindakLanjutProvinsi }> {
+): Promise<{
+  assignmentId: string
+  anomalyId: string
+  status: TindakLanjutProvinsi
+}> {
   return api(
-    `/api/anomali-provinsi/${encodeURIComponent(assignmentId)}/perbaiki`,
+    `/api/anomali-provinsi/${encodeURIComponent(assignmentId)}/${encodeURIComponent(
+      anomalyId
+    )}/perbaiki`,
     {
       method: "PUT",
       body: JSON.stringify({ status }),
@@ -510,10 +527,13 @@ export async function setAnomaliProvinsiTindakLanjut(
 }
 
 export async function clearAnomaliProvinsiTindakLanjut(
-  assignmentId: string
-): Promise<{ assignmentId: string; status: null }> {
+  assignmentId: string,
+  anomalyId: string
+): Promise<{ assignmentId: string; anomalyId: string; status: null }> {
   return api(
-    `/api/anomali-provinsi/${encodeURIComponent(assignmentId)}/perbaiki`,
+    `/api/anomali-provinsi/${encodeURIComponent(assignmentId)}/${encodeURIComponent(
+      anomalyId
+    )}/perbaiki`,
     { method: "DELETE" }
   )
 }
@@ -528,19 +548,24 @@ export async function clearAnomaliProvinsiTindakLanjut(
 export async function loadAllAnomaliProvinsi(): Promise<AnomaliType[]> {
   const parsed = getParsedTypes()
   const statusMap = await fetchAnomaliProvinsiTindakLanjut()
-  return parsed.map((p) => ({
-    ...p.meta,
-    rows: p.rows.map((r) => ({
-      ...r,
-      status: statusMap.get(r.assignmentId) ?? null,
-    })),
-    summary: computeSummary(p.rows, statusMap),
-  }))
+  return parsed.map((p) => {
+    const anomalyId = p.meta.id
+    return {
+      ...p.meta,
+      rows: p.rows.map((r) => ({
+        ...r,
+        status:
+          statusMap.get(anomaliStatusKey(r.assignmentId, anomalyId)) ?? null,
+      })),
+      summary: computeSummary(p.rows, statusMap, anomalyId),
+    }
+  })
 }
 
 function computeSummary(
   rows: Omit<AnomaliRow, "status">[],
-  statusMap: Map<string, TindakLanjutProvinsi>
+  statusMap: Map<string, TindakLanjutProvinsi>,
+  anomalyId: string
 ): AnomaliProvinsiSummary {
   const kabSet = new Set<string>()
   const kecSet = new Set<string>()
@@ -571,7 +596,8 @@ function computeSummary(
       )
     if (kategori)
       katCounts.set(kategori, (katCounts.get(kategori) ?? 0) + 1)
-    if (statusMap.get(r.assignmentId) === "PERBAIKI") totalPerbaiki += 1
+    if (statusMap.get(anomaliStatusKey(r.assignmentId, anomalyId)) === "PERBAIKI")
+      totalPerbaiki += 1
   }
   return {
     total: rows.length,

@@ -20,6 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { KpiCard } from "@/components/kpi-card"
 import { fmtNum, pct as fmtPct } from "@/lib/format"
 import {
+  anomaliStatusKey,
   buildFasihAssignmentUrl,
   clearAnomaliProvinsiTindakLanjut,
   loadAllAnomaliProvinsi,
@@ -143,36 +144,39 @@ export function AnomaliProvinsiPage() {
   }
 
   /**
-   * Update the perbaiki flag for a row across all tabs. We patch the
-   * row in place in every type that holds it, plus the running totals
-   * on the matching type's summary, so the UI stays consistent.
+   * Update the perbaiki flag for a (assignment, anomaly) pair. We patch
+   * only the matching anomaly type's row and its running totals so the
+   * UI stays consistent — other anomalies that share the same assignment
+   * keep their own independent status.
    */
   const updateStatus = async (
     assignmentId: string,
+    anomalyId: string,
     next: TindakLanjutProvinsi | null
   ) => {
+    const key = anomaliStatusKey(assignmentId, anomalyId)
     let currentRow: AnomaliRow | null = null
-    let owningType: AnomaliType | null = null
     for (const t of types) {
+      if (t.id !== anomalyId) continue
       const r = t.rows.find((r) => r.assignmentId === assignmentId)
       if (r) {
         currentRow = r
-        owningType = t
         break
       }
     }
-    if (!currentRow || !owningType) return
+    if (!currentRow) return
     if (currentRow.status === next) return
 
     setPendingStatus((prev) => {
       const s = new Set(prev)
-      s.add(assignmentId)
+      s.add(key)
       return s
     })
 
-    // Optimistic update: patch every tab that contains this row.
+    // Optimistic update: patch only the type that owns this anomaly.
     setTypes((prev) =>
       prev.map((t) => {
+        if (t.id !== anomalyId) return t
         const idx = t.rows.findIndex((r) => r.assignmentId === assignmentId)
         if (idx < 0) return t
         const prevStatus = t.rows[idx].status
@@ -198,14 +202,15 @@ export function AnomaliProvinsiPage() {
 
     try {
       if (next === "PERBAIKI") {
-        await setAnomaliProvinsiTindakLanjut(assignmentId, "PERBAIKI")
+        await setAnomaliProvinsiTindakLanjut(assignmentId, anomalyId, "PERBAIKI")
       } else {
-        await clearAnomaliProvinsiTindakLanjut(assignmentId)
+        await clearAnomaliProvinsiTindakLanjut(assignmentId, anomalyId)
       }
     } catch (err) {
       // Roll back on error.
       setTypes((prev) =>
         prev.map((t) => {
+          if (t.id !== anomalyId) return t
           const idx = t.rows.findIndex(
             (r) => r.assignmentId === assignmentId
           )
@@ -221,10 +226,38 @@ export function AnomaliProvinsiPage() {
     } finally {
       setPendingStatus((prev) => {
         const s = new Set(prev)
-        s.delete(assignmentId)
+        s.delete(key)
         return s
       })
     }
+  }
+
+  /**
+   * Assignment → the set of anomalies it appears in. Used to render the
+   * cross-reference badge so a user who fixes one anomaly knows the same
+   * assignment still has other anomalies to review.
+   */
+  const crossRefMap = useMemo(() => {
+    const m = new Map<string, { id: string; label: string }[]>()
+    for (const t of types) {
+      for (const r of t.rows) {
+        const list = m.get(r.assignmentId) ?? []
+        if (!list.some((x) => x.id === t.id)) {
+          list.push({ id: t.id, label: t.tabLabel })
+          m.set(r.assignmentId, list)
+        }
+      }
+    }
+    return m
+  }, [types])
+
+  const jumpToAssignment = (anomalyId: string, assignmentId: string) => {
+    setActiveTab(anomalyId)
+    setFilter(anomalyId, (prev) => ({
+      ...prev,
+      query: assignmentId,
+      page: 1,
+    }))
   }
 
   return (
@@ -309,6 +342,8 @@ export function AnomaliProvinsiPage() {
                 onFilterChange={(updater) => setFilter(t.id, updater)}
                 pending={pendingStatus}
                 onUpdateStatus={updateStatus}
+                crossRef={crossRefMap}
+                onJump={jumpToAssignment}
               />
             </TabsContent>
           ))}
@@ -324,6 +359,8 @@ function AnomaliTabContent({
   onFilterChange,
   pending,
   onUpdateStatus,
+  crossRef,
+  onJump,
 }: {
   type: AnomaliType
   filter: FilterState
@@ -331,10 +368,18 @@ function AnomaliTabContent({
   pending: Set<string>
   onUpdateStatus: (
     assignmentId: string,
+    anomalyId: string,
     next: TindakLanjutProvinsi | null
   ) => void
+  crossRef: Map<string, { id: string; label: string }[]>
+  onJump: (anomalyId: string, assignmentId: string) => void
 }) {
   const { summary, rows, extraColumns, namaLabel } = type
+
+  const handleUpdate = (
+    assignmentId: string,
+    next: TindakLanjutProvinsi | null
+  ) => onUpdateStatus(assignmentId, type.id, next)
 
   const kecOptions = useMemo(
     () => uniqueSorted(rows.map((r) => r.namaKecamatan)),
@@ -576,7 +621,9 @@ function AnomaliTabContent({
             rows={pageRows}
             query={filter.query.trim().toLowerCase()}
             pending={pending}
-            onTindakLanjut={onUpdateStatus}
+            onTindakLanjut={handleUpdate}
+            crossRef={crossRef}
+            onJump={onJump}
           />
           <Pagination
             page={safePage}
@@ -715,6 +762,8 @@ function AnomaliProvinsiTable({
   query,
   pending,
   onTindakLanjut,
+  crossRef,
+  onJump,
 }: {
   type: AnomaliType
   rows: AnomaliRow[]
@@ -724,6 +773,8 @@ function AnomaliProvinsiTable({
     assignmentId: string,
     next: TindakLanjutProvinsi | null
   ) => void
+  crossRef: Map<string, { id: string; label: string }[]>
+  onJump: (anomalyId: string, assignmentId: string) => void
 }) {
   if (rows.length === 0) {
     return (
@@ -742,8 +793,12 @@ function AnomaliProvinsiTable({
             row={r}
             index={i}
             query={query}
-            pending={pending.has(r.assignmentId)}
+            pending={pending.has(anomaliStatusKey(r.assignmentId, type.id))}
             onTindakLanjut={onTindakLanjut}
+            others={(crossRef.get(r.assignmentId) ?? []).filter(
+              (x) => x.id !== type.id
+            )}
+            onJump={onJump}
           />
         ))}
       </div>
@@ -773,8 +828,12 @@ function AnomaliProvinsiTable({
                 row={r}
                 index={i}
                 query={query}
-                pending={pending.has(r.assignmentId)}
+                pending={pending.has(anomaliStatusKey(r.assignmentId, type.id))}
                 onTindakLanjut={onTindakLanjut}
+                others={(crossRef.get(r.assignmentId) ?? []).filter(
+                  (x) => x.id !== type.id
+                )}
+                onJump={onJump}
               />
             ))}
           </tbody>
@@ -791,6 +850,8 @@ function AnomaliProvinsiRow({
   query,
   pending,
   onTindakLanjut,
+  others,
+  onJump,
 }: {
   type: AnomaliType
   row: AnomaliRow
@@ -801,6 +862,8 @@ function AnomaliProvinsiRow({
     assignmentId: string,
     next: TindakLanjutProvinsi | null
   ) => void
+  others: { id: string; label: string }[]
+  onJump: (anomalyId: string, assignmentId: string) => void
 }) {
   const matched = rowMatches(
     row,
@@ -846,6 +909,11 @@ function AnomaliProvinsiRow({
             “{row.catatan}”
           </div>
         ) : null}
+        <AnomaliCrossref
+          others={others}
+          assignmentId={row.assignmentId}
+          onJump={onJump}
+        />
       </td>
       <td className="px-3 py-2 text-xs">
         <DetailCell row={row} columns={type.extraColumns} />
@@ -948,6 +1016,39 @@ function PencacahCell({ value }: { value: string }) {
 }
 
 /**
+ * Cross-reference badge: shows the other anomaly tabs this assignment also
+ * appears in, so a user who marks one anomaly fixed knows there are more to
+ * review. Each chip jumps to the target tab pre-filtered to the assignment.
+ */
+function AnomaliCrossref({
+  others,
+  assignmentId,
+  onJump,
+}: {
+  others: { id: string; label: string }[]
+  assignmentId: string
+  onJump: (anomalyId: string, assignmentId: string) => void
+}) {
+  if (others.length === 0) return null
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-1">
+      <span className="text-muted-foreground text-[10px]">Juga di:</span>
+      {others.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          onClick={() => onJump(o.id, assignmentId)}
+          className="inline-flex h-5 items-center rounded-full border border-blue-200 bg-blue-50 px-1.5 text-[10px] font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300"
+          title={`Lihat di ${o.label}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/**
  * Perbaiki/belum toggle. Two visible states:
  *  - `null` (belum) — show a dashed "Belum" badge + a "Perbaiki" button
  *  - `PERBAIKI`     — show the "Perbaiki" button in its active style +
@@ -1014,6 +1115,8 @@ function AnomaliProvinsiCard({
   query,
   pending,
   onTindakLanjut,
+  others,
+  onJump,
 }: {
   type: AnomaliType
   row: AnomaliRow
@@ -1024,6 +1127,8 @@ function AnomaliProvinsiCard({
     assignmentId: string,
     next: TindakLanjutProvinsi | null
   ) => void
+  others: { id: string; label: string }[]
+  onJump: (anomalyId: string, assignmentId: string) => void
 }) {
   const matched = rowMatches(
     row,
@@ -1070,6 +1175,11 @@ function AnomaliProvinsiCard({
               “{row.catatan}”
             </div>
           ) : null}
+          <AnomaliCrossref
+            others={others}
+            assignmentId={row.assignmentId}
+            onJump={onJump}
+          />
           <div className="mt-1 flex items-center gap-1 text-[11px]">
             <PencacahCell value={row.pencacah} />
           </div>

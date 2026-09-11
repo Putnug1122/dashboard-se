@@ -244,22 +244,28 @@ export type NewAnomaliTindakLanjut = typeof anomaliTindakLanjut.$inferInsert
 /* -------------------------------------------------------------------------- */
 
 /**
- * One row per assignment_id that has been marked as "perbaiki" (fixed)
- * by the user. `status` is a free-text flag; the only valid value today
- * is `PERBAIKI`. The table is intentionally separate from the source
- * CSV: we don't denormalise the row data into Postgres, only the
- * follow-up flag the user has set, so adding/removing CSV columns
- * doesn't require a migration.
+ * One row per (assignment_id, anomaly_id) pair that has been marked as
+ * "perbaiki" (fixed) by the user. `status` is a free-text flag; the only
+ * valid value today is `PERBAIKI`. Keying by both columns matters: the
+ * same assignment can appear in several anomaly CSVs (e.g. anomali44 and
+ * anomali45), and each anomaly is fixed independently. The table is
+ * intentionally separate from the source CSV: we don't denormalise the
+ * row data into Postgres, only the follow-up flag the user has set, so
+ * adding/removing CSV columns doesn't require a migration.
  */
 export const anomaliProvinsiTindakLanjut = pgTable(
   "anomali_provinsi_tindak_lanjut",
   {
-    assignmentId: text("assignment_id").primaryKey(),
+    assignmentId: text("assignment_id").notNull(),
+    anomalyId: text("anomaly_id").notNull(),
     status: text("status").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
-  }
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.assignmentId, t.anomalyId] }),
+  })
 )
 
 export type AnomaliProvinsiTindakLanjut =

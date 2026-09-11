@@ -5,7 +5,7 @@
  * Run with: `pnpm tsx server/scripts/mark-ketenagakerjaan-perbaiki.ts`
  */
 import { fileURLToPath } from "node:url"
-import { dirname, resolve } from "node:path"
+import { resolve } from "node:path"
 import { db, pool } from "../db/client"
 import { anomaliKetenagakerjaanTindakLanjut } from "../db/schema"
 

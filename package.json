@@ -20,6 +20,7 @@
     "db:seed": "tsx server/scripts/seed.ts",
     "db:seed:admin": "tsx server/scripts/seed-admin.ts",
     "db:sync-anomali": "tsx server/scripts/sync-anomali.ts",
+    "db:migrate-anomali-provinsi": "tsx server/scripts/migrate-anomali-provinsi-anomaly-key.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
