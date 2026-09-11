@@ -352,6 +352,36 @@ Namun ada keluarga yang tercatat tempat pembuangan tinjanya menggunakan Instalas
     "Jenis usaha pertanian namun kategori lapangan usaha selain A.\nKondisi: Blok II R.9a berkode 6 dan Blok II R.13h berkode selain A.",
   anomali44:
     "Rasio NTB Kategori A di bawah 75,17% atau di atas 95,17%.\nKondisi: Blok II R.13.h berkode A namun rasio NTB di luar rentang wajar.",
+  anomali45:
+    "Rasio NTB Kategori B di bawah 59,66% atau di atas 79,66%.\nKondisi: Blok II R.13.h berkode B namun rasio NTB di luar rentang wajar.",
+  anomali46:
+    "Rasio NTB Kategori C di bawah 15,78% atau di atas 35,78%.\nKondisi: Blok II R.13.h berkode C namun rasio NTB di luar rentang wajar.",
+  anomali47:
+    "Rasio NTB Kategori D di bawah 43,06% atau di atas 63,06%.\nKondisi: Blok II R.13.h berkode D namun rasio NTB di luar rentang wajar.",
+  anomali48:
+    "Rasio NTB Kategori E di bawah 42,71% atau di atas 62,71%.\nKondisi: Blok II R.13.h berkode E namun rasio NTB di luar rentang wajar.",
+  anomali49:
+    "Rasio NTB Kategori F di bawah 29,40% atau di atas 49,40%.\nKondisi: Blok II R.13.h berkode F namun rasio NTB di luar rentang wajar.",
+  anomali50:
+    "Rasio NTB Kategori G di bawah 55,54% atau di atas 75,54%.\nKondisi: Blok II R.13.h berkode G namun rasio NTB di luar rentang wajar.",
+  anomali51:
+    "Rasio NTB Kategori H di bawah 14,59% atau di atas 34,59%.\nKondisi: Blok II R.13.h berkode H namun rasio NTB di luar rentang wajar.",
+  anomali52:
+    "Rasio NTB Kategori I di bawah 32,00% atau di atas 52,00%.\nKondisi: Blok II R.13.h berkode I namun rasio NTB di luar rentang wajar.",
+  anomali53:
+    "Rasio NTB Kategori J di bawah 61,37% atau di atas 81,37%.\nKondisi: Blok II R.13.h berkode J namun rasio NTB di luar rentang wajar.",
+  anomali54:
+    "Rasio NTB Kategori L di bawah 74,14% atau di atas 94,14%.\nKondisi: Blok II R.13.h berkode L namun rasio NTB di luar rentang wajar.",
+  anomali55:
+    "Rasio NTB Kategori M di bawah 73,51% atau di atas 93,51%.\nKondisi: Blok II R.13.h berkode M namun rasio NTB di luar rentang wajar.",
+  anomali56:
+    "Rasio NTB Kategori N,O di bawah 53,31% atau di atas 73,31%.\nKondisi: Blok II R.13.h berkode N,O namun rasio NTB di luar rentang wajar.",
+  anomali57:
+    "Rasio NTB Kategori Q di bawah 65,70% atau di atas 85,70%.\nKondisi: Blok II R.13.h berkode Q namun rasio NTB di luar rentang wajar.",
+  anomali58:
+    "Rasio NTB Kategori R di bawah 24,99% atau di atas 44,99%.\nKondisi: Blok II R.13.h berkode R namun rasio NTB di luar rentang wajar.",
+  anomali59:
+    "Rasio NTB Kategori S,U di bawah 45,71% atau di atas 65,71%.\nKondisi: Blok II R.13.h berkode S,U namun rasio NTB di luar rentang wajar.",
   anomali61:
     "Nama usaha mengandung keyword restoran/resto/warung makan/rumah makan/hotel/losmen/penginapan/villa/hostel, tetapi bukan kategori I (Aktivitas Penyediaan Akomodasi dan Makan Minum).",
   anomali62:
