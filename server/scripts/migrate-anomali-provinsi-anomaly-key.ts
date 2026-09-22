@@ -15,12 +15,15 @@
  *   - assignment appears in SEVERAL anomalies (or none) → drop the row,
  *     because we can't know which anomaly was actually fixed.
  *
+ * Resumable & idempotent: it only touches the parts that aren't done yet,
+ * so it is safe to re-run after an interruption. "Done" is defined as the
+ * composite primary key existing, NOT merely the column existing.
+ *
  * Run with:
  *   pnpm tsx server/scripts/migrate-anomali-provinsi-anomaly-key.ts
  *
- * The script is idempotent: if `anomaly_id` already exists it exits.
- * Raw SQL is used throughout because the drizzle schema already
- * describes the NEW shape, which does not match the old table.
+ * Raw SQL is used throughout because the drizzle schema already describes
+ * the NEW shape, which does not match the (old) live table.
  */
 import { readdir, readFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
@@ -31,10 +34,36 @@ import { db, pool } from "../db/client"
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const CSV_DIR = resolve(__dirname, "../../src/data/fatal-error")
 
+const TABLE = "anomali_provinsi_tindak_lanjut"
+const COMPOSITE_PK = "anomali_provinsi_tindak_lanjut_assignment_id_anomaly_id_pk"
+const CHUNK = 500
+
 function deriveAnomalyId(filename: string): string {
   const base = filename.replace(/\.csv$/i, "")
   const m = base.match(/(?:^|_)(anomali\d+)$/i) ?? base.match(/^(anomali\d+)/i)
   return m ? m[1].toLowerCase() : base.toLowerCase()
+}
+
+async function columnExists(name: string): Promise<boolean> {
+  const r = await db.execute(sql`
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = ${TABLE}
+      AND column_name = ${name}
+  `)
+  return (r.rowCount ?? 0) > 0
+}
+
+async function constraintExists(name: string): Promise<boolean> {
+  const r = await db.execute(sql`
+    SELECT 1
+    FROM information_schema.table_constraints
+    WHERE table_schema = 'public'
+      AND table_name = ${TABLE}
+      AND constraint_name = ${name}
+  `)
+  return (r.rowCount ?? 0) > 0
 }
 
 async function buildAssignmentMap(): Promise<Map<string, Set<string>>> {
@@ -61,25 +90,28 @@ async function buildAssignmentMap(): Promise<Map<string, Set<string>>> {
 }
 
 async function main() {
-  const colCheck = await db.execute(sql`
-    SELECT 1
-    FROM information_schema.columns
-    WHERE table_schema = 'public'
-      AND table_name = 'anomali_provinsi_tindak_lanjut'
-      AND column_name = 'anomaly_id'
-  `)
-  if ((colCheck.rowCount ?? 0) > 0) {
+  if (await constraintExists(COMPOSITE_PK)) {
     console.log(
-      "[migrate-anomali-provinsi-key] anomaly_id already exists — nothing to do"
+      `[migrate-anomali-provinsi-key] composite PK already present — nothing to do`
     )
     return
   }
 
-  const byAssignment = await buildAssignmentMap()
+  // 1. Ensure the column exists (nullable, so we can backfill).
+  if (!(await columnExists("anomaly_id"))) {
+    console.log("[migrate-anomali-provinsi-key] adding anomaly_id column…")
+    await db.execute(sql`
+      ALTER TABLE ${sql.raw(TABLE)} ADD COLUMN "anomaly_id" text
+    `)
+  }
 
+  // 2. Backfill any rows still missing an anomaly_id (resumable: only
+  //    touches NULL rows, so a partial previous run is picked up here).
+  const byAssignment = await buildAssignmentMap()
   const existing = await db.execute<{ assignment_id: string }>(sql`
     SELECT "assignment_id"
-    FROM "anomali_provinsi_tindak_lanjut"
+    FROM ${sql.raw(TABLE)}
+    WHERE "anomaly_id" IS NULL
   `)
 
   const single: { assignmentId: string; anomalyId: string }[] = []
@@ -96,25 +128,28 @@ async function main() {
     }
   }
 
-  // Add the new column as nullable so we can backfill before enforcing.
-  await db.execute(sql`
-    ALTER TABLE "anomali_provinsi_tindak_lanjut"
-    ADD COLUMN "anomaly_id" text
-  `)
+  console.log(
+    `[migrate-anomali-provinsi-key] ${existing.rows.length} row(s) to backfill · ${single.length} single-anomaly (keep) · ${drop.length} ambiguous (drop)`
+  )
 
-  for (const s of single) {
+  for (let i = 0; i < single.length; i += CHUNK) {
+    const slice = single.slice(i, i + CHUNK)
+    const values = sql.join(
+      slice.map((s) => sql`(${s.assignmentId}, ${s.anomalyId})`),
+      sql`, `
+    )
     await db.execute(sql`
-      UPDATE "anomali_provinsi_tindak_lanjut"
-      SET "anomaly_id" = ${s.anomalyId}
-      WHERE "assignment_id" = ${s.assignmentId}
+      UPDATE ${sql.raw(TABLE)} AS t
+      SET "anomaly_id" = v."anomaly_id"
+      FROM (VALUES ${values}) AS v("assignment_id", "anomaly_id")
+      WHERE t."assignment_id" = v."assignment_id"
     `)
   }
 
-  const CHUNK = 500
   for (let i = 0; i < drop.length; i += CHUNK) {
     const slice = drop.slice(i, i + CHUNK)
     await db.execute(sql`
-      DELETE FROM "anomali_provinsi_tindak_lanjut"
+      DELETE FROM ${sql.raw(TABLE)}
       WHERE "assignment_id" IN (${sql.join(
         slice.map((id) => sql`${id}`),
         sql`, `
@@ -122,34 +157,36 @@ async function main() {
     `)
   }
 
+  // 3. Enforce NOT NULL now that every row has an anomaly_id.
   await db.execute(sql`
-    ALTER TABLE "anomali_provinsi_tindak_lanjut"
-    ALTER COLUMN "anomaly_id" SET NOT NULL
+    ALTER TABLE ${sql.raw(TABLE)} ALTER COLUMN "anomaly_id" SET NOT NULL
   `)
 
+  // 4. Drop the old single-column primary key (any PK that isn't ours).
   const pk = await db.execute<{ constraint_name: string }>(sql`
     SELECT constraint_name
     FROM information_schema.table_constraints
     WHERE table_schema = 'public'
-      AND table_name = 'anomali_provinsi_tindak_lanjut'
+      AND table_name = ${TABLE}
       AND constraint_type = 'PRIMARY KEY'
   `)
-  const pkName = pk.rows[0]?.constraint_name
-  if (pkName) {
-    await db.execute(sql`
-      ALTER TABLE "anomali_provinsi_tindak_lanjut"
-      DROP CONSTRAINT ${sql.raw(pkName)}
-    `)
+  for (const r of pk.rows) {
+    if (r.constraint_name !== COMPOSITE_PK) {
+      await db.execute(sql`
+        ALTER TABLE ${sql.raw(TABLE)} DROP CONSTRAINT ${sql.raw(r.constraint_name)}
+      `)
+    }
   }
 
+  // 5. Add the composite primary key.
   await db.execute(sql`
-    ALTER TABLE "anomali_provinsi_tindak_lanjut"
-    ADD CONSTRAINT "anomali_provinsi_tindak_lanjut_assignment_id_anomaly_id_pk"
+    ALTER TABLE ${sql.raw(TABLE)}
+    ADD CONSTRAINT ${sql.raw(COMPOSITE_PK)}
     PRIMARY KEY ("assignment_id", "anomaly_id")
   `)
 
   console.log(
-    `[migrate-anomali-provinsi-key] done · preserved=${single.length} single-anomaly perbaiki · dropped=${drop.length} ambiguous/unknown`
+    `[migrate-anomali-provinsi-key] done · preserved=${single.length} · dropped=${drop.length}`
   )
 }
 
